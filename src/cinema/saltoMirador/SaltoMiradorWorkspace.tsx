@@ -35,6 +35,7 @@ import {
   loadPersistedExportById,
   revokeExportObjectUrl,
 } from '../../export/exportPersistence';
+import { universalExportManager, type ExportJobHandle } from '../../export/universalExportManager';
 import { UniversalExportError } from '../../export/universalExportEngine';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
 import {
@@ -110,7 +111,7 @@ export const SaltoMiradorWorkspace: React.FC<SaltoMiradorWorkspaceProps> = ({
 
   const viewportRef = useRef<SaltoMiradorViewportHandle | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const exportAbortRef = useRef<AbortController | null>(null);
+  const exportJobRef = useRef<ExportJobHandle | null>(null);
 
   const effectiveDurationSec = compiled?.effectiveDurationSec ?? project.durationSec;
   const voiceProfiles = useMemo(() => getAllVoiceProfiles(), []);
@@ -155,7 +156,7 @@ export const SaltoMiradorWorkspace: React.FC<SaltoMiradorWorkspaceProps> = ({
 
   useEffect(() => {
     return () => {
-      exportAbortRef.current?.abort();
+      exportJobRef.current?.cancel('Se cerró el espacio de trabajo durante la exportación');
     };
   }, []);
 
@@ -298,27 +299,50 @@ export const SaltoMiradorWorkspace: React.FC<SaltoMiradorWorkspaceProps> = ({
     setIsPlaying(false);
     audioRef.current?.pause();
 
-    const controller = new AbortController();
-    exportAbortRef.current = controller;
-
     const preset =
       UNIVERSAL_EXPORT_PRESETS.find((p) => p.id === exportMode) ?? UNIVERSAL_EXPORT_PRESETS[1]!;
     const startSec = exportRange === 'climax' ? 36.0 : 0;
     const endSec = active.effectiveDurationSec;
 
     try {
-      const result = await viewportRef.current.exportRealVideo({
-        startSec,
-        endSec,
-        fps: preset.defaultFps,
-        mode: exportMode,
-        resolution: preset.resolution,
-        aspectRatio: exportAspect,
-        segmented: segmentedExport,
-        masterMix: active.masterMix,
-        onProgress: (ev) => setExportProgress(ev),
-        signal: controller.signal,
-      });
+      // INF3.0: trabajo gestionado por el Universal Export Manager (Centro de Exportación, cancelación con motivo,
+      // retención del workspace por el controlador de navegación mientras exporta).
+      const result = await universalExportManager.run(
+        {
+          ownerId: 'saltoMirador',
+          projectId: 'salto_mirador',
+          productionLabel: 'Salto en el Mirador',
+          resolution: preset.resolution,
+          aspectRatio: exportAspect,
+          fps: preset.defaultFps,
+          mode: exportMode,
+          rangeStartSec: startSec,
+          rangeEndSec: endSec,
+          segmented: segmentedExport,
+        },
+        (job) => {
+          exportJobRef.current = job;
+          const vp = viewportRef.current;
+          if (!vp) {
+            throw new UniversalExportError({ state: 'cancelled', code: 'CANCELLED', message: 'El visor se cerró antes de exportar.' });
+          }
+          return vp.exportRealVideo({
+            startSec,
+            endSec,
+            fps: preset.defaultFps,
+            mode: exportMode,
+            resolution: preset.resolution,
+            aspectRatio: exportAspect,
+            segmented: segmentedExport,
+            masterMix: active.masterMix,
+            onProgress: (ev) => {
+              setExportProgress(ev);
+              job.progress(ev);
+            },
+            signal: job.signal,
+          });
+        }
+      );
       setExportResult(result);
       setStatusMessage(
         `Video «Salto en el Mirador» exportado y verificado (${(result.sizeBytes / (1024 * 1024)).toFixed(2)} MB · ${result.formatLabel}).`
@@ -339,7 +363,7 @@ export const SaltoMiradorWorkspace: React.FC<SaltoMiradorWorkspaceProps> = ({
       }
     } finally {
       setExporting(false);
-      exportAbortRef.current = null;
+      exportJobRef.current = null;
     }
   };
 
@@ -831,7 +855,7 @@ export const SaltoMiradorWorkspace: React.FC<SaltoMiradorWorkspaceProps> = ({
                   {exporting && (
                     <button
                       type="button"
-                      onClick={() => exportAbortRef.current?.abort()}
+                      onClick={() => exportJobRef.current?.cancel('Cancelado por el usuario')}
                       className="w-full min-h-[32px] rounded-lg border border-rose-500/50 bg-rose-500/15 text-xs font-bold text-rose-200"
                     >
                       Cancelar exportación

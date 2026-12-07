@@ -42,6 +42,7 @@ import {
 } from '../../export/exportPersistence';
 import { UniversalExportError } from '../../export/universalExportEngine';
 import { createSingleFlight } from '../../utils/singleFlight';
+import { universalExportManager, type ExportJobHandle } from '../../export/universalExportManager';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
 import {
   UNIVERSAL_EXPORT_PRESETS,
@@ -68,6 +69,9 @@ import {
 } from './Frecuencia404Viewport';
 
 export type Frecuencia404Variant = 'frecuencia_404' | 'voz_viva' | 'platica_entrada';
+
+/** INF3.0: dueño de los trabajos de exportación (mismo id que el workspace en el controlador de navegación). */
+const EXPORT_OWNER_ID = 'frecuencia404';
 
 /** Configuración por producción: el workspace (timeline, mezcla, exportación) es el mismo para todas. */
 interface VariantMeta {
@@ -205,7 +209,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
   const viewportRef = useRef<Frecuencia404ViewportHandle | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioSrcRef = useRef<AudioBufferSourceNode | null>(null);
-  const exportAbortRef = useRef<AbortController | null>(null);
+  const exportJobRef = useRef<ExportJobHandle | null>(null);
 
   const effectiveDurationSec = renderedAudio?.effectiveDurationSec ?? project.durationSec;
 
@@ -256,7 +260,9 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
 
   useEffect(() => {
     return () => {
-      exportAbortRef.current?.abort();
+      // INF3.0: el controlador de navegación retiene este workspace mientras exporta y pide confirmación antes de
+      // cerrarlo; si aun así se desmonta, la cancelación queda registrada con su motivo (nunca silenciosa).
+      exportJobRef.current?.cancel('Se cerró el espacio de trabajo durante la exportación');
       stopAudioPlayback();
       audioCtxRef.current?.close().catch(() => {});
     };
@@ -446,39 +452,63 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
       backend: 'webcodecs_mp4',
     });
 
-    const controller = new AbortController();
-    exportAbortRef.current = controller;
-
     try {
-      const compiled = await ensureCompiledAudio();
-      if (!compiled.validation.canExport) {
-        setExportErrorInfo({
-          state: 'critical_error',
-          code: 'VALIDATION_FAILED',
-          message: compiled.validation.criticalErrors.map((e) => e.message).join(' '),
-        });
-        return;
-      }
+      // INF3.0: trabajo gestionado (Universal Export Manager) → visible en el Centro de Exportación, cancelable con
+      // motivo explícito y retenido por el controlador de navegación mientras dura.
+      const result = await universalExportManager.run(
+        {
+          ownerId: EXPORT_OWNER_ID,
+          projectId: project.id,
+          productionLabel: meta.title,
+          revision: variant,
+          resolution: preset.resolution,
+          aspectRatio: exportAspect,
+          fps: preset.defaultFps,
+          mode: chosenMode,
+          rangeStartSec: 0,
+          rangeEndSec: project.durationSec,
+          segmented: exportRange === 'full' && segmentedExport,
+        },
+        async (job) => {
+          exportJobRef.current = job;
+          const compiled = await ensureCompiledAudio();
+          if (!compiled.validation.canExport) {
+            throw new UniversalExportError({
+              state: 'critical_error',
+              code: 'VALIDATION_FAILED',
+              message: compiled.validation.criticalErrors.map((e) => e.message).join(' '),
+            });
+          }
 
-      const hl = meta.highlight;
-      const startSec = exportRange === 'highlight' ? hl[0]! : 0;
-      const endSec =
-        exportRange === 'highlight'
-          ? Math.min(compiled.effectiveDurationSec, hl[1]!)
-          : compiled.effectiveDurationSec;
+          const hl = meta.highlight;
+          const startSec = exportRange === 'highlight' ? hl[0]! : 0;
+          const endSec =
+            exportRange === 'highlight'
+              ? Math.min(compiled.effectiveDurationSec, hl[1]!)
+              : compiled.effectiveDurationSec;
+          job.update({ rangeStartSec: startSec, rangeEndSec: endSec });
 
-      const result = await viewportRef.current.exportRealVideo({
-        startSec,
-        endSec,
-        fps: preset.defaultFps,
-        mode: chosenMode,
-        resolution: preset.resolution,
-        aspectRatio: exportAspect,
-        segmented: exportRange === 'full' && segmentedExport,
-        masterMix: compiled.masterMix,
-        onProgress: (evt) => setExportProgress(evt),
-        signal: controller.signal,
-      });
+          const vp = viewportRef.current;
+          if (!vp) {
+            throw new UniversalExportError({ state: 'cancelled', code: 'CANCELLED', message: 'El visor se cerró antes de exportar.' });
+          }
+          return vp.exportRealVideo({
+            startSec,
+            endSec,
+            fps: preset.defaultFps,
+            mode: chosenMode,
+            resolution: preset.resolution,
+            aspectRatio: exportAspect,
+            segmented: exportRange === 'full' && segmentedExport,
+            masterMix: compiled.masterMix,
+            onProgress: (evt) => {
+              setExportProgress(evt);
+              job.progress(evt);
+            },
+            signal: job.signal,
+          });
+        }
+      );
 
       setVideoResult(result);
       setStatusMessage(
@@ -497,7 +527,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
       }
     } finally {
       setIsExportingVideo(false);
-      exportAbortRef.current = null;
+      exportJobRef.current = null;
     }
   };
 
@@ -1009,7 +1039,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
                       <p className="text-[11px] text-amber-200">{exportProgress.message}</p>
                       <button
                         type="button"
-                        onClick={() => exportAbortRef.current?.abort()}
+                        onClick={() => exportJobRef.current?.cancel('Cancelado por el usuario')}
                         className="w-full min-h-[34px] rounded-lg border border-red-500/50 text-red-300 text-xs font-semibold"
                       >
                         Cancelar exportación

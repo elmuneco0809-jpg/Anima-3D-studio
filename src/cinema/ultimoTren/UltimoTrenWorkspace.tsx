@@ -36,6 +36,7 @@ import {
   loadPersistedExportById,
   revokeExportObjectUrl,
 } from '../../export/exportPersistence';
+import { universalExportManager, type ExportJobHandle } from '../../export/universalExportManager';
 import { UniversalExportError } from '../../export/universalExportEngine';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
 import {
@@ -102,7 +103,7 @@ export const UltimoTrenWorkspace: React.FC<UltimoTrenWorkspaceProps> = ({
   const viewportRef = useRef<UltimoTrenViewportHandle | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const turnPreviewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const exportAbortRef = useRef<AbortController | null>(null);
+  const exportJobRef = useRef<ExportJobHandle | null>(null);
 
   const effectiveDurationSec = compiled?.effectiveDurationSec ?? project.durationSec;
   const voiceProfiles = useMemo(() => getAllVoiceProfiles(), []);
@@ -147,7 +148,7 @@ export const UltimoTrenWorkspace: React.FC<UltimoTrenWorkspaceProps> = ({
 
   useEffect(() => {
     return () => {
-      exportAbortRef.current?.abort();
+      exportJobRef.current?.cancel('Se cerró el espacio de trabajo durante la exportación');
     };
   }, []);
 
@@ -256,27 +257,48 @@ export const UltimoTrenWorkspace: React.FC<UltimoTrenWorkspaceProps> = ({
       backend: 'webcodecs_mp4',
     });
 
-    const controller = new AbortController();
-    exportAbortRef.current = controller;
-
     try {
       const startSec = exportRange === 'arrival' ? Math.max(0, ready.effectiveDurationSec - 16) : 0;
       const endSec = ready.effectiveDurationSec;
-      const result = await viewportRef.current.exportRealVideo({
-        startSec,
-        endSec,
-        fps: preset.defaultFps,
-        mode: chosenMode,
-        resolution: preset.resolution,
-        aspectRatio: exportAspect,
-        segmented: exportRange === 'full' && segmentedExport,
-        masterMix: ready.masterMix,
-        onProgress: (evt) => {
-          setExportProgress(evt);
-          setStatusMessage(evt.message);
+      // INF3.0: trabajo gestionado por el Universal Export Manager (Centro de Exportación, cancelación con motivo,
+      // retención del workspace por el controlador de navegación mientras exporta).
+      const result = await universalExportManager.run(
+        {
+          ownerId: 'ultimoTren',
+          projectId: 'ultimo_tren',
+          productionLabel: 'Último Tren a las 00:04',
+          resolution: preset.resolution,
+          aspectRatio: exportAspect,
+          fps: preset.defaultFps,
+          mode: chosenMode,
+          rangeStartSec: startSec,
+          rangeEndSec: endSec,
+          segmented: exportRange === 'full' && segmentedExport,
         },
-        signal: controller.signal,
-      });
+        (job) => {
+          exportJobRef.current = job;
+          const vp = viewportRef.current;
+          if (!vp) {
+            throw new UniversalExportError({ state: 'cancelled', code: 'CANCELLED', message: 'El visor se cerró antes de exportar.' });
+          }
+          return vp.exportRealVideo({
+            startSec,
+            endSec,
+            fps: preset.defaultFps,
+            mode: chosenMode,
+            resolution: preset.resolution,
+            aspectRatio: exportAspect,
+            segmented: exportRange === 'full' && segmentedExport,
+            masterMix: ready.masterMix,
+            onProgress: (evt) => {
+              job.progress(evt);
+              setExportProgress(evt);
+              setStatusMessage(evt.message);
+            },
+            signal: job.signal,
+          });
+        }
+      );
       setExportResult(result);
       setStatusMessage(
         `Video validado (${result.formatLabel} · ${result.width}×${result.height} · ${(result.sizeBytes / (1024 * 1024)).toFixed(2)} MB).`
@@ -297,7 +319,7 @@ export const UltimoTrenWorkspace: React.FC<UltimoTrenWorkspaceProps> = ({
       }
     } finally {
       setExporting(false);
-      exportAbortRef.current = null;
+      exportJobRef.current = null;
     }
   };
 
@@ -864,7 +886,7 @@ export const UltimoTrenWorkspace: React.FC<UltimoTrenWorkspaceProps> = ({
                       <p className="text-[11px] text-slate-300">{exportProgress.message}</p>
                       <button
                         type="button"
-                        onClick={() => exportAbortRef.current?.abort()}
+                        onClick={() => exportJobRef.current?.cancel('Cancelado por el usuario')}
                         className="w-full rounded-lg border border-rose-500/50 py-1.5 text-xs font-semibold text-rose-200"
                       >
                         Cancelar exportación

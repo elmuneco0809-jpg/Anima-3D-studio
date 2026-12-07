@@ -73,6 +73,8 @@ import {
   type ProductionRevisionId,
 } from './elUltimoGolpeProduction';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
+import { universalExportManager, type ExportJobHandle } from '../../export/universalExportManager';
+import { UniversalExportError } from '../../export/universalExportEngine';
 import {
   listPersistedExportMetadata,
   loadPersistedExportById,
@@ -197,7 +199,7 @@ export const ElUltimoGolpeWorkspace: React.FC<ElUltimoGolpeWorkspaceProps> = ({
   const [exportAspectRatio, setExportAspectRatio] = useState<ExportAspectRatioId>('16:9');
   const [exportSegmented, setExportSegmented] = useState<boolean>(false);
   const [exportResult, setExportResult] = useState<UniversalExportResult | null>(null);
-  const exportAbortRef = useRef<AbortController | null>(null);
+  const exportJobRef = useRef<ExportJobHandle | null>(null);
 
   const viewportRef = useRef<ElUltimoGolpeViewportHandle | null>(null);
   const masterAudioElRef = useRef<HTMLAudioElement | null>(null);
@@ -243,7 +245,7 @@ export const ElUltimoGolpeWorkspace: React.FC<ElUltimoGolpeWorkspaceProps> = ({
 
   useEffect(() => {
     return () => {
-      exportAbortRef.current?.abort();
+      exportJobRef.current?.cancel('Se cerró el espacio de trabajo durante la exportación');
     };
   }, []);
 
@@ -569,29 +571,51 @@ export const ElUltimoGolpeWorkspace: React.FC<ElUltimoGolpeWorkspaceProps> = ({
       exportRangeMode === 'full'
         ? effectiveDurationSec
         : Math.min(effectiveDurationSec, Number((activeScene.endSec * scaleRatio).toFixed(2)));
-
-    const ctrl = new AbortController();
-    exportAbortRef.current = ctrl;
     setExportingVideo(true);
     setExportProgressEvent(null);
     setExportStatus(`Iniciando Universal Export Engine 2.0 (${preset.label})…`);
 
     try {
-      const res = await viewportRef.current.exportRealVideo({
-        startSec,
-        endSec,
-        fps: preset.defaultFps,
-        mode: activeMode,
-        resolution: preset.resolution,
-        aspectRatio: exportAspectRatio,
-        segmented: exportSegmented,
-        masterMix: audioBundle.masterMix,
-        onProgress: (ev) => {
-          setExportProgressEvent(ev);
-          setExportStatus(ev.message);
+      // INF3.0: trabajo gestionado por el Universal Export Manager (Centro de Exportación, cancelación con motivo,
+      // retención del workspace por el controlador de navegación mientras exporta).
+      const res = await universalExportManager.run(
+        {
+          ownerId: 'actionCinema',
+          projectId: 'el_ultimo_golpe',
+          productionLabel: 'El último golpe',
+          revision: project.productionRevision ?? 'revision_01',
+          resolution: preset.resolution,
+          aspectRatio: exportAspectRatio,
+          fps: preset.defaultFps,
+          mode: activeMode,
+          rangeStartSec: startSec,
+          rangeEndSec: endSec,
+          segmented: exportSegmented,
         },
-        signal: ctrl.signal,
-      });
+        (job) => {
+          exportJobRef.current = job;
+          const vp = viewportRef.current;
+          if (!vp) {
+            throw new UniversalExportError({ state: 'cancelled', code: 'CANCELLED', message: 'El visor se cerró antes de exportar.' });
+          }
+          return vp.exportRealVideo({
+            startSec,
+            endSec,
+            fps: preset.defaultFps,
+            mode: activeMode,
+            resolution: preset.resolution,
+            aspectRatio: exportAspectRatio,
+            segmented: exportSegmented,
+            masterMix: audioBundle.masterMix,
+            onProgress: (ev) => {
+              job.progress(ev);
+              setExportProgressEvent(ev);
+              setExportStatus(ev.message);
+            },
+            signal: job.signal,
+          });
+        }
+      );
 
       setExportResult(res);
       setExportStatus(
@@ -601,7 +625,7 @@ export const ElUltimoGolpeWorkspace: React.FC<ElUltimoGolpeWorkspaceProps> = ({
       setExportStatus(err instanceof Error ? err.message : 'No se pudo completar la exportación.');
     } finally {
       setExportingVideo(false);
-      exportAbortRef.current = null;
+      exportJobRef.current = null;
     }
   };
 
@@ -1666,7 +1690,7 @@ export const ElUltimoGolpeWorkspace: React.FC<ElUltimoGolpeWorkspaceProps> = ({
                     {exportingVideo && (
                       <button
                         type="button"
-                        onClick={() => exportAbortRef.current?.abort()}
+                        onClick={() => exportJobRef.current?.cancel('Cancelado por el usuario')}
                         className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200"
                       >
                         Cancelar

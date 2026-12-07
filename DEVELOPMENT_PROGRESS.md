@@ -2,22 +2,25 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~15 % (memoria persistente + auditoría completas; #21 en curso)
-- **Completado:** Memory 1.0; auditoría #20 (12/12 hallazgos CONFIRMADOS + A-01..A-03, ver KNOWN_ISSUES);
-  etapa 21a: audio obligatorio (#3), compilación F404 con finally/un solo vuelo (#6), timeout de sondeo (#8).
-- **Pendiente #21:** Universal Export Manager (trabajos centrales con persistencia), liberación de memoria,
-  paquetes fuera del heap (#5), segmentos recuperables (#4) o limitación documentada, A-03.
-  Luego #22 navegación → #23 ANIMA → #24 Centro de Exportación/Filmoteca/móvil/rutas → #25 pruebas reales/ZIP.
-- **Archivos modificados (21a):** `src/export/exportAudioPolicy.ts` (nuevo), `exportAudioPolicy.test.ts` (nuevo),
-  `src/utils/singleFlight.ts` (nuevo), `universalExportTypes.ts`, `universalExportEngine.ts`,
-  `src/video/videoRecorder.ts`, `src/App.tsx` (runVideoExport + «Exportar sin audio»),
-  `src/components/VideoStudioDock.tsx`, `Frecuencia404Workspace.tsx`, 5 `*Viewport.tsx` cinematográficos.
-- **Errores abiertos:** críticos #1, #2 (navegación aborta exportaciones) → #22.
-- **Última prueba:** tsc OK; suite 386/386 (dic-07, tras 21a).
-- **Siguiente acción exacta:** diseñar `src/export/universalExportManager.ts` (almacén de trabajos: id, proyecto,
-  producción, revisión, estado, resolución, orientación, FPS, formato pedido, códec real, progreso, cuadros,
-  tiempo, velocidad, ETA, cancelar, error, archivo, persistencia) que envuelva `exportUniversalVideo` sin duplicar
-  codificadores; luego conectar los 5 workspaces cinematográficos + Video Studio.
+- **Avance estimado INF3.0:** ~25 %
+- **Completado:** Memory 1.0; auditoría #20 (12/12 CONFIRMADOS + A-01..A-03); 21a audio obligatorio (#3),
+  finally/un solo vuelo (#6), timeout de sondeo (#8); 21b **Universal Export Manager**
+  (`src/export/universalExportManager.ts`: trabajos con id, dueño, proyecto, revisión, estado, resolución,
+  orientación, FPS, modo, rango, progreso, cuadros, fps de render, velocidad ×, ETA, cancelación con motivo, error,
+  archivo; historial en localStorage; recarga → «interrumpido»; éxito solo con archivo no vacío) +
+  `useExportManager.ts` (useSyncExternalStore). Conectados: F404/Voz Viva/Plática, Último Tren, Salto al Mirador,
+  Algo Aprendiendo, El Último Golpe y Video Studio (dentro de `exportTimelineVideo`).
+- **Pendiente #21:** liberar memoria (#5 paquetes fuera del heap), segmentos recuperables (#4) o limitación,
+  Subtitle Studio/Narrativa Urbana al gestor + A-03. Luego #22 controlador de navegación (retener workspace que
+  exporta, confirmar antes de cancelar) → #23 → #24 → #25.
+- **Archivos modificados (21b):** `universalExportManager.ts` (+test, 5 pruebas), `useExportManager.ts`,
+  5 workspaces cinematográficos (`exportJobRef` + `universalExportManager.run`), `src/video/videoRecorder.ts`.
+- **Errores abiertos:** críticos #1, #2 (la navegación desmonta y cancela) → #22 (ahora la cancelación queda
+  registrada con motivo «Se cerró el espacio de trabajo…», ya no es silenciosa, pero sigue ocurriendo).
+- **Última prueba:** tsc OK; suite 391/391 (dic-07, tras 21b).
+- **Siguiente acción exacta:** #22 — crear `src/app/workspaceController.ts` (reducer puro: `active`, `retained`,
+  acciones open/close/selectArea con consulta a `universalExportManager.hasActiveJobFor`) + pruebas; luego sustituir
+  en App.tsx los 10 booleanos por shims derivados (`xActive = isWorkspaceVisible(state,'x')`).
 
 ---
 # Historial (no borrar)

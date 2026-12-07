@@ -14,6 +14,7 @@ import {
   UniversalExportError,
 } from '../export/universalExportEngine';
 import { audioDecodeFailedError } from '../export/exportAudioPolicy';
+import { linkExternalAbort, universalExportManager } from '../export/universalExportManager';
 import type { ExportAspectRatioId, ExportFpsOption, ExportResolutionId } from '../export/universalExportTypes';
 import {
   evaluateTimelineAtTime,
@@ -194,54 +195,76 @@ export async function exportTimelineVideo(
   const aspectRatio: ExportAspectRatioId =
     project.aspectRatio === '9:16' ? '9:16' : '16:9';
 
-  // INF3.0 (#3): si el proyecto incluye una pista de audio, el audio es OBLIGATORIO. Un fallo de decodificación
-  // detiene la exportación con un error explícito (antes se exportaba mudo sin avisar).
-  const requireAudio = Boolean(project.audio.includeAudio && audioBlob);
-  let masterMix: RenderedMasterMix | null = null;
-  if (requireAudio && audioBlob) {
-    const decoded = await decodeAudioBlobToMasterMix(
-      audioBlob,
-      totalSec,
-      project.audio.volume,
-      project.audio.audioOffsetSec
-    );
-    if (decoded.mix) {
-      masterMix = decoded.mix;
-    } else if (!allowSilentExport) {
-      throw new UniversalExportError(audioDecodeFailedError(decoded.error));
+  // INF3.0: Video Studio exporta como trabajo gestionado (Centro de Exportación; un fallo de audio también queda
+  // registrado como trabajo fallido con su código).
+  const universalResult = await universalExportManager.run(
+    {
+      ownerId: 'videoStudio',
+      projectId: 'video_studio',
+      productionLabel: 'Video Studio',
+      resolution,
+      aspectRatio,
+      fps: normalizedFps,
+      rangeStartSec: 0,
+      rangeEndSec: totalSec,
+    },
+    async (job) => {
+      const unlink = linkExternalAbort(signal, job, 'Cancelado por el usuario');
+      try {
+        // INF3.0 (#3): si el proyecto incluye una pista de audio, el audio es OBLIGATORIO. Un fallo de decodificación
+        // detiene la exportación con un error explícito (antes se exportaba mudo sin avisar).
+        const requireAudio = Boolean(project.audio.includeAudio && audioBlob);
+        let masterMix: RenderedMasterMix | null = null;
+        if (requireAudio && audioBlob) {
+          const decoded = await decodeAudioBlobToMasterMix(
+            audioBlob,
+            totalSec,
+            project.audio.volume,
+            project.audio.audioOffsetSec
+          );
+          if (decoded.mix) {
+            masterMix = decoded.mix;
+          } else if (!allowSilentExport) {
+            throw new UniversalExportError(audioDecodeFailedError(decoded.error));
+          }
+        }
+
+        let lastFrame: EvaluatedTimelineFrame = evaluateTimelineAtTime(project, 0);
+
+        return exportUniversalVideo({
+          projectId: 'video_studio',
+          projectTitle: 'Video Studio',
+          productionKind: 'video_studio',
+          durationSec: totalSec,
+          resolution,
+          aspectRatio,
+          fps: normalizedFps,
+          masterMix,
+          requireAudio,
+          allowSilentExport,
+          signal: job.signal,
+          beginExport: (w, h) => beginViewportExport(w, h),
+          renderFrame: ({ timeSec, ctx, width: w, height: h }) => {
+            lastFrame = evaluateTimelineAtTime(project, Math.min(totalSec, Math.max(0, timeSec)));
+            renderViewportFrame(lastFrame, ctx, w, h);
+          },
+          endExport: () => endViewportExport(),
+          onProgress: (evt) => {
+            job.progress(evt);
+            onProgress?.({
+              progress: Math.max(0, Math.min(1, evt.percent / 100)),
+              elapsedSec: evt.currentTimeSec,
+              totalSec,
+              shotIndex: lastFrame.shotIndex,
+              shotLabel: lastFrame.shot.label,
+            });
+          },
+        });
+      } finally {
+        unlink();
+      }
     }
-  }
-
-  let lastFrame: EvaluatedTimelineFrame = evaluateTimelineAtTime(project, 0);
-
-  const universalResult = await exportUniversalVideo({
-    projectId: 'video_studio',
-    projectTitle: 'Video Studio',
-    productionKind: 'video_studio',
-    durationSec: totalSec,
-    resolution,
-    aspectRatio,
-    fps: normalizedFps,
-    masterMix,
-    requireAudio,
-    allowSilentExport,
-    signal,
-    beginExport: (w, h) => beginViewportExport(w, h),
-    renderFrame: ({ timeSec, ctx, width: w, height: h }) => {
-      lastFrame = evaluateTimelineAtTime(project, Math.min(totalSec, Math.max(0, timeSec)));
-      renderViewportFrame(lastFrame, ctx, w, h);
-    },
-    endExport: () => endViewportExport(),
-    onProgress: (evt) => {
-      onProgress?.({
-        progress: Math.max(0, Math.min(1, evt.percent / 100)),
-        elapsedSec: evt.currentTimeSec,
-        totalSec,
-        shotIndex: lastFrame.shotIndex,
-        shotLabel: lastFrame.shot.label,
-      });
-    },
-  });
+  );
 
   return {
     blob: universalResult.blob,
