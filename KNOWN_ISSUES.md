@@ -132,6 +132,15 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 - **El Último Golpe:** al exportar, el renderer se dimensiona a la resolución de salida (pixel ratio 1) y el
   ResizeObserver no lo pisa; antes se escalaba el lienzo de pantalla (borroso en 1080p/4K).
 
+- **Prueba real 4K:** Voz Viva 16 s → WebM VP9 3840×2160 24 FPS + Opus, 384/384 cuadros decodificados, 33,2 MB,
+  311,7 s de render en Chromium sin GPU (SwiftShader). En un equipo con GPU será bastante más rápido; en iPhone no
+  se recomienda.
+- **H-09 (corregido):** el enlace directo `?section=filmoteca` mostraba la cabecera «Estudio · Filmoteca» con el
+  contenido del Taller (el área inicial no se derivaba del workspace abierto). `initialAreaForWorkspace`
+  (workspaceController) usa la misma tabla `WORKSPACE_HOME_AREA` que la navegación normal, para todo workspace.
+- **Menor (abierto):** la cabecera de Voz Viva y Plática dice «Estudio · Frecuencia 404» porque comparten el
+  workspace `frecuencia404`; el título de la producción sí es correcto dentro del workspace.
+
 ## Limitación #4 — segmentos recuperables (decisión INF3.0)
 - **Qué pasa hoy:** una exportación segmentada («Segmentar largo») es UNA sesión de codificador; si falla el
   segmento 3 de 5, se reintenta todo. Recargar la página a mitad también obliga a empezar de nuevo (el trabajo queda

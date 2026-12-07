@@ -2,26 +2,31 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~72 %
+- **Avance estimado INF3.0:** ~88 %
 - **Completado:** Memory 1.0; #20; 21a; 21b gestor; 22a controlador; 23 descriptores + ANIMA; 24a BASE_URL +
-  Centro de Exportación; 21c memoria (#5) + H-06; **21d** Subtitle Studio y Narrativa al gestor, A-03, A-05, A-06;
-  **24b Filmoteca 2.0** (fichas desde descriptores + estado real de exportación; F404 registra trabajos con el id
-  del descriptor).
-- **Exportaciones reales verificadas (#25, build 21c, SwiftShader):** Voz Viva 16 s 16:9 480p (26,5 s de render),
-  9:16 (32,7 s), completa 41,6 s (67,1 s), Plática 21,5 s 720p equilibrado (187,3 s): todas WebM VP9+Opus,
-  ffprobe OK, cuadros = esperados, 0 errores de decodificación, audio real (pico −0,4/−0,8 dB).
-- **Pendiente:** F404 con cambio de área (se quedó sin avanzar >270 s: diagnosticar con
-  `scratchpad/f404probe.cjs`); recarga y cancelar‑reintentar (cola en curso); Subtitle Studio normal/fallo de audio
-  (`scripts/exportQa/subtitleAudio.cjs`); fallo de almacenamiento simulado; móvil (`scripts/mobileQa/iphone11.cjs`);
-  #4 limitación documentada; informes finales + ZIP.
-- **Archivos modificados (21d/24b):** `src/subtitles/exporter.ts`, `types.ts`, `components/subtitles/*`,
-  `src/video/narrativeExporter.ts`, `src/app/workspaceController.ts` (`SECTION_EXPORT_OWNERS`), `src/App.tsx`,
-  `src/export/universalExportEngine.ts` (`countSegmentFrames`), `src/cinema/filmotecaCatalog.ts`,
-  `FilmotecaWorkspace.tsx`, `Frecuencia404Workspace.tsx`.
-- **Errores abiertos:** #4 (segmentos sin recuperación independiente: se documentará). F404 export a investigar.
-- **Última prueba:** tsc OK; suite 409/409 (dic-07, tras 24b). Build pendiente (no recompilar con la cola activa).
-- **Siguiente acción exacta:** al terminar la cola: `vite build`, ejecutar f404probe, subtitleAudio (normal y
-  fail-audio), storage-fail, móvil; documentar resultados en KNOWN_ISSUES/informe; commit.
+  Centro de Exportación; 21c memoria (#5, `PacketSpool`) + H-06; 21d Subtitle Studio y Narrativa al gestor, A-03,
+  A-05, A-06; 24b Filmoteca 2.0; progreso del gestor persistido cada 2 s; #4 LIMITACIÓN DOCUMENTADA (diseño en
+  KNOWN_ISSUES); **4K UHD (2160p)** pedido por el usuario; H-07 validador fMP4; H-08 MediaRecorder H.264+Opus;
+  H-09 enlace directo a workspace (área inicial desde `initialAreaForWorkspace`).
+- **Exportaciones reales verificadas (#25, SwiftShader, ffprobe + decodificación completa + volumedetect):**
+  | Caso | Render | Archivo |
+  |---|---|---|
+  | Voz Viva 16 s 16:9 480p rápido | 26,5 s | WebM VP9+Opus 854×480, 384/384, 0 errores |
+  | Voz Viva 16 s 9:16 | 32,7 s | 480×854, 384/384 |
+  | Voz Viva completa 41,6 s | 67,1 s | 998/998 |
+  | Plática 21,5 s 720p equilibrado | 187,3 s | 516/516, pico −0,4 dB |
+  | Voz Viva 16 s **1080p** cinematográfico 30 FPS | 114 s | 1920×1080, 480/480, 10,8 MB, pico −0,8 dB |
+  | Voz Viva 16 s **4K UHD** 24 FPS | 311,7 s | 3840×2160, 384/384, 33,2 MB, pico −0,8 dB |
+  | Subtitle Studio segmento 8,4 s | 8,6 s | MP4 H.264+Opus 720×1280, 252/252, audio −7,3 dB pico |
+  | Subtitle Studio fallo de audio simulado | — | AUDIO_REQUIRED + botón; con elección explícita: MP4 sin pista de audio y aviso |
+  Comportamiento: F404 highlight 45 s OK; recarga a mitad → «Interrumpido»; cancelar + reintentar → 384/384;
+  IndexedDB fallida → archivo entregado con aviso «solo en memoria».
+- **Móvil (emulación iPhone 11 en Chromium, NO Safari real):** vertical/horizontal × Simple/Pro: sin desbordamiento
+  horizontal en Inicio, Exportar, Filmoteca y Voz Viva; botón de exportar y «Abrir producción» pulsables; 0 errores.
+- **Errores abiertos:** #4 (limitación documentada). Prueba en Safari real no disponible en este entorno.
+- **Última prueba:** tsc OK; suite 416/416 (dic-07). Build OK.
+- **Siguiente acción exacta:** publicar gh-pages (`vite build --base ./` + `scratchpad/deploy_pages.sh`); informe
+  final INF3.0 + ZIP con raíz `vizualisador 3D` (excluir `.git`, `node_modules`, `dist`).
 
 ---
 # Historial (no borrar)

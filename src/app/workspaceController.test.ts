@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_WORKSPACE_STATE,
+  initialAreaForWorkspace,
   STUDIO_WORKSPACE_IDS,
   closeWorkspace,
   isWorkspaceMounted,
@@ -100,4 +101,12 @@ test('SECTION_EXPORT_OWNERS: cada dueño de sección navega a una sección y ár
   // Los dueños de sección no chocan con los workspaces pesados
   const { STUDIO_WORKSPACE_IDS } = await import('./workspaceController');
   for (const owner of Object.keys(SECTION_EXPORT_OWNERS)) assert.ok(!(STUDIO_WORKSPACE_IDS as readonly string[]).includes(owner));
+});
+
+test('initialAreaForWorkspace: enlace directo a Filmoteca abre Estudio; area= explícita manda; sin workspace → null', () => {
+  const film = workspaceStateFromFlags({ filmoteca: true });
+  assert.equal(initialAreaForWorkspace(film, null), 'estudio');
+  assert.equal(initialAreaForWorkspace(workspaceStateFromFlags({ voiceStudio: true }), null), 'taller');
+  assert.equal(initialAreaForWorkspace(film, 'exportar'), 'exportar');
+  assert.equal(initialAreaForWorkspace(EMPTY_WORKSPACE_STATE, null), null);
 });

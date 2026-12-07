@@ -35,6 +35,7 @@ import {
   EXPORTING_WORKSPACES,
   STUDIO_WORKSPACE_IDS,
   WORKSPACE_HOME_AREA,
+  initialAreaForWorkspace,
   SECTION_EXPORT_OWNERS,
   isWorkspaceMounted,
   openWorkspace,
@@ -5230,56 +5231,6 @@ export default function App() {
   const [isDesktopStudio, setIsDesktopStudio] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-  const [activeArea, setActiveArea] = useState<StudioAreaId>(() => {
-    if (typeof window === 'undefined') return 'inicio';
-    const params = new URLSearchParams(window.location.search);
-    const areaParam = params.get('area');
-    if (
-      areaParam === 'inicio' ||
-      areaParam === 'recursos' ||
-      areaParam === 'taller' ||
-      areaParam === 'estudio' ||
-      areaParam === 'exportar'
-    ) {
-      return areaParam;
-    }
-    if (
-      params.get('production') === 'ultimo_golpe' ||
-      params.get('section') === 'cine_accion' ||
-      params.get('production') === 'frecuencia_404' ||
-      params.get('production') === 'voz_viva' ||
-      params.get('production') === 'platica_entrada' ||
-      params.get('production') === 'algo_aprendiendo' ||
-      params.get('production') === 'ultimo_tren' ||
-      params.get('production') === 'salto_mirador'
-    ) {
-      return 'estudio';
-    }
-    if (
-      params.get('section') === 'audio_studio' ||
-      params.get('tool') === 'audio_studio' ||
-      params.get('section') === 'voice_studio' ||
-      params.get('tool') === 'voice_studio' ||
-      params.get('section') === 'music_studio' ||
-      params.get('tool') === 'music_studio'
-    ) {
-      return 'taller';
-    }
-    if (params.get('planetDemo') || params.get('tool') === 'planet_studio') {
-      return 'taller';
-    }
-    if (
-      params.get('section') ||
-      params.get('scenario') ||
-      params.get('mode') ||
-      params.get('prod') ||
-      params.get('renderMode') ||
-      params.get('capture')
-    ) {
-      return getAreaForSection(initialLaunch.section);
-    }
-    return 'inicio';
-  });
   // INF3.0 #22: controlador único de workspaces (src/app/workspaceController.ts) en lugar de 10 booleanos.
   // Un workspace con una exportación en curso queda RETENIDO (montado y oculto) al cerrar o cambiar de área.
   const [workspaceState, setWorkspaceState] = useState<WorkspaceControllerState>(() =>
@@ -5333,6 +5284,59 @@ export default function App() {
       })(),
     })
   );
+  const [activeArea, setActiveArea] = useState<StudioAreaId>(() => {
+    if (typeof window === 'undefined') return 'inicio';
+    const params = new URLSearchParams(window.location.search);
+    const areaParam = params.get('area');
+    if (
+      areaParam === 'inicio' ||
+      areaParam === 'recursos' ||
+      areaParam === 'taller' ||
+      areaParam === 'estudio' ||
+      areaParam === 'exportar'
+    ) {
+      return areaParam;
+    }
+    // INF3.0: si la URL abrió un workspace, su área «hogar» manda (misma tabla que la navegación normal).
+    const workspaceArea = initialAreaForWorkspace(workspaceState, null);
+    if (workspaceArea) return workspaceArea;
+    if (
+      params.get('production') === 'ultimo_golpe' ||
+      params.get('section') === 'cine_accion' ||
+      params.get('production') === 'frecuencia_404' ||
+      params.get('production') === 'voz_viva' ||
+      params.get('production') === 'platica_entrada' ||
+      params.get('production') === 'algo_aprendiendo' ||
+      params.get('production') === 'ultimo_tren' ||
+      params.get('production') === 'salto_mirador'
+    ) {
+      return 'estudio';
+    }
+    if (
+      params.get('section') === 'audio_studio' ||
+      params.get('tool') === 'audio_studio' ||
+      params.get('section') === 'voice_studio' ||
+      params.get('tool') === 'voice_studio' ||
+      params.get('section') === 'music_studio' ||
+      params.get('tool') === 'music_studio'
+    ) {
+      return 'taller';
+    }
+    if (params.get('planetDemo') || params.get('tool') === 'planet_studio') {
+      return 'taller';
+    }
+    if (
+      params.get('section') ||
+      params.get('scenario') ||
+      params.get('mode') ||
+      params.get('prod') ||
+      params.get('renderMode') ||
+      params.get('capture')
+    ) {
+      return getAreaForSection(initialLaunch.section);
+    }
+    return 'inicio';
+  });
   const workspaceStateRef = useRef(workspaceState);
   workspaceStateRef.current = workspaceState;
   const isOwnerExporting = useCallback((id: StudioWorkspaceId) => universalExportManager.hasActiveJobFor(id), []);

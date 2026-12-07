@@ -51,6 +51,19 @@ export const WORKSPACE_HOME_AREA: Readonly<Record<StudioWorkspaceId, StudioAreaI
   saltoMirador: 'estudio',
 };
 
+/**
+ * Área inicial coherente con el workspace abierto por la URL (enlaces directos como `?section=filmoteca`):
+ * un `area=` explícito manda; si no, el área «hogar» del workspace activo; si no hay workspace, `null`
+ * (el llamador decide por sección). Evita cabecera «Estudio · Filmoteca» con el contenido del Taller.
+ */
+export function initialAreaForWorkspace(
+  state: WorkspaceControllerState,
+  explicitArea: StudioAreaId | null
+): StudioAreaId | null {
+  if (explicitArea) return explicitArea;
+  return state.active ? WORKSPACE_HOME_AREA[state.active] : null;
+}
+
 /** Workspaces que exportan video (los únicos que pueden quedar retenidos). */
 export const EXPORTING_WORKSPACES: ReadonlySet<StudioWorkspaceId> = new Set<StudioWorkspaceId>([
   'actionCinema',
