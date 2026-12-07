@@ -139,6 +139,10 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 - **H-09 (corregido):** el enlace directo `?section=filmoteca` mostraba la cabecera «Estudio · Filmoteca» con el
   contenido del Taller (el área inicial no se derivaba del workspace abierto). `initialAreaForWorkspace`
   (workspaceController) usa la misma tabla `WORKSPACE_HOME_AREA` que la navegación normal, para todo workspace.
+- **H-10 (corregido, reportado por el usuario en iPhone):** el botón «Filmoteca» era el último de la barra de Estudio
+  (Video, Urbano, Micro, Subtítulos, Historia, Filmoteca); en iPhone 11 quedaba en x=436–540 con 414 px de ancho, fuera
+  de pantalla en una barra deslizable sin indicador → «Plática antes de entrar» y las demás producciones parecían no
+  existir. Ahora va PRIMERO (x=12–116, visible).
 - **Menor (abierto):** la cabecera de Voz Viva y Plática dice «Estudio · Frecuencia 404» porque comparten el
   workspace `frecuencia404`; el título de la producción sí es correcto dentro del workspace.
 

@@ -106,6 +106,24 @@ export default function EstudioWorkspaceBar({
         <div className="mx-auto max-w-6xl flex items-center gap-2 overflow-x-auto touch-pan-x no-scrollbar">
           {/* Active Engine Switcher + Scalable Filmoteca Entry */}
           <div className="inline-flex items-center gap-1 pr-2 border-r border-slate-200 dark:border-slate-800 shrink-0">
+            {/* Filmoteca PRIMERO: en móvil la barra se desliza de lado y lo que queda a la derecha no se ve (en iPhone
+                el botón quedaba fuera de pantalla y las producciones —Plática, Voz Viva…— parecían no existir). */}
+            {onOpenFilmoteca && (
+              <button
+                type="button"
+                data-testid="estudio-open-filmoteca-btn"
+                aria-pressed={isFilmotecaActive}
+                onClick={onOpenFilmoteca}
+                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                  isFilmotecaActive
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-amber-500/15 border border-amber-500/45 text-amber-700 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950'
+                }`}
+              >
+                <Library className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Filmoteca</span>
+              </button>
+            )}
             {ENGINE_SWITCHERS.map((eng) => {
               const Icon = eng.icon;
               // CRITICAL: Never highlight Video/Historia when Filmoteca or a short film overlay is active
@@ -148,22 +166,6 @@ export default function EstudioWorkspaceBar({
               <Landmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Historia</span>
             </button>
-            {onOpenFilmoteca && (
-              <button
-                type="button"
-                data-testid="estudio-open-filmoteca-btn"
-                aria-pressed={isFilmotecaActive}
-                onClick={onOpenFilmoteca}
-                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
-                  isFilmotecaActive
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'bg-amber-500/15 border border-amber-500/45 text-amber-700 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950'
-                }`}
-              >
-                <Library className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Filmoteca</span>
-              </button>
-            )}
           </div>
 
           {/* Production Sub-tabs */}
