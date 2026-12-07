@@ -11,6 +11,21 @@ import {
 } from './humanLimbAnatomy';
 import * as THREE from 'three';
 import { gaitRunness } from './humanPlantedGait';
+import { resolveBodyShape } from './humanBodyShape';
+import {
+  buildTorsoAnatomy,
+  densifyRings,
+  displaceSoftTissue,
+  dressRings,
+  overlapRings,
+  ringSurfacePoint,
+  ringThetaForX,
+  softDisplacementAt,
+  torsoSlice,
+  type SoftLayerOptions,
+} from './humanTorsoAnatomy';
+import { lowerGarmentLayer, upperGarmentLayer } from './humanGarmentLayers';
+import { createSoftTissueRig, softTissueParams, type SoftTissueRig } from './humanSoftTissue';
 import {
   actionAt,
   ease,
@@ -145,6 +160,8 @@ export interface StylizedHumanRig {
   hairRig: StylizedHairRig;
   skeletonOverlay: THREE.Group;
   triangleCount: number;
+  /** HP2.3: física de tejido blando (busto/vientre/glúteos); null si el cuerpo no tiene volúmenes blandos. */
+  softTissue: SoftTissueRig | null;
   wardrobe: WardrobeRigController;
   setDisplayMode: (mode: HumanDisplayRenderMode) => void;
   setOutline: (enabled: boolean) => void;
@@ -348,25 +365,70 @@ export function buildStylizedHumanRig(
   root.add(pelvis);
 
   const wardrobeMask = computeWardrobeBodyMask(activeOutfit, profile.body);
-  const pelvisScale = wardrobeMask.hideThighsWithSkirt ? 0.84 : 1.0;
-
   const pelvisH = Math.max(0.11, props.torsoH * 0.28);
-  const pelvisGeo = trackGeo(
-    loft(
-      [
-        { y: -pelvisH * 0.5, rx: props.pelvisW * 0.44 * pelvisScale, rz: props.pelvisD * 0.46 * pelvisScale },
-        { y: -pelvisH * 0.08, rx: props.pelvisW * 0.505 * pelvisScale, rz: props.pelvisD * 0.505 * pelvisScale },
-        { y: pelvisH * 0.26, rx: props.pelvisW * 0.495 * pelvisScale, rz: props.pelvisD * 0.495 * pelvisScale },
-        { y: pelvisH * 0.54, rx: props.waistW * 0.505 * pelvisScale, rz: props.waistD * 0.495 * pelvisScale },
-      ],
-      segs
-    )
-  );
+  // ── HP2.3: CUERPO BASE ANATÓMICO + CAPAS DE ROPA ──────────────────────────
+  // El tronco (entrepierna → cuello) es UNA anatomía (humanTorsoAnatomy) con la forma del perfil (grasa y su
+  // distribución, busto, glúteos, vientre). La piel visible y TODAS las prendas del tronco se generan desde ella con
+  // su holgura (humanGarmentLayers); lo que una prenda tapa no se genera (máscara de vestuario → rendimiento móvil).
+  const facialAge = resolveFacialAge(profile);
+  const limbTone = limbToneFor(profile.body.complexion, {
+    feminine: isFem,
+    childness: facialAge.childness,
+    seniority: facialAge.seniority,
+  });
+  const bodyShape = resolveBodyShape(profile);
+  const anat = buildTorsoAnatomy({
+    props,
+    shape: bodyShape,
+    feminine: isFem,
+    childness: facialAge.childness,
+    seniority: facialAge.seniority,
+    tone: Math.min(1.3, limbTone.tone),
+    pelvisH,
+  });
+  const spineY = anat.spineY;
+  const torsoAnat = anat;
+  const bodyStep = lod === 0 ? 0.011 : lod === 1 ? 0.018 : 0.032;
+  const bodyRadial = lod === 0 ? 44 : lod === 1 ? 30 : 18;
+  const bodyLoft = (rings: readonly LoftRing[], capBottom = true, capTop = true) =>
+    createLoftedMeshGeometry(densifyRings(rings, bodyStep), bodyRadial, capBottom, capTop, 0);
+  /** Mallas con pesos de tejido blando (reciben la física al final). */
+  const softMeshes: THREE.Mesh[] = [];
+  /** z de la superficie (delante/detrás) de una capa en (x, y) — y en el espacio de `yOffset` — con su volumen blando. */
+  const layerSurfaceZ = (rings: readonly LoftRing[], x: number, y: number, front: boolean, soft: SoftLayerOptions, yOffset: number) => {
+    const r = sliceLoftRings(rings, y, y + 1e-4)[0]!;
+    const [sx, sz] = ringSurfacePoint(r, ringThetaForX(r, x, front));
+    return sz + softDisplacementAt(anat, sx, y + yOffset, sz, soft).d[2];
+  };
+  const lowerLayer = lowerGarmentLayer(activeOutfit.bottomStyle, wardrobeMask.underwearKind);
+  const upperLayer = upperGarmentLayer(activeOutfit.topStyle, wardrobeMask.underwearKind, activeOutfit.topFit);
+  const underSkirt = wardrobeMask.hideThighsWithSkirt;
+  const lowerSoft: SoftLayerOptions = underSkirt ? { bridge: 1, drape: 0, gluteBridge: 1, scale: 0.6 } : lowerLayer.soft;
+  const pelvisLayerRings = dressRings(torsoSlice(anat, anat.crotchY, anat.pelvisTopY), underSkirt ? 0.97 : lowerLayer.ease, {
+    smooth: lowerLayer.smooth,
+  });
+  const pelvisGeo = trackGeo(bodyLoft(pelvisLayerRings));
+  displaceSoftTissue(pelvisGeo, anat, 0, lowerSoft);
   const pelvisMesh = new THREE.Mesh(pelvisGeo, bottomMat);
   pelvisMesh.castShadow = castShadow;
   pelvisMesh.receiveShadow = true;
   tagRegion(pelvisMesh, 'legs');
   pelvis.add(pelvisMesh);
+  softMeshes.push(pelvisMesh);
+  if (activeOutfit.bottomStyle === 'ropa_interior') {
+    // Pretina elástica de la ropa interior / short (algo más gruesa que la tela).
+    const bandRings = dressRings(torsoSlice(anat, anat.pelvisTopY - pelvisH * 0.15, anat.pelvisTopY + 0.002), lowerLayer.ease * 1.016, {
+      smooth: 0.85,
+    });
+    const bandGeo = trackGeo(bodyLoft(bandRings, false, true));
+    displaceSoftTissue(bandGeo, anat, 0, lowerSoft);
+    const band = new THREE.Mesh(bandGeo, bottomDarkMat);
+    band.castShadow = castShadow;
+    band.receiveShadow = true;
+    tagRegion(band, 'legs');
+    pelvis.add(band);
+    softMeshes.push(band);
+  }
 
   // Skirt or A-line dress lower skirt if selected (smooth hip wrap — zero hip-triangle clipping!)
   if (activeOutfit.bottomStyle === 'falda' || wardrobeMask.isDress) {
@@ -374,23 +436,34 @@ export function buildStylizedHumanRig(
       ? Math.min(props.legLength * 0.62, props.torsoH * 0.96)
       : Math.min(props.legLength * 0.54, props.torsoH * 0.84);
     const skirtMat = wardrobeMask.isDress ? topMat : bottomMat;
+    // HP2.3: la falda nunca queda dentro del cuerpo (cadera, glúteos y vientre de cualquier forma corporal).
+    const skirtFromBody = (r: LoftRing, ease: number): LoftRing => {
+      const b = sliceLoftRings(anat.rings, r.y, r.y + 1e-4)[0]!;
+      return { ...r, rx: Math.max(r.rx, b.rx * ease), rz: Math.max(r.rz, b.rz * ease) };
+    };
     const skirtGeo = trackGeo(
       loft(
         [
           { y: -skirtLen, rx: props.pelvisW * (wardrobeMask.isDress ? 0.78 : 0.72), rz: props.pelvisD * (wardrobeMask.isDress ? 0.76 : 0.7) },
           { y: -skirtLen * 0.46, rx: props.pelvisW * 0.66, rz: props.pelvisD * 0.64 },
-          { y: -pelvisH * 0.04, rx: props.pelvisW * 0.58, rz: props.pelvisD * 0.57 },
-          { y: pelvisH * 0.26, rx: Math.max(props.waistW * 0.53, props.pelvisW * 0.52), rz: Math.max(props.waistD * 0.53, props.pelvisD * 0.52) },
-          { y: pelvisH * 0.52, rx: props.waistW * 0.52 * wardrobeMask.waistClearanceScale, rz: props.waistD * 0.52 * wardrobeMask.waistClearanceScale },
+          skirtFromBody({ y: -pelvisH * 0.04, rx: props.pelvisW * 0.58, rz: props.pelvisD * 0.57 }, 1.08),
+          skirtFromBody({ y: pelvisH * 0.26, rx: Math.max(props.waistW * 0.53, props.pelvisW * 0.52), rz: Math.max(props.waistD * 0.53, props.pelvisD * 0.52) }, 1.05),
+          // Pretina por fuera y por encima de la blusa metida (que se estrecha desde pelvisTopY hacia abajo).
+          skirtFromBody(
+            { y: anat.pelvisTopY + 0.006, rx: props.waistW * 0.52 * wardrobeMask.waistClearanceScale, rz: props.waistD * 0.52 * wardrobeMask.waistClearanceScale },
+            Math.max(1.05, (upperLayer?.ease ?? 1) * 1.03)
+          ),
         ],
         segs
       )
     );
+    displaceSoftTissue(skirtGeo, anat, 0, { bridge: 1, drape: 0, gluteBridge: 1 });
     const skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
     skirtMesh.castShadow = castShadow;
     skirtMesh.receiveShadow = true;
     tagRegion(skirtMesh, 'legs');
     pelvis.add(skirtMesh);
+    softMeshes.push(skirtMesh);
   }
 
   // Belt with metallic buckle (wraps cleanly outside pants waistband — Elena & Pedro signature!)
@@ -405,21 +478,18 @@ export function buildStylizedHumanRig(
       roughness: 0.28,
       metalness: 0.72,
     });
-    const beltRx = Math.max(props.waistW * 0.55, props.pelvisW * 0.522);
-    const beltRz = Math.max(props.waistD * 0.56, props.pelvisD * 0.528);
-    const beltGeo = trackGeo(
-      loft(
-        [
-          { y: pelvisH * 0.30, rx: beltRx, rz: beltRz },
-          { y: pelvisH * 0.56, rx: beltRx * 0.99, rz: beltRz * 0.99 },
-        ],
-        segs
-      )
-    );
+    // HP2.3: el cinturón ciñe el cuerpo real por fuera del pantalón y de la camisa metida (vientre incluido).
+    const beltEase = Math.max(lowerLayer.ease, upperLayer?.ease ?? 1) * 1.035;
+    const beltSoft: SoftLayerOptions = { bridge: 1, drape: 0, gluteBridge: 1 };
+    const beltRings = dressRings(torsoSlice(anat, pelvisH * 0.3, pelvisH * 0.56), beltEase, { smooth: 1, loose: 0.6 });
+    const beltGeo = trackGeo(bodyLoft(beltRings));
+    displaceSoftTissue(beltGeo, anat, 0, beltSoft);
+    const beltRz = layerSurfaceZ(beltRings, 0, pelvisH * 0.43, true, beltSoft, 0);
     const beltMesh = new THREE.Mesh(beltGeo, beltMat);
     beltMesh.castShadow = castShadow;
     tagRegion(beltMesh, 'accessories');
     pelvis.add(beltMesh);
+    softMeshes.push(beltMesh);
 
     // Sculpted hollow silver rectangular belt buckle + prong (Elena reference detail!)
     const bW = props.waistW * 0.18;
@@ -447,7 +517,7 @@ export function buildStylizedHumanRig(
           trackGeo(new THREE.BoxGeometry(0.014, pelvisH * 0.34, 0.018)),
           bottomDarkMat
         );
-        loop.position.set(ls * props.waistW * 0.25, pelvisH * 0.43, beltRz * 0.96);
+        loop.position.set(ls * props.waistW * 0.25, pelvisH * 0.43, layerSurfaceZ(beltRings, ls * props.waistW * 0.25, pelvisH * 0.43, true, beltSoft, 0) - 0.001);
         tagRegion(loop, 'legs');
         pelvis.add(loop);
       }
@@ -483,144 +553,129 @@ export function buildStylizedHumanRig(
   chest.position.set(0, props.torsoH * 0.42, 0);
   spine.add(chest);
 
-  const torsoFit = activeOutfit.topFit;
   const isOpenShirt = wardrobeMask.isOpenOuterLayer;
   const torsoMainMat = isOpenShirt ? innerShirtMat : topMat;
-  const untuckedHem = !isOpenShirt && !wardrobeMask.isDress && !wardrobeMask.isUnderwear && !activeOutfit.accessories.belt;
-  const innerInset = isOpenShirt ? 0.905 : 1.0;
-  const innerPlanarity = isOpenShirt ? 0.95 : 0.86;
-  const innerContourScale = isOpenShirt ? 0.0 : 1.0;
-  const hemRx = untuckedHem
-    ? Math.max(props.waistW * 0.555, props.pelvisW * 0.532) * torsoFit
-    : Math.max(props.waistW * (isFem ? 0.525 : 0.51), props.pelvisW * 0.502) * torsoFit * innerInset;
-  const hemRz = untuckedHem
-    ? Math.max(props.waistD * 0.555, props.pelvisD * 0.532) * torsoFit
-    : Math.max(props.waistD * (isFem ? 0.515 : 0.50), props.pelvisD * 0.495) * torsoFit * innerInset;
-
-  const torsoRings: LoftRing[] = [
-    { y: untuckedHem ? -0.036 : -0.022, rx: hemRx, rz: hemRz, planarity: innerPlanarity },
-    {
-      y: props.torsoH * 0.22,
-      rx: props.waistW * (isFem ? 0.495 : 0.498) * torsoFit * innerInset,
-      rz: props.waistD * 0.492 * torsoFit * innerInset,
-      planarity: innerPlanarity,
-      torsoContour: 0.35 * innerContourScale,
-    },
-    {
-      y: props.torsoH * 0.44,
-      rx: props.chestW * 0.50 * torsoFit * innerInset,
-      rz: props.chestD * 0.505 * torsoFit * innerInset,
-      planarity: isOpenShirt ? 0.94 : 0.85,
-      torsoContour: 0.65 * innerContourScale,
-    },
-    {
-      y: props.torsoH * 0.64,
-      rx: props.chestW * 0.53 * torsoFit * innerInset,
-      rz: props.chestD * (isFem ? 0.555 : 0.52) * torsoFit * innerInset,
-      frontScale: isFem ? (isOpenShirt ? 1.08 : 1.14) : 1.05,
-      backScale: isOpenShirt ? 0.98 : 1.03,
-      planarity: isOpenShirt ? 0.94 : 0.83,
-      torsoContour: (isFem ? 0.88 : 0.82) * innerContourScale,
-    },
-    {
-      y: props.torsoH * 0.86,
-      rx: props.shoulderHalfW * (isOpenShirt ? 0.87 : 0.95),
-      rz: props.chestD * 0.465 * torsoFit * innerInset,
-      planarity: isOpenShirt ? 0.94 : 0.82,
-      torsoContour: 0.35 * innerContourScale,
-    },
-    // HP2.3: pendiente del trapecio (cuello → hombro): antes el torso subía plano hasta 0.86 y cerraba de golpe
-    // («hombros de caja», muy visible con tirantes o sin mangas).
-    {
-      y: props.torsoH * 0.935,
-      rx: props.neckR * (isOpenShirt ? 1.32 : 1.46) + (props.shoulderHalfW * 0.95 - props.neckR * 1.46) * 0.42,
-      rz: props.chestD * 0.4 * torsoFit * innerInset,
-      planarity: 0.9,
-    },
-    {
-      y: props.torsoH * 0.985,
-      rx: props.neckR * (isOpenShirt ? 1.32 : 1.46),
-      rz: props.neckR * (isOpenShirt ? 1.14 : 1.24),
-      planarity: 0.92,
-    },
-  ];
-  // HP2.3: el torso se parte en tramos por material (abdomen al aire del top deportivo, escote/hombros de los
-  // tirantes) con anillos de corte interpolados: sin costuras ni capas superpuestas.
-  const bareBelowY = !isOpenShirt && wardrobeMask.torsoBareBelow > 0 ? props.torsoH * wardrobeMask.torsoBareBelow : null;
+  // Blusa/playera con falda: va metida en la falda (su pretina la cubre).
+  const untuckedHem =
+    !isOpenShirt && !wardrobeMask.isDress && !wardrobeMask.isUnderwear && !activeOutfit.accessories.belt && activeOutfit.bottomStyle !== 'falda';
+  // HP2.3: capa superior generada desde el cuerpo (holgura, caída, puente sobre el busto) — humanGarmentLayers.
+  // La piel bajo una prenda con sujeción (sostén, top) está recogida igual que la prenda: si no, asoma por la tela.
+  const skinSoft: SoftLayerOptions = { bridge: 0, drape: 0, gluteBridge: 0.3, support: upperLayer?.soft.support ?? 0 };
+  const upperSoft: SoftLayerOptions = upperLayer?.soft ?? skinSoft;
+  const neckTopY = anat.rings[anat.rings.length - 1]!.y; // espacio de pelvis
+  const torsoY0 = untuckedHem ? -0.05 : -0.022; // espacio de la columna
+  const torsoY1 = neckTopY - spineY;
+  const bodyTorso = torsoSlice(anat, spineY + torsoY0, neckTopY, spineY);
+  // Traslape con la prenda inferior (robusto al giro de la columna): la piel y la prenda metida se estrechan bajo la
+  // pretina; la prenda suelta (fuera del pantalón) gana holgura sobre él.
+  const waistEdgeY = anat.pelvisTopY;
+  const skinTorso = overlapRings(bodyTorso, waistEdgeY - 0.004, 0.022, -0.085, spineY);
+  const outsideLower = untuckedHem;
+  const torsoRings: LoftRing[] = upperLayer
+    ? overlapRings(
+        dressRings(bodyTorso, upperLayer.ease, { smooth: upperLayer.smooth, loose: upperLayer.loose }),
+        outsideLower ? waistEdgeY + 0.012 : waistEdgeY - 0.004,
+        outsideLower ? 0.035 : 0.022,
+        outsideLower ? Math.max(0, (lowerLayer.ease * 1.04) / upperLayer.ease - 1) : -0.085,
+        spineY
+      )
+    : skinTorso;
+  // El torso se parte en tramos por material (abdomen al aire del top, escote/hombros de los tirantes, torso al aire
+  // del hombre en ropa interior). La piel es el cuerpo exacto (holgura 1); la tela, su capa.
+  let bareBelowY = !isOpenShirt && wardrobeMask.torsoBareBelow > 0 ? props.torsoH * wardrobeMask.torsoBareBelow : null;
+  const bust = anat.soft.bust;
+  if (bareBelowY !== null && bust) {
+    // La banda del top/sostén queda SIEMPRE bajo el busto real (busto grande o caído → banda más baja).
+    bareBelowY = Math.max(props.torsoH * 0.36, Math.min(bareBelowY, bust.cy - bust.down - spineY - props.torsoH * 0.025));
+  }
   const bareAboveY = !isOpenShirt && wardrobeMask.necklineBareAbove < 1 ? props.torsoH * wardrobeMask.necklineBareAbove : null;
-  const torsoY0 = torsoRings[0]!.y;
-  const torsoY1 = torsoRings[torsoRings.length - 1]!.y;
   const fabricY0 = bareBelowY ?? torsoY0;
   const fabricY1 = bareAboveY ?? torsoY1;
-  const fabricRings =
-    bareBelowY !== null || bareAboveY !== null
-      ? sliceLoftRings(torsoRings, fabricY0, fabricY1).map((r) => ({ ...r, rx: r.rx * 1.012, rz: r.rz * 1.012 }))
-      : torsoRings;
-  // Sin tapas donde la prenda termina sobre piel (la tapa plana se deformaba en picos al recortar el escote).
-  const torsoGeo = trackGeo(loft(fabricRings, segs, bareBelowY === null, bareAboveY === null));
-  // HP2.3: sisas y escote de la camiseta de tirantes: el borde superior baja a los lados (sisa) y en el centro
-  // delantero (escote); la piel de debajo empieza más abajo y queda oculta bajo la tela donde hay tela.
   const armholeBand = props.torsoH * 0.13;
-  if (bareAboveY !== null) {
-    const topRing = sliceLoftRings(torsoRings, fabricY1 - 1e-4, fabricY1)[1]!;
-    const pa = torsoGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pa.count; i++) {
-      const y = pa.getY(i);
-      if (y < fabricY1 - armholeBand) continue;
-      const t = (y - (fabricY1 - armholeBand)) / armholeBand;
-      const ax = Math.min(1, Math.abs(pa.getX(i)) / topRing.rx);
-      const sideK = THREE.MathUtils.smoothstep(ax, 0.5, 0.95);
-      const scoopK = THREE.MathUtils.smoothstep(0.55 - ax, 0, 0.55) * (pa.getZ(i) > 0 ? 1 : 0.35);
-      pa.setY(i, y - t * (props.torsoH * 0.11 * sideK + props.torsoH * 0.05 * scoopK));
+  if (upperLayer) {
+    const fabricRings =
+      bareBelowY !== null || bareAboveY !== null ? sliceLoftRings(torsoRings, fabricY0, fabricY1) : torsoRings;
+    // Sin tapas donde la prenda termina sobre piel (la tapa plana se deformaba en picos al recortar el escote).
+    const torsoGeo = trackGeo(bodyLoft(fabricRings, bareBelowY === null, bareAboveY === null));
+    // Sisas y escote (tirantes, top, sostén): el borde superior baja a los lados (sisa) y al centro (escote).
+    if (bareAboveY !== null) {
+      const topRing = sliceLoftRings(torsoRings, fabricY1 - 1e-4, fabricY1)[1]!;
+      const pa = torsoGeo.attributes.position as THREE.BufferAttribute;
+      const scoop = wardrobeMask.underwearKind === 'mujer' && activeOutfit.topStyle === 'ropa_interior' ? 0.07 : 0.05;
+      for (let i = 0; i < pa.count; i++) {
+        const y = pa.getY(i);
+        if (y < fabricY1 - armholeBand) continue;
+        const t = (y - (fabricY1 - armholeBand)) / armholeBand;
+        const ax = Math.min(1, Math.abs(pa.getX(i)) / topRing.rx);
+        const sideK = THREE.MathUtils.smoothstep(ax, 0.5, 0.95);
+        const scoopK = THREE.MathUtils.smoothstep(0.55 - ax, 0, 0.55) * (pa.getZ(i) > 0 ? 1 : 0.35);
+        pa.setY(i, y - t * (props.torsoH * 0.11 * sideK + props.torsoH * scoop * scoopK));
+      }
+      pa.needsUpdate = true;
     }
-    pa.needsUpdate = true;
-    torsoGeo.computeVertexNormals();
+    displaceSoftTissue(torsoGeo, anat, spineY, upperSoft);
+    const torsoMesh = new THREE.Mesh(torsoGeo, torsoMainMat);
+    torsoMesh.castShadow = castShadow;
+    torsoMesh.receiveShadow = true;
+    tagRegion(torsoMesh, 'torso');
+    spine.add(torsoMesh);
+    softMeshes.push(torsoMesh);
+    // Banda elástica bajo el busto (sostén / top deportivo)
+    if (bareBelowY !== null && (activeOutfit.topStyle === 'top_deportivo' || activeOutfit.topStyle === 'ropa_interior')) {
+      const bandRings = dressRings(sliceLoftRings(bodyTorso, bareBelowY - 0.002, bareBelowY + props.torsoH * 0.045), upperLayer.ease * 1.014, {
+        smooth: 0.9,
+      });
+      const bandGeo = trackGeo(bodyLoft(bandRings, false, false));
+      displaceSoftTissue(bandGeo, anat, spineY, upperSoft);
+      const band = new THREE.Mesh(bandGeo, topDarkMat);
+      band.castShadow = castShadow;
+      tagRegion(band, 'torso');
+      spine.add(band);
+      softMeshes.push(band);
+    }
   }
-  const torsoMesh = new THREE.Mesh(torsoGeo, torsoMainMat);
-  torsoMesh.castShadow = castShadow;
-  torsoMesh.receiveShadow = true;
-  tagRegion(torsoMesh, 'torso');
-  spine.add(torsoMesh);
-  for (const [a, b] of [
-    [torsoY0, bareBelowY],
-    [bareAboveY === null ? null : bareAboveY - armholeBand, torsoY1],
-  ] as const) {
-    if (a === null || b === null) continue;
-    // Piel: algo más ceñida que la prenda (la prenda tenía holgura de tela).
-    const skinRings = sliceLoftRings(torsoRings, a, b).map((r) => ({ ...r, rx: r.rx * 0.97, rz: r.rz * 0.97, torsoContour: (r.torsoContour ?? 0) * 0.6 }));
-    const bare = new THREE.Mesh(trackGeo(loft(skinRings, segs)), skinMat);
+  // [y0, y1, tapa abajo, tapa arriba]: sin tapa donde la piel termina bajo la tela (la tapa asomaba como «parche»).
+  const skinSpans: [number, number, boolean, boolean][] =
+    wardrobeMask.bareTorso || !upperLayer
+      ? [[torsoY0, torsoY1, true, true]]
+      : ([
+          bareBelowY === null ? null : [torsoY0, bareBelowY + 0.006, true, false],
+          bareAboveY === null ? null : [bareAboveY - armholeBand, torsoY1, false, true],
+        ].filter((sp) => sp !== null) as [number, number, boolean, boolean][]);
+  for (const [a, b, capA, capB] of skinSpans) {
+    const skinGeo = trackGeo(bodyLoft(sliceLoftRings(skinTorso, a, b), capA, capB));
+    displaceSoftTissue(skinGeo, anat, spineY, skinSoft);
+    const bare = new THREE.Mesh(skinGeo, skinMat);
     bare.castShadow = castShadow;
     bare.receiveShadow = true;
     tagRegion(bare, 'torso');
     spine.add(bare);
+    softMeshes.push(bare);
   }
-  // HP2.3: tirantes que pasan por encima del hombro, pegados a la superficie real del torso (delante → arriba → atrás).
-  if (wardrobeMask.straps && bareAboveY !== null && !isOpenShirt) {
+  // Tirantes que pasan por encima del hombro, pegados a la superficie real (busto incluido): delante → arriba → atrás.
+  if (wardrobeMask.straps && bareAboveY !== null && !isOpenShirt && upperLayer) {
     const ringAt = (y: number) => sliceLoftRings(torsoRings, y, y + 1e-4)[0]!;
-    const surfZ = (x: number, y: number, front: boolean) => {
-      const r = ringAt(y);
-      const ex = Math.min(0.999, Math.abs(x - (r.offsetX ?? 0)) / r.rx);
-      return (r.offsetZ ?? 0) + (front ? 1 : -1) * r.rz * (front ? (r.frontScale ?? 1) : (r.backScale ?? 1)) * Math.sqrt(1 - ex * ex);
-    };
     const strapX = props.shoulderHalfW * 0.44;
+    const surfZ = (y: number, front: boolean) => layerSurfaceZ(torsoRings, strapX, y, front, upperSoft, spineY);
     // Altura donde el torso se estrecha hasta el tirante (cima del hombro en ese x).
     let yTop = bareAboveY;
     for (let y = bareAboveY; y <= torsoY1; y += props.torsoH * 0.005) {
       if (ringAt(y).rx > strapX * 1.02) yTop = y;
     }
     const pts: THREE.Vector3[] = [];
-    const N = 7;
+    const N = 9;
+    const yStart = bareAboveY - props.torsoH * 0.03;
     for (let i = 0; i <= N; i++) {
-      const y = bareAboveY - 0.012 + (yTop - bareAboveY + 0.012) * (i / N);
-      pts.push(new THREE.Vector3(0, y, surfZ(strapX, y, true) * 1.025 + 0.002));
+      const y = yStart + (yTop - yStart) * (i / N);
+      pts.push(new THREE.Vector3(0, y, surfZ(y, true) + 0.003));
     }
     pts.push(new THREE.Vector3(0, yTop + 0.006, 0));
     for (let i = N; i >= 0; i--) {
-      const y = bareAboveY - 0.012 + (yTop - bareAboveY + 0.012) * (i / N);
-      pts.push(new THREE.Vector3(0, y, surfZ(strapX, y, false) * 1.025 - 0.002));
+      const y = yStart + (yTop - yStart) * (i / N);
+      pts.push(new THREE.Vector3(0, y, surfZ(y, false) - 0.003));
     }
     for (const sx of [-1, 1]) {
-      const strapGeo = trackGeo(createRibbonGeometry(pts, props.torsoH * 0.06, 0.004, new THREE.Vector3(1, 0, 0), lod === 0 ? 40 : 20));
+      const strapGeo = trackGeo(createRibbonGeometry(pts, props.torsoH * (activeOutfit.topStyle === 'ropa_interior' ? 0.035 : 0.06), 0.004, new THREE.Vector3(1, 0, 0), lod === 0 ? 40 : 20));
       const strap = new THREE.Mesh(strapGeo, torsoMainMat);
       strap.position.x = sx * strapX;
       strap.castShadow = castShadow;
@@ -633,6 +688,7 @@ export function buildStylizedHumanRig(
   if (
     activeOutfit.topStyle === 'camiseta' ||
     activeOutfit.topStyle === 'playera' ||
+    (activeOutfit.topStyle === 'ropa_interior' && wardrobeMask.underwearKind === 'nino') ||
     activeOutfit.topStyle === 'vestido'
   ) {
     const collarRing = new THREE.Mesh(
@@ -655,50 +711,28 @@ export function buildStylizedHumanRig(
         : activeOutfit.topStyle === 'chaleco'
           ? 0.42
           : 0.38;
-    const outerShellRings: LoftRing[] = [
-      {
-        y: jacketBottom,
-        rx: Math.max(props.waistW * 0.57, props.pelvisW * 0.54) * clear,
-        rz: Math.max(props.waistD * 0.55, props.pelvisD * 0.53) * clear,
-        planarity: 0.88,
-      },
-      {
-        y: props.torsoH * 0.28,
-        rx: props.waistW * 0.555 * clear,
-        rz: props.waistD * 0.54 * clear,
-        planarity: 0.86,
-        torsoContour: 0.28,
-      },
-      {
-        y: props.torsoH * 0.58,
-        rx: props.chestW * 0.54 * clear,
-        rz: props.chestD * (isFem ? 0.58 : 0.54) * clear,
-        frontScale: isFem ? 1.15 : 1.06,
-        backScale: 1.04,
-        planarity: 0.84,
-        torsoContour: 0.65,
-      },
-      {
-        y: props.torsoH * 0.85,
-        rx: props.shoulderHalfW * 1.02,
-        rz: props.chestD * 0.52 * clear,
-        planarity: 0.84,
-      },
-      {
-        y: props.torsoH * 0.965,
-        rx: props.neckR * 1.58,
-        rz: props.neckR * 1.42,
-        planarity: 0.9,
-      },
-    ];
+    // HP2.3: la prenda abierta se genera desde el cuerpo (cubre busto, vientre y glúteos de cualquier forma) con
+    // holgura de abrigo y caída recta (no entra en la cintura).
+    const shellBottomY = spineY + jacketBottom; // espacio de pelvis
+    const shellBody = torsoSlice(anat, Math.max(anat.crotchY + 0.004, shellBottomY), neckTopY, spineY);
+    const outerShellRings = dressRings(shellBody, clear, { smooth: 0.85, loose: 0.85 });
+    if (shellBottomY < anat.crotchY) {
+      // Abrigo largo: baja recto por debajo de la entrepierna con el ancho de la cadera.
+      const widest = outerShellRings.reduce((m, r) => (r.rx > m.rx ? r : m), outerShellRings[0]!);
+      outerShellRings.unshift({ ...widest, y: jacketBottom, rx: widest.rx * 1.04, rz: widest.rz * 1.06, torsoContour: 0 });
+    }
+    const jacketSoft: SoftLayerOptions = { bridge: 1, drape: 0.9, gluteBridge: 1, scale: 0.95 };
     const openJacketGeo = trackGeo(
-      createOpenJacketLoftGeometry(subdivideLoftRings(outerShellRings, loftSubdiv), openAngle, lod === 2 ? 12 : lod === 1 ? 22 : 30, 0.012)
+      createOpenJacketLoftGeometry(densifyRings(outerShellRings, bodyStep * 1.3), openAngle, lod === 2 ? 16 : lod === 1 ? 28 : 40, 0.012)
     );
+    displaceSoftTissue(openJacketGeo, anat, spineY, jacketSoft, false);
+    const jacketZ = (x: number, y: number) => layerSurfaceZ(outerShellRings, x, y, true, jacketSoft, spineY);
     const openJacketMesh = new THREE.Mesh(openJacketGeo, topMat);
     openJacketMesh.castShadow = castShadow;
     openJacketMesh.receiveShadow = true;
     tagRegion(openJacketMesh, 'torso');
     spine.add(openJacketMesh);
+    softMeshes.push(openJacketMesh);
 
     // Subtle inner white tee neckline rim cleanly visible inside the open shirt
     const innerCollar = new THREE.Mesh(
@@ -725,7 +759,7 @@ export function buildStylizedHumanRig(
       if (activeOutfit.topStyle === 'camisa_abierta_playera' && lod < 2) {
         const pocketX = s * props.chestW * 0.31;
         const pocketY = props.torsoH * 0.6;
-        const pocketZ = props.chestD * (isFem ? 0.59 : 0.54) * clear;
+        const pocketZ = jacketZ(pocketX, pocketY) + 0.004;
         const pocket = new THREE.Mesh(
           trackGeo(new THREE.BoxGeometry(props.chestW * 0.22, props.torsoH * 0.165, 0.015)),
           topDarkMat
@@ -761,11 +795,8 @@ export function buildStylizedHumanRig(
             topDarkMat
           );
           btn.rotation.x = Math.PI * 0.5;
-          btn.position.set(
-            s * props.chestW * 0.20,
-            props.torsoH * (0.20 + b * 0.20),
-            props.chestD * (isFem ? 0.56 : 0.52) * clear
-          );
+          const by = props.torsoH * (0.2 + b * 0.2);
+          btn.position.set(s * props.chestW * 0.2, by, jacketZ(s * props.chestW * 0.2, by) + 0.003);
           tagRegion(btn, 'torso');
           spine.add(btn);
         }
@@ -845,8 +876,8 @@ export function buildStylizedHumanRig(
   head.position.set(0, props.neckH * 0.88 + props.headH * 0.44, props.headD * HEAD_FACE_LAYOUT.forwardOfNeck);
   neck.add(head);
 
-  // HP2.3: edad facial (niño/adulto/mayor) aplicada UNA vez; escultor, boca, ojos y orejas leen los mismos rasgos.
-  const facialAge = resolveFacialAge(profile);
+  // HP2.3: edad facial (niño/adulto/mayor) aplicada UNA vez (calculada con la anatomía del tronco); escultor, boca,
+  // ojos y orejas leen los mismos rasgos.
   const faceCfg = ageAdjustedFace(profile.face, facialAge);
   const eyesCfg = ageAdjustedEyes(profile.eyes, facialAge);
   const ageLayout = faceAgeLayout(faceCfg);
@@ -1254,12 +1285,6 @@ export function buildStylizedHumanRig(
   // ── 5. ARMS, ROLLED SLEEVES, WRISTWATCH & 5-FINGER ARTICULATED HANDS ──────
   const sleeveLength = wardrobeMask.sleeveMode;
   // HP2.3: tono muscular único para brazos y piernas (complexión, edad y género).
-  const limbTone = limbToneFor(profile.body.complexion, {
-    feminine: isFem,
-    childness: facialAge.childness,
-    seniority: facialAge.seniority,
-  });
-
   const buildArmSide = (side: -1 | 1) => {
     const shoulder = new THREE.Group();
     shoulder.name = side > 0 ? 'Shoulder_L' : 'Shoulder_R';
@@ -1422,7 +1447,11 @@ export function buildStylizedHumanRig(
     const thighMat = wardrobeMask.hideThighsWithSkirt ? skinMat : bottomMat;
     const thighRadiusScale = isCargo ? 1.14 : 1.06;
     const anat: LimbAnatomyParams = { side, ...limbTone };
-    const tRings = thighRings(anat, props.thighR, props.calfR, tLen, isFem);
+    // HP2.3: pliegue del glúteo — el volumen del glúteo continúa en la parte trasera alta del muslo.
+    const tRings = thighRings(anat, props.thighR, props.calfR, tLen, isFem).map((r) => {
+      const w = Math.max(0, 1 - Math.abs(r.y - (torsoAnat.crotchY - pelvisH * 0.08)) / (pelvisH * 0.35));
+      return w > 0 ? { ...r, backScale: (r.backScale ?? 1) * (1 + (torsoAnat.thighGluteBulge - 1) * w) } : r;
+    });
     const sLen = props.shinLength;
     const sRings = shinRings(anat, props.calfR, sLen);
     const addLegPart = (rings: LoftRing[], mat: THREE.Material, parent: THREE.Object3D, radial = segs) => {
@@ -1434,29 +1463,53 @@ export function buildStylizedHumanRig(
       return m;
     };
     const thighTop = tRings[tRings.length - 1]!.y;
+    // HP2.3: la parte alta de la pernera se ensancha (hacia fuera, sin tocar la entrepierna) hasta el contorno de la
+    // cadera en la entrepierna: la prenda pasa de la cadera al muslo sin escalón ni «borde de pañal».
+    const crotchRing = torsoAnat.rings[0]!;
+    const pelvisEase = wardrobeMask.hideThighsWithSkirt ? 0.97 : lowerLayer.ease;
+    const meetPelvis = (rings: LoftRing[]): LoftRing[] =>
+      rings.map((r) => {
+        const t = THREE.MathUtils.smoothstep(r.y, torsoAnat.crotchY - pelvisH * 0.4, torsoAnat.crotchY);
+        if (t <= 0) return r;
+        const out = { ...r };
+        const outer = props.legColX + side * (r.offsetX ?? 0) + r.rx;
+        const dx = crotchRing.rx * pelvisEase * 0.995 - outer;
+        if (dx > 0) {
+          out.rx = r.rx + dx * t * 0.5;
+          out.offsetX = (r.offsetX ?? 0) + side * dx * t * 0.5;
+        }
+        // Por delante también; por detrás NO: el pequeño escalón bajo el glúteo es el pliegue glúteo natural.
+        const zf = crotchRing.rz * (crotchRing.frontScale ?? 1) * pelvisEase * 0.995;
+        const curF = r.rz * (r.frontScale ?? 1);
+        if (zf > curF) out.frontScale = (curF + (zf - curF) * t) / r.rz;
+        return out;
+      });
     if (!isShorts && !hugLegs) {
       // Pantalón: la tela no marca músculos (silueta recta de siempre).
-      addLegPart(
-        [
-          { y: -tLen, rx: props.calfR * 1.12 * thighRadiusScale, rz: props.calfR * 1.12 * thighRadiusScale },
-          { y: -tLen * 0.45, rx: props.thighR * thighRadiusScale, rz: props.thighR * thighRadiusScale },
-          { y: 0.012, rx: props.thighR * 0.98 * thighRadiusScale, rz: props.thighR * 0.98 * thighRadiusScale },
-        ],
-        thighMat,
-        hip
-      );
+      const pantRings: LoftRing[] = [
+        { y: -tLen, rx: props.calfR * 1.12 * thighRadiusScale, rz: props.calfR * 1.12 * thighRadiusScale },
+        { y: -tLen * 0.45, rx: props.thighR * thighRadiusScale, rz: props.thighR * thighRadiusScale },
+        { y: torsoAnat.crotchY - pelvisH * 0.4, rx: props.thighR * 0.99 * thighRadiusScale, rz: props.thighR * 0.99 * thighRadiusScale },
+        { y: 0.012, rx: props.thighR * 0.98 * thighRadiusScale, rz: props.thighR * 0.98 * thighRadiusScale },
+      ];
+      addLegPart(wardrobeMask.hideThighsWithSkirt ? pantRings : meetPelvis(pantRings), thighMat, hip);
     } else if (hugLegs) {
       // Leggings: la licra sigue cuádriceps, vasto medial e isquiotibiales.
-      addLegPart(hugRings(tRings, 1.025, 0.3), bottomMat, hip);
+      addLegPart(meetPelvis(hugRings(tRings, 1.025, 0.3)), bottomMat, hip);
     } else {
       // HP2.3: pierna descubierta anatómica + pernera del short solo en la parte cubierta.
       const cover = wardrobeMask.thighCover;
-      const coverY = -tLen * cover;
-      addLegPart(sliceLoftRings(tRings, -tLen, cover > 0.01 ? coverY + 0.012 : thighTop), skinMat, hip);
+      // La pernera siempre termina por debajo de la entrepierna (si no, el muslo atravesaba el fondo de la prenda).
+      const coverY = cover > 0.01 ? Math.min(-tLen * cover, torsoAnat.crotchY - pelvisH * 0.12) : -tLen * cover;
+      addLegPart(sliceLoftRings(tRings, -tLen, cover > 0.01 ? coverY + 0.006 : thighTop), skinMat, hip);
       if (cover > 0.01) {
-        const leg = hugRings(sliceLoftRings(tRings, coverY, thighTop), cover < 0.5 ? 1.13 : 1.1, 0.9);
+        // Ropa interior (salvo el short de los niños): pernera ceñida, sin vuelo.
+        const snug = activeOutfit.bottomStyle === 'ropa_interior' && wardrobeMask.underwearKind !== 'nino';
+        // La pernera ceñida termina dentro de la cadera (por encima de la entrepierna asomaba por los costados).
+        const coverTop = snug ? Math.min(thighTop, torsoAnat.crotchY + pelvisH * 0.1) : thighTop;
+        const leg = meetPelvis(hugRings(sliceLoftRings(tRings, coverY, coverTop), snug ? 1.045 : cover < 0.5 ? 1.13 : 1.1, snug ? 0.15 : 0.9));
         // Dobladillo con algo de vuelo (la tela no se pega a la pierna).
-        leg[0] = { ...leg[0]!, rx: leg[0]!.rx * 1.05, rz: leg[0]!.rz * 1.05 };
+        if (!snug) leg[0] = { ...leg[0]!, rx: leg[0]!.rx * 1.05, rz: leg[0]!.rz * 1.05 };
         addLegPart(leg, bottomMat, hip);
       }
     }
@@ -1638,6 +1691,30 @@ export function buildStylizedHumanRig(
   pelvis.add(skelContainer);
   addBoneMarker(skelContainer, [0, props.torsoH * 0.9, 0]);
   root.add(skeletonOverlay);
+
+  // ── HP2.3: FÍSICA DE TEJIDO BLANDO ─────────────────────────────────────────
+  // Resortes por región excitados por el movimiento del pecho/pelvis; las mallas con pesos `softW` usan clones de su
+  // material parcheados (los originales siguen sin parche: las mallas sin `softW` no leen el atributo).
+  const softParams = softTissueParams(bodyShape, anat.amounts, upperLayer?.support ?? 0);
+  const softTissue: SoftTissueRig | null =
+    softParams.bust || softParams.belly || softParams.glute ? createSoftTissueRig(softParams, { upper: chest, lower: pelvis }) : null;
+  if (softTissue) {
+    const clones = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    const step = () => softTissue.update(lastEvalTimeSec);
+    for (const m of softMeshes) {
+      const src = m.material as THREE.MeshStandardMaterial;
+      let c = clones.get(src);
+      if (!c) {
+        c = src.clone();
+        softTissue.patchMaterial(c);
+        disposableMats.push(c);
+        allPbrMaterials.push(c);
+        clones.set(src, c);
+      }
+      m.material = c;
+      m.onBeforeRender = step;
+    }
+  }
 
   // Count real triangles for diagnostics / model card
   let triangleCount = 0;
@@ -2636,6 +2713,7 @@ export function buildStylizedHumanRig(
     hairRig,
     skeletonOverlay,
     triangleCount,
+    softTissue,
     wardrobe,
     setDisplayMode,
     setOutline: (enabled: boolean) => {

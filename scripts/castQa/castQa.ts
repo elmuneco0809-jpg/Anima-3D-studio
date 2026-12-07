@@ -2,6 +2,8 @@
  * Cast QA sheet (Human Presence 2.3): elenco por edad/forma de rostro y catálogo de peinados.
  * Uso (dev): vite → /scripts/castQa/index.html?cast=nino,nina,adol_m,...&views=head,three,body
  *            /scripts/castQa/index.html?base=mujer_joven&hairs=all&views=head,back
+ *            /scripts/castQa/index.html?cast=mujer:curvilineo,hombre:sobrepeso&outfit=base-anatomica&views=body,torso,torsoside
+ *            (forma corporal por personaje con `id:preset` — BODY_SHAPE_PRESETS — o para todos con ?shape=preset)
  * Al terminar expone window.__faceQaDone = true (mismo capturador que faceQa).
  */
 import * as THREE from 'three';
@@ -15,6 +17,7 @@ import {
   UNIVERSAL_OUTFIT_PRESETS,
   applyOutfitPresetPreservingIdentity,
 } from '../../src/humanStudio/humanPresets';
+import { applyBodyShapePreset } from '../../src/humanStudio/humanBodyShape';
 import type { HumanBaseMeshId, HumanCharacterProfile, HumanHairStyleId } from '../../src/humanStudio/humanTypes';
 
 const params = new URLSearchParams(location.search);
@@ -52,9 +55,14 @@ if (hairsParam) {
     cells.push({ label: style, profile: p });
   }
 } else {
-  for (const id of (params.get('cast') ?? 'nino,nina,adol_m,adol_f,elena,daniel,mayor_m,mayor_f').split(',')) {
+  for (const entry of (params.get('cast') ?? 'nino,nina,adol_m,adol_f,elena,daniel,mayor_m,mayor_f').split(',')) {
+    const [id, shapeId] = entry.split(':') as [string, string | undefined];
     const make = CAST[id];
-    if (make) cells.push({ label: id, profile: make() });
+    if (!make) continue;
+    const profile = make();
+    const sid = shapeId ?? params.get('shape');
+    if (sid) profile.body.shape = applyBodyShapePreset(profile, sid);
+    cells.push({ label: entry, profile });
   }
 }
 
@@ -126,6 +134,22 @@ cells.forEach((cell, col) => {
       ctx.fillStyle = '#e5e7eb';
       ctx.font = '12px system-ui, sans-serif';
       ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0L + 13);
+      return;
+    }
+    if (view.startsWith('torso') || view.startsWith('hips')) {
+      const kind = view.replace(/^(torso|hips)/, '');
+      const yawT = kind === 'side' ? Math.PI / 2 : kind === 'back' ? Math.PI : kind === 'three' ? THREE.MathUtils.degToRad(35) : kind === 'backthree' ? THREE.MathUtils.degToRad(145) : 0;
+      const hips = view.startsWith('hips');
+      const tyT = hips ? p.hipY : p.hipY + p.torsoH * 0.35;
+      const distT = p.totalHeight * (hips ? 0.75 : 1.25);
+      camera.position.set(Math.sin(yawT) * distT, tyT + 0.04, Math.cos(yawT) * distT);
+      camera.lookAt(0, tyT, 0);
+      renderer.render(scene, camera);
+      const y0T = row * (cellH + labelH);
+      ctx.drawImage(renderer.domElement, col * cellW, y0T + labelH);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0T + 13);
       return;
     }
     const head = view === 'head' || view === 'back' || view === 'side' || view === 'headthree';

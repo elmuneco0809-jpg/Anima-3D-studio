@@ -1,3 +1,4 @@
+import { bodyShapeMeasureMuls, resolveBodyShape } from './humanBodyShape';
 import type { CharacterConfig } from '../../assets/characters/characterConfig';
 import { HEAD_EYE_SOCKET_U } from './humanGeometry';
 import { ageAdjustedFace, ageBodyRatios, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
@@ -1380,11 +1381,13 @@ export function computeStylizedHumanProportions(
   const headD = headH * ageR.headDepthRatio * profile.face.headDepth;
 
   const neckH = headH * 0.27 * b.neckLength * ageR.neckLenMul;
-  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth * ageR.neckRMul;
+  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth * ageR.neckRMul * bodyShapeMeasureMuls(resolveBodyShape(profile), b.complexion).neckR;
 
+  // HP2.3: forma corporal (grasa y distribución, torso↔piernas). Sin `body.shape` se deriva de la complexión.
+  const shapeMul = bodyShapeMeasureMuls(resolveBodyShape(profile), b.complexion);
   const remaining = Math.max(0.42, totalHeight - headH * 0.92 - neckH * 0.68 - footHeight);
   const baseLegFrac = isChildScale ? 0.49 : genderHint === 'feminine' ? 0.555 : 0.535;
-  const legFrac = Math.min(0.62, Math.max(0.44, baseLegFrac * (0.76 + 0.24 * b.legLength)));
+  const legFrac = Math.min(0.62, Math.max(0.42, baseLegFrac * (0.76 + 0.24 * b.legLength) * shapeMul.legFrac));
   const legLength = remaining * legFrac;
   const torsoH = (remaining - legLength) * (0.86 + 0.14 * b.torsoLength);
 
@@ -1394,12 +1397,14 @@ export function computeStylizedHumanProportions(
 
   // HP2.2 semirrealista: anchos anatómicos (antes torso masculino ≈42 cm y cintura femenina de avispa ≈15 cm).
   const baseTorsoW = totalHeight * (genderHint === 'feminine' ? 0.172 : 0.19);
-  const chestW = baseTorsoW * wMul * b.chestWidth * (genderHint === 'feminine' ? 0.97 : 1.0);
-  const chestD = totalHeight * (genderHint === 'feminine' ? 0.114 : 0.126) * dMul * b.backWidth;
-  const waistW = chestW * (genderHint === 'feminine' ? 0.86 : 0.88) * b.waistWidth;
-  const waistD = chestD * (genderHint === 'feminine' ? 0.77 : 0.88);
-  const pelvisW = baseTorsoW * (genderHint === 'feminine' ? 1.08 : 0.94) * wMul * b.hipWidth;
-  const pelvisD = chestD * (genderHint === 'feminine' ? 1.04 : 0.96);
+  const chestW0 = baseTorsoW * wMul * b.chestWidth * (genderHint === 'feminine' ? 0.97 : 1.0);
+  const chestD0 = totalHeight * (genderHint === 'feminine' ? 0.114 : 0.126) * dMul * b.backWidth;
+  const chestW = chestW0 * shapeMul.chestW;
+  const chestD = chestD0 * shapeMul.chestD;
+  const waistW = chestW0 * (genderHint === 'feminine' ? 0.86 : 0.88) * b.waistWidth * shapeMul.waistW;
+  const waistD = chestD0 * (genderHint === 'feminine' ? 0.77 : 0.88) * shapeMul.waistD;
+  const pelvisW = baseTorsoW * (genderHint === 'feminine' ? 1.08 : 0.94) * wMul * b.hipWidth * shapeMul.pelvisW;
+  const pelvisD = chestD0 * (genderHint === 'feminine' ? 1.04 : 0.96) * shapeMul.pelvisD;
 
   const shoulderHalfW = Math.max(
     chestW * 0.60,
@@ -1414,14 +1419,14 @@ export function computeStylizedHumanProportions(
   const eyeY = headCenterY + headH * 0.5 * (HEAD_EYE_SOCKET_U.y + faceAgeLayout(ageAdjustedFace(profile.face, facialAge)).eyeLineU) + ((profile.eyes.eyeHeight ?? 1) - 1) * 0.02;
 
   const legColX = Math.min(0.145, Math.max(0.052, pelvisW * 0.27));
-  const thighR = Math.min(0.115, Math.max(0.038, totalHeight * (genderHint === 'feminine' ? 0.045 : 0.0465) * limbMul * b.thighThickness));
-  const calfR = Math.min(0.09, Math.max(0.03, thighR * 0.76 * b.calfThickness));
+  const thighR = Math.min(0.16, Math.max(0.038, totalHeight * (genderHint === 'feminine' ? 0.045 : 0.0465) * limbMul * b.thighThickness * shapeMul.thighR));
+  const calfR = Math.min(0.1, Math.max(0.03, thighR * 0.76 * b.calfThickness * (shapeMul.calfR / Math.max(1e-3, shapeMul.thighR))));
 
   const totalArmLen = Math.min(0.92, Math.max(0.28, (torsoH * 0.92 + legLength * 0.18) * b.armLength));
   const upperArmLen = totalArmLen * 0.495;
   const forearmLen = totalArmLen * 0.475;
-  const upperArmR = Math.min(0.076, Math.max(0.025, totalHeight * (genderHint === 'feminine' ? 0.0255 : 0.0305) * limbMul * b.armThickness));
-  const forearmR = Math.min(0.062, Math.max(0.021, upperArmR * 0.85 * b.forearmThickness));
+  const upperArmR = Math.min(0.1, Math.max(0.025, totalHeight * (genderHint === 'feminine' ? 0.0255 : 0.0305) * limbMul * b.armThickness * shapeMul.upperArmR));
+  const forearmR = Math.min(0.07, Math.max(0.021, upperArmR * 0.85 * b.forearmThickness * (shapeMul.forearmR / Math.max(1e-3, shapeMul.upperArmR))));
   const handScale = Math.min(1.45, Math.max(0.58, (totalHeight / 1.74) * 1.06 * b.handSize));
 
   const footLength = Math.min(0.33, Math.max(0.14, totalHeight * 0.150 * b.footSize));

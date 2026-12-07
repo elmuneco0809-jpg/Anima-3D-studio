@@ -1,3 +1,4 @@
+import { underwearKindFor, type UnderwearKind } from './humanGarmentLayers';
 import type {
   HumanBodySculptConfig,
   HumanBottomStyleId,
@@ -179,6 +180,10 @@ export interface WardrobeBodyMask {
   necklineBareAbove: number;
   /** HP2.3: tirantes sobre los hombros (camiseta de tirantes / top deportivo). */
   straps: boolean;
+  /** HP2.3: capa base de ropa interior según edad/género (mujer: top + short; hombre: bóxer; niños: playera + short). */
+  underwearKind: UnderwearKind;
+  /** HP2.3: tronco sin prenda superior (hombre en ropa interior). */
+  bareTorso: boolean;
 }
 
 /**
@@ -187,7 +192,7 @@ export interface WardrobeBodyMask {
  */
 export function computeWardrobeBodyMask(
   outfit: Pick<HumanOutfitEntry, 'topStyle' | 'bottomStyle' | 'topFit'>,
-  body: Pick<HumanBodySculptConfig, 'complexion' | 'chestWidth' | 'waistWidth'>
+  body: Pick<HumanBodySculptConfig, 'complexion' | 'chestWidth' | 'waistWidth'> & { baseMesh?: string }
 ): WardrobeBodyMask {
   const top: HumanTopStyleId = outfit.topStyle;
   const bottom: HumanBottomStyleId = outfit.bottomStyle;
@@ -214,9 +219,11 @@ export function computeWardrobeBodyMask(
   const outerClearanceScale = Math.max(1.06, baseFit * 1.075 * buildFactor);
   const waistClearanceScale = Math.max(1.04, buildFactor * 1.055);
 
+  const underwearKind = underwearKindFor(body.baseMesh);
+  const underwearTop = top === 'ropa_interior';
   let sleeveMode: WardrobeBodyMask['sleeveMode'] = 'long';
-  if (isUnderwear) {
-    sleeveMode = 'none';
+  if (underwearTop) {
+    sleeveMode = underwearKind === 'nino' ? 'short' : 'none';
   } else if (top === 'camisa_abierta_playera') {
     sleeveMode = 'rolled';
   } else if (
@@ -239,7 +246,11 @@ export function computeWardrobeBodyMask(
       : bottom === 'shorts_deportivo'
         ? 0.32
         : bottom === 'ropa_interior'
-          ? 0.12
+          ? underwearKind === 'nino'
+            ? 0.5
+            : underwearKind === 'hombre'
+              ? 0.38
+              : 0.24
           : bottom === 'shorts'
             ? 0.78
             : 1;
@@ -257,9 +268,11 @@ export function computeWardrobeBodyMask(
     thighCover,
     shinCover,
     hugLegs: bottom === 'leggings',
-    torsoBareBelow: top === 'top_deportivo' ? 0.5 : 0,
-    necklineBareAbove: athleticTop ? 0.78 : 1,
-    straps: athleticTop,
+    torsoBareBelow: top === 'top_deportivo' ? 0.5 : underwearTop && underwearKind === 'mujer' ? 0.48 : 0,
+    necklineBareAbove: athleticTop ? 0.78 : underwearTop && underwearKind === 'mujer' ? 0.74 : 1,
+    straps: athleticTop || (underwearTop && underwearKind === 'mujer'),
+    underwearKind,
+    bareTorso: underwearTop && underwearKind === 'hombre',
   };
 }
 

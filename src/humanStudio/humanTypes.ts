@@ -489,6 +489,32 @@ export interface HumanBodySculptConfig {
   calfThickness: number;
   footSize: number;
   basePosture: number; // -1 slouched .. 0 neutral .. +1 upright/confident
+  /**
+   * HP2.3 — forma corporal realista (grasa y su distribución, torso↔piernas, busto, glúteos, física de tejido
+   * blando). Opcional: sin ella se deriva de la complexión, el género y la edad (`resolveBodyShape`).
+   */
+  shape?: HumanBodyShapeConfig;
+}
+
+/** HP2.3: dónde se acumula la grasa (manzana = abdomen, pera = caderas/muslos). */
+export type HumanFatDistributionId = 'uniforme' | 'manzana' | 'pera';
+
+export interface HumanBodyShapeConfig {
+  /** 0 muy delgado · 0.3 promedio · 0.6 sobrepeso · 0.85–1 obesidad. */
+  bodyFat: number;
+  fatDistribution: HumanFatDistributionId;
+  /** −1 piernas largas y torso corto … 0 … +1 torso largo y piernas cortas. */
+  torsoLegBalance: number;
+  /** 0 plano … 1 muy grande (busto). */
+  bust: number;
+  /** 0 suelto … 1 firme (forma más alta y menos rebote). */
+  bustFirmness: number;
+  /** 0 planos … 1 muy grandes. */
+  glutes: number;
+  /** 0 redondos y suaves … 1 atléticos (levantados, firmes). */
+  gluteTone: number;
+  /** Física secundaria del tejido blando (busto, vientre, glúteos) al moverse. */
+  softPhysics: boolean;
 }
 
 export interface HumanFaceSculptConfig {
