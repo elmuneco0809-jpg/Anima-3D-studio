@@ -507,6 +507,18 @@ export function extractResampledStereoSlice(
   return { left: outL, right: outR, sampleRate: targetSampleRate };
 }
 
+/**
+ * INF3.0: cuadros que se codifican de verdad por segmento (fuente única). Antes el total anunciado era
+ * `ceil(duración × fps)` y el bucle codificaba `Σ round(duraciónSegmento × fps)`: el trabajo terminaba en «998/999».
+ */
+export function segmentFrameCount(seg: { startSec: number; endSec: number }, fps: number): number {
+  return Math.max(1, Math.round(Math.max(0.05, seg.endSec - seg.startSec) * fps));
+}
+
+export function countSegmentFrames(segments: readonly { startSec: number; endSec: number }[], fps: number): number {
+  return Math.max(1, segments.reduce((sum, seg) => sum + segmentFrameCount(seg, fps), 0));
+}
+
 function normalizeSegments(
   rangeStart: number,
   rangeEnd: number,
@@ -641,7 +653,7 @@ async function runWebCodecsExport(params: {
   const isMp4 = backend === 'webcodecs_mp4';
   const frameDurationUs = Math.round(1_000_000 / fps);
   const totalDurationSec = segments.reduce((sum, s) => sum + (s.endSec - s.startSec), 0);
-  const totalFrames = Math.max(1, Math.ceil(totalDurationSec * fps));
+  const totalFrames = countSegmentFrames(segments, fps);
 
   const targetCanvas = document.createElement('canvas');
   targetCanvas.width = width;
@@ -893,8 +905,7 @@ async function runWebCodecsExport(params: {
 
     for (let segIdx = 0; segIdx < segments.length; segIdx++) {
       const seg = segments[segIdx]!;
-      const segDur = Math.max(0.05, seg.endSec - seg.startSec);
-      const segFrames = Math.max(1, Math.round(segDur * fps));
+      const segFrames = segmentFrameCount(seg, fps);
 
       for (let localIdx = 0; localIdx < segFrames; localIdx++) {
         checkAbortOrHealth();
@@ -1199,7 +1210,7 @@ async function runMediaRecorderExport(params: {
   }
 
   const totalDurationSec = segments.reduce((sum, s) => sum + (s.endSec - s.startSec), 0);
-  const totalFrames = Math.max(1, Math.ceil(totalDurationSec * fps));
+  const totalFrames = countSegmentFrames(segments, fps);
 
   const targetCanvas = document.createElement('canvas');
   targetCanvas.width = width;
@@ -1349,8 +1360,7 @@ async function runMediaRecorderExport(params: {
 
     for (let segIdx = 0; segIdx < segments.length; segIdx++) {
       const seg = segments[segIdx]!;
-      const segDur = Math.max(0.05, seg.endSec - seg.startSec);
-      const segFrames = Math.max(1, Math.round(segDur * fps));
+      const segFrames = segmentFrameCount(seg, fps);
 
       for (let localIdx = 0; localIdx < segFrames; localIdx++) {
         checkAbortOrHealth();
@@ -1420,7 +1430,7 @@ async function runMediaRecorderExport(params: {
           totalSegments: segments.length,
         });
       }
-      renderedTimelineSec += segDur;
+      renderedTimelineSec += Math.max(0.05, seg.endSec - seg.startSec);
     }
 
     emitProgress({
@@ -1540,7 +1550,7 @@ export async function exportUniversalVideo(
   const { rangeStart, rangeEnd } = resolveExportRange(request.durationSec, request.range);
   const segments = normalizeSegments(rangeStart, rangeEnd, request.segments);
   const totalDurationSec = segments.reduce((sum, s) => sum + (s.endSec - s.startSec), 0);
-  const totalFrames = Math.max(1, Math.ceil(totalDurationSec * fps));
+  const totalFrames = countSegmentFrames(segments, fps);
 
   const wantsAudio = audioVerdict.wantsAudio;
   const backendChain = buildFallbackBackendChain(caps, request.preferredBackend, wantsAudio);

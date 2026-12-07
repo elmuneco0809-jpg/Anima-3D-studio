@@ -992,7 +992,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
                         onChange={(e) => setExportRange(e.target.value as 'full' | 'highlight')}
                         className="w-full min-h-[34px] rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs"
                       >
-                        <option value="highlight">Escena clave (16 s)</option>
+                        <option value="highlight">Escena clave ({(meta.highlight[1] - meta.highlight[0]).toFixed(0)} s)</option>
                         <option value="full">
                           Corto completo ({effectiveDurationSec.toFixed(0)} s)
                         </option>

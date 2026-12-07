@@ -35,6 +35,7 @@ import {
   EXPORTING_WORKSPACES,
   STUDIO_WORKSPACE_IDS,
   WORKSPACE_HOME_AREA,
+  SECTION_EXPORT_OWNERS,
   isWorkspaceMounted,
   openWorkspace,
   planWorkspaceSwitch,
@@ -5734,9 +5735,10 @@ export default function App() {
   /** INF3.0: «Ver producción» desde el Centro de Exportación / indicador global. */
   const handleOpenExportOwner = useCallback(
     (ownerId: string) => {
-      if (ownerId === 'videoStudio') {
-        setActiveArea('estudio');
-        handleSelectSection('video');
+      const ownerSection = SECTION_EXPORT_OWNERS[ownerId];
+      if (ownerSection) {
+        setActiveArea(getAreaForSection(ownerSection));
+        handleSelectSection(ownerSection);
         return;
       }
       if ((STUDIO_WORKSPACE_IDS as readonly string[]).includes(ownerId)) {

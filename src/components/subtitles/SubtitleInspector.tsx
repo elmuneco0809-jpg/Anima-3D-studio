@@ -71,6 +71,8 @@ export interface SubtitleInspectorProps {
   exportProgress: SubtitleExportProgress | null;
   exportResult: SubtitleExportResult | null;
   exportError: string | null;
+  /** INF3.0 (A-03): presente cuando el audio no se pudo conectar; exportar sin audio es una elección explícita. */
+  onExportWithoutAudio?: () => void;
   hasAutosave: boolean;
   onUpdateWord: (captionId: string, wordId: string, patch: Partial<Omit<SubtitleWord, 'id'>>) => void;
   onUpdateCaption: (captionId: string, updater: (cap: SubtitleCaption) => SubtitleCaption) => void;
@@ -130,6 +132,7 @@ export default function SubtitleInspector(props: SubtitleInspectorProps) {
     exportProgress,
     exportResult,
     exportError,
+    onExportWithoutAudio,
     hasAutosave,
     onUpdateWord,
     onUpdateCaption,
@@ -1806,6 +1809,16 @@ export default function SubtitleInspector(props: SubtitleInspectorProps) {
                   {exportError}
                 </p>
               )}
+              {onExportWithoutAudio && (
+                <button
+                  type="button"
+                  onClick={onExportWithoutAudio}
+                  data-testid="subtitle-export-without-audio"
+                  className="w-full rounded-lg border border-amber-400/50 bg-amber-950/30 px-3 py-1.5 text-[11px] font-semibold text-amber-200"
+                >
+                  Exportar sin audio (elección explícita; el video no tendrá sonido)
+                </button>
+              )}
 
               {exportResult && (
                 <div className="rounded-xl border border-emerald-400/40 bg-emerald-950/30 p-2.5 space-y-1.5">
@@ -1814,6 +1827,9 @@ export default function SubtitleInspector(props: SubtitleInspectorProps) {
                     {exportResult.durationSec}s · Audio:{' '}
                     {exportResult.preservedAudio ? 'conservado' : 'sin pista de audio'})
                   </p>
+                  {exportResult.audioWarning && (
+                    <p className="text-[11px] text-amber-200">{exportResult.audioWarning}</p>
+                  )}
                   <a
                     href={exportResult.url}
                     download={exportResult.fileName}

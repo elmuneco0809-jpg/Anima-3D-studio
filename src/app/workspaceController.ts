@@ -9,6 +9,7 @@
  * Funciones puras (probadas en workspaceController.test.ts). App.tsx las usa mediante shims de compatibilidad
  * (`xActive = state.active === 'x'`, `setXActive(v)` → open/close) para migrar sin reescribir cientos de llamadas.
  */
+import type { ViewerSection } from '../components/PedroViewport';
 import type { StudioAreaId } from './navigation';
 
 export type StudioWorkspaceId =
@@ -203,3 +204,14 @@ export function planWorkspaceSwitch(
   }
   return { kind: 'proceed' };
 }
+
+/**
+ * INF3.0: dueños de exportación que NO son workspaces pesados sino secciones del Estudio (Video Studio, Subtitle
+ * Studio, Narrativa Urbana). «Ver producción» del Centro de Exportación navega a su sección. Añadir un exportador
+ * de sección = añadir una entrada aquí.
+ */
+export const SECTION_EXPORT_OWNERS: Readonly<Record<string, ViewerSection>> = {
+  videoStudio: 'video',
+  subtitleStudio: 'subtitulos',
+  urbanNarrative: 'narrativa',
+};

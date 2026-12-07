@@ -24,6 +24,10 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 |---|---|---|---|---|
 | A-01 | El cleanup de Video Studio en App.tsx (l.1664–1671) depende de `[videoExportResult]`: aborta/revoca cada vez que cambia el resultado | ⚪ | CONFIRMADO | Inofensivo hoy (el resultado cambia al terminar), frágil |
 | A-02 | Salto al Mirador ausente en varias condiciones combinadas de App.tsx | 🟡 | CORREGIDO (22a) | Síntoma del diseño de booleanos sueltos (#9/#10) |
+| A-03 | Subtitle Studio seguía y entregaba video MUDO si el audio del medio no se conectaba (AudioContext suspendido, sin `captureStream`, reproducción con sonido bloqueada) | 🟡 | CORREGIDO (21d) | Error recuperable `AUDIO_REQUIRED` con el motivo + botón «Exportar sin audio» explícito; el resultado avisa si salió sin sonido |
+| A-04 | `narrative/laCiudadEp01.ts` referencia un MP4 inexistente en `public/renders` | ⚪ | DOCUMENTADO | Preexistente; no se inventa el archivo |
+| A-05 | El total de cuadros anunciado (`ceil`) no coincidía con los codificados (Σ `round` por segmento): «998/999» | ⚪ | CORREGIDO (21d) | `countSegmentFrames`/`segmentFrameCount` fuente única |
+| A-06 | La opción «Escena clave (16 s)» estaba fija aunque Plática dura 21,5 s | ⚪ | CORREGIDO (21d) | La etiqueta sale de `meta.highlight` |
 
 ## Human Presence 2.2 (limitaciones abiertas)
 | ID | Problema | Sev. | Estado | Notas |
@@ -104,6 +108,12 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   se CORROMPÍA (tramas P pequeñas de escenas estáticas, MP4/H.264, sobre todo Safari). Ahora `isWellFormedAvcc`
   comprueba que las longitudes cubren el paquete exacto con cabeceras NAL válidas antes de convertir. Lo detectó la
   prueba de identidad de bytes (no se había visto antes porque Chromium sin GPU suele exportar WebM).
+
+## Notas de corrección (etapa 21d)
+- Subtitle Studio y Narrativa Urbana exportan como trabajos del Universal Export Manager (dueños `subtitleStudio`,
+  `urbanNarrative`; una entrada por escena en Narrativa). «Ver producción» navega a su sección mediante
+  `SECTION_EXPORT_OWNERS` (workspaceController) en vez de un caso especial por dueño.
+- A-03 corregido (ver tabla). `SubtitleExportResult.audioWarning` informa la salida sin sonido elegida.
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).

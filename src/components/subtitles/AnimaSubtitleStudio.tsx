@@ -56,6 +56,7 @@ import {
   type WordHitBox,
 } from '../../subtitles';
 import SubtitleInspector, { type InspectorTabId } from './SubtitleInspector';
+import { UniversalExportError } from '../../export/universalExportEngine';
 import SubtitleTimeline from './SubtitleTimeline';
 
 declare global {
@@ -141,6 +142,8 @@ export default function AnimaSubtitleStudio({
   const [exportProgress, setExportProgress] = useState<SubtitleExportProgress | null>(null);
   const [exportResult, setExportResult] = useState<SubtitleExportResult | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  // INF3.0 (A-03): el audio del medio no se pudo conectar → se ofrece «Exportar sin audio» explícito.
+  const [exportAudioBlocked, setExportAudioBlocked] = useState<{ mode: 'composite' | 'chroma_key'; segmented: boolean } | null>(null);
   const exportAbortRef = useRef<AbortController | null>(null);
   const [hasAutosave, setHasAutosave] = useState<boolean>(() =>
     Boolean(loadSubtitleProjectFromLocalStorage())
@@ -733,10 +736,11 @@ export default function AnimaSubtitleStudio({
   }, [commitProject, isDictating, selectedCaption?.speakerId, showToast]);
 
   const handleExportVideo = useCallback(
-    async (mode: 'composite' | 'chroma_key', segmented = false) => {
+    async (mode: 'composite' | 'chroma_key', segmented = false, allowSilentExport = false) => {
       if (exporting) return;
       setExporting(true);
       setExportError(null);
+      setExportAudioBlocked(null);
       setExportResult(null);
       const ctrl = new AbortController();
       exportAbortRef.current = ctrl;
@@ -753,12 +757,16 @@ export default function AnimaSubtitleStudio({
           startSec,
           endSec,
           signal: ctrl.signal,
+          allowSilentExport,
           onProgress: setExportProgress,
         });
         setExportResult(result);
-        showToast(`Video exportado (${result.fileName})`);
+        showToast(`Video exportado (${result.fileName})${result.audioWarning ? ' · sin audio' : ''}`);
       } catch (err) {
         setExportError(err instanceof Error ? err.message : 'No se pudo exportar el video.');
+        if (err instanceof UniversalExportError && err.info.code === 'AUDIO_REQUIRED') {
+          setExportAudioBlocked({ mode, segmented });
+        }
       } finally {
         setExporting(false);
       }
@@ -1139,6 +1147,11 @@ export default function AnimaSubtitleStudio({
             exportProgress={exportProgress}
             exportResult={exportResult}
             exportError={exportError}
+            onExportWithoutAudio={
+              exportAudioBlocked
+                ? () => void handleExportVideo(exportAudioBlocked.mode, exportAudioBlocked.segmented, true)
+                : undefined
+            }
             hasAutosave={hasAutosave}
             onUpdateWord={handleUpdateWord}
             onUpdateCaption={handleUpdateCaption}

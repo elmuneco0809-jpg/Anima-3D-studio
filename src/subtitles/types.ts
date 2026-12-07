@@ -372,6 +372,8 @@ export interface SubtitleExportOptions {
   height?: number;
   fps?: number;
   includeAudio?: boolean;
+  /** INF3.0 (A-03): exportar aunque el audio del medio no se pueda conectar (elección explícita del usuario). */
+  allowSilentExport?: boolean;
   signal?: AbortSignal;
   onProgress?: (progress: SubtitleExportProgress) => void;
 }
@@ -396,6 +398,8 @@ export interface SubtitleExportResult {
   durationSec: number;
   preservedAudio: boolean;
   ffmpegConvertHint: string | null;
+  /** INF3.0: aviso honesto cuando el video salió sin sonido por elección explícita. */
+  audioWarning?: string | null;
 }
 
 export interface DirectorCommandResult {

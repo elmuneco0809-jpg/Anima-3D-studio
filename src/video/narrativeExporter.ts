@@ -9,6 +9,10 @@ import {
   type SelectedVideoCodec,
 } from './videoRecorder';
 import { exportUniversalVideo } from '../export/universalExportEngine';
+import { linkExternalAbort, universalExportManager } from '../export/universalExportManager';
+
+/** Dueño de los trabajos de exportación de Narrativa Urbana en el Universal Export Manager (INF3.0). */
+export const NARRATIVE_EXPORT_OWNER_ID = 'urbanNarrative';
 
 export const NARRATIVE_EXPORT_CHECKPOINT_KEY = 'pedro_visor_narrative_export_checkpoint_v1';
 
@@ -185,34 +189,57 @@ export async function exportNarrativeProjectSegments(
       if (!scene) continue;
 
       const sceneFrames = Math.max(1, Math.round(scene.durationSec * fps));
-      const universalRes = await exportUniversalVideo({
-        projectId: `${project.id}_scene_${sceneIdx + 1}`,
-        projectTitle: `${project.title} — ${scene.title}`,
-        productionKind: 'narrativa_urbana',
-        durationSec: scene.durationSec,
-        range: { startSec: scene.startSec, endSec: scene.startSec + scene.durationSec },
-        resolution: project.resolution,
-        aspectRatio: project.aspectRatio,
-        fps,
-        masterMix: null,
-        renderFrame: ({ timeSec, ctx, width: w, height: h }) => {
-          const evaluated = evaluateNarrativeTimelineAtTime(project, timeSec);
-          renderNarrativeFrame(evaluated, ctx, w, h);
+      // INF3.0: cada escena es un trabajo del Universal Export Manager (progreso, cancelación e historial en el
+      // Centro de Exportación). La cancelación externa (`signal`) se enlaza al trabajo.
+      const universalRes = await universalExportManager.run(
+        {
+          ownerId: NARRATIVE_EXPORT_OWNER_ID,
+          projectId: project.id,
+          productionLabel: `${project.title} — Escena ${sceneIdx + 1}/${project.scenes.length}: ${scene.title}`,
+          resolution: project.resolution,
+          aspectRatio: project.aspectRatio,
+          fps,
+          rangeStartSec: scene.startSec,
+          rangeEndSec: scene.startSec + scene.durationSec,
+          segmented: indices.length > 1,
         },
-        onProgress: (ev) => {
-          const doneFrames = baseRenderedFrames + ev.renderedFrames;
-          onProgress?.({
-            sceneIndex: sceneIdx,
-            totalScenes: indices.length,
-            sceneTitle: scene.title,
-            sceneProgress: Math.min(1, ev.renderedFrames / Math.max(1, sceneFrames)),
-            overallProgress: Math.min(1, doneFrames / Math.max(1, totalFramesAll)),
-            renderedFrames: doneFrames,
-            totalFrames: totalFramesAll,
-          });
-        },
-        signal,
-      });
+        async (job) => {
+          const unlink = linkExternalAbort(signal, job, 'Cancelado por el usuario');
+          try {
+            return await exportUniversalVideo({
+              projectId: `${project.id}_scene_${sceneIdx + 1}`,
+              projectTitle: `${project.title} — ${scene.title}`,
+              productionKind: 'narrativa_urbana',
+              durationSec: scene.durationSec,
+              range: { startSec: scene.startSec, endSec: scene.startSec + scene.durationSec },
+              resolution: project.resolution,
+              aspectRatio: project.aspectRatio,
+              fps,
+              masterMix: null,
+              renderFrame: ({ timeSec, ctx, width: w, height: h }) => {
+                const evaluated = evaluateNarrativeTimelineAtTime(project, timeSec);
+                renderNarrativeFrame(evaluated, ctx, w, h);
+              },
+              onProgress: (ev) => {
+                job.progress(ev);
+                const doneFrames = baseRenderedFrames + ev.renderedFrames;
+                onProgress?.({
+                  sceneIndex: sceneIdx,
+                  totalScenes: indices.length,
+                  sceneTitle: scene.title,
+                  sceneProgress: Math.min(1, ev.renderedFrames / Math.max(1, sceneFrames)),
+                  overallProgress: Math.min(1, doneFrames / Math.max(1, totalFramesAll)),
+                  renderedFrames: doneFrames,
+                  totalFrames: totalFramesAll,
+                });
+              },
+              signal: job.signal,
+            });
+          } finally {
+            unlink();
+          }
+        }
+      );
 
       baseRenderedFrames += sceneFrames;
 

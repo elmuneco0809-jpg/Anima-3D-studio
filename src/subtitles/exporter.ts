@@ -18,11 +18,35 @@ import type {
 import { renderSubtitleFrame } from './canvasRenderer';
 import { parseAnimaSubtitleProject, serializeAnimaSubtitleProject } from './parsers';
 import {
+  UniversalExportError,
   createLiveCanvasRecorderSession,
   exportUniversalVideo,
   selectBestMediaRecorderCodec,
 } from '../export/universalExportEngine';
-import type { ExportAspectRatioId, ExportFpsOption, ExportResolutionId } from '../export/universalExportTypes';
+import type {
+  ExportAspectRatioId,
+  ExportFpsOption,
+  ExportResolutionId,
+  UniversalExportProgressEvent,
+  UniversalExportResult,
+} from '../export/universalExportTypes';
+import { linkExternalAbort, universalExportManager } from '../export/universalExportManager';
+
+/** Dueño de los trabajos de exportación de Subtitle Studio en el Universal Export Manager (INF3.0). */
+export const SUBTITLE_EXPORT_OWNER_ID = 'subtitleStudio';
+
+/**
+ * INF3.0 (A-03): el audio del medio original no se pudo conectar a la grabación. Antes la exportación seguía y
+ * entregaba un video MUDO sin avisar; ahora se detiene (error recuperable) salvo elección explícita
+ * `allowSilentExport`.
+ */
+export function subtitleAudioRequiredError(reason: string): UniversalExportError {
+  return new UniversalExportError({
+    state: 'recoverable_error',
+    code: 'AUDIO_REQUIRED',
+    message: `No se pudo conectar el audio del medio original (${reason}). La exportación se detuvo para no entregar un video sin sonido sin avisar. Reintenta tras tocar la página, o elige «Exportar sin audio».`,
+  });
+}
 
 export const SUBTITLE_STORAGE_KEY = 'anima_subtitle_studio_autosave_v1';
 
@@ -162,12 +186,58 @@ export async function renderTransparentPngBlob(
  * via Universal Export Engine 2.0 (deterministic WebCodecs when no live video playback
  * is required, or unified hardened live-canvas session when compositing a live <video>).
  */
-export async function exportSubtitledVideo(params: {
+interface SubtitleExportParams {
   project: SubtitleProject;
   videoElement: HTMLVideoElement | null;
   audioElement: HTMLAudioElement | null;
   options?: SubtitleExportOptions;
-}): Promise<SubtitleExportResult> {
+}
+
+/**
+ * Exporta el video subtitulado como TRABAJO del Universal Export Manager (progreso, cancelación e historial en el
+ * Centro de Exportación; el resultado sobrevive aunque Subtitle Studio se desmonte).
+ */
+export async function exportSubtitledVideo(params: SubtitleExportParams): Promise<SubtitleExportResult> {
+  const { project, options } = params;
+  const width = options?.width ?? project.resolutionWidth;
+  const height = options?.height ?? project.resolutionHeight;
+  const fps = options?.fps ?? project.fps ?? 30;
+  const startSec = Math.max(0, options?.startSec ?? 0);
+  const fullDur = Math.max(project.media.durationSec, project.captions.reduce((m, c) => Math.max(m, c.endSec), 1));
+  const endSec = Math.min(fullDur, options?.endSec ?? fullDur);
+  let out: SubtitleExportResult | null = null;
+  await universalExportManager.run(
+    {
+      ownerId: SUBTITLE_EXPORT_OWNER_ID,
+      projectId: 'subtitle_studio',
+      productionLabel: `Subtitle Studio · ${project.title || 'Sin título'}`,
+      resolution: height >= 1080 ? '1080p' : height >= 720 ? '720p' : '480p',
+      aspectRatio: width === height ? '1:1' : width < height ? '9:16' : '16:9',
+      fps,
+      rangeStartSec: startSec,
+      rangeEndSec: Math.max(startSec + 0.5, endSec),
+    },
+    async (job) => {
+      const unlink = linkExternalAbort(options?.signal, job, 'Cancelado por el usuario');
+      try {
+        const r = await exportSubtitledVideoCore(
+          { ...params, options: { ...(options ?? { mode: 'composite' }), signal: job.signal } },
+          (evt) => job.progress(evt)
+        );
+        out = r.result;
+        return r.universal;
+      } finally {
+        unlink();
+      }
+    }
+  );
+  return out!;
+}
+
+async function exportSubtitledVideoCore(
+  params: SubtitleExportParams,
+  onEngineProgress: (evt: UniversalExportProgressEvent) => void
+): Promise<{ result: SubtitleExportResult; universal: UniversalExportResult }> {
   const { project, videoElement, audioElement, options } = params;
 
   const width = options?.width ?? project.resolutionWidth;
@@ -228,6 +298,7 @@ export async function exportSubtitledVideo(params: {
         });
       },
       onProgress: (evt) => {
+        onEngineProgress(evt);
         options?.onProgress?.({
           phase:
             evt.state === 'preparing'
@@ -244,17 +315,21 @@ export async function exportSubtitledVideo(params: {
     });
 
     return {
-      blob: res.blob,
-      url: res.objectUrl,
-      fileName: res.fileName,
-      mimeType: res.mimeType,
-      containerExt: res.extension,
-      width: res.width,
-      height: res.height,
-      fps: res.fps,
-      durationSec: res.durationSec,
-      preservedAudio: res.hasAudio,
-      ffmpegConvertHint: res.ffmpegConvertHint,
+      result: {
+        blob: res.blob,
+        url: res.objectUrl,
+        fileName: res.fileName,
+        mimeType: res.mimeType,
+        containerExt: res.extension,
+        width: res.width,
+        height: res.height,
+        fps: res.fps,
+        durationSec: res.durationSec,
+        preservedAudio: res.hasAudio,
+        ffmpegConvertHint: res.ffmpegConvertHint,
+        audioWarning: null,
+      },
+      universal: res,
     };
   }
 
@@ -276,6 +351,11 @@ export async function exportSubtitledVideo(params: {
   let audioCtx: AudioContext | null = null;
   let exportMedia: HTMLVideoElement | HTMLAudioElement | null = null;
   const extraAudioTracks: MediaStreamTrack[] = [];
+  // INF3.0 (A-03): motivo por el que el audio del medio NO llega a la grabación (null = conectado o no pedido).
+  let audioRouteFailure: string | null = null;
+  // Aviso cuando el usuario eligió exportar sin audio y efectivamente salió sin sonido.
+  let silentAudio: string | null = null;
+  const allowSilent = options?.allowSilentExport === true;
 
   if (project.media.srcUrl && (project.media.kind === 'video' || project.media.kind === 'audio')) {
     const el =
@@ -306,7 +386,9 @@ export async function exportSubtitledVideo(params: {
     });
     exportMedia = el;
 
-    if (includeAudio && typeof AudioContext !== 'undefined') {
+    if (includeAudio && typeof AudioContext === 'undefined') {
+      audioRouteFailure = 'el navegador no ofrece AudioContext';
+    } else if (includeAudio) {
       try {
         audioCtx = new AudioContext();
         if (audioCtx.state === 'suspended') {
@@ -321,10 +403,12 @@ export async function exportSubtitledVideo(params: {
           sourceNode.connect(destNode);
           extraAudioTracks.push(...destNode.stream.getAudioTracks());
         } else {
+          audioRouteFailure = `el audio del navegador quedó «${audioCtx.state}» (requiere un toque en la página)`;
           await audioCtx.close().catch(() => undefined);
           audioCtx = null;
         }
-      } catch {
+      } catch (err) {
+        audioRouteFailure = `error al conectar el audio: ${err instanceof Error ? err.message : String(err)}`;
         if (audioCtx) {
           await audioCtx.close().catch(() => undefined);
           audioCtx = null;
@@ -338,7 +422,19 @@ export async function exportSubtitledVideo(params: {
     if (typeof captureFn === 'function') {
       const captured = captureFn.call(liveEl);
       extraAudioTracks.push(...captured.getAudioTracks());
+      if (extraAudioTracks.length === 0) audioRouteFailure = 'el medio no entregó ninguna pista de audio';
+    } else {
+      audioRouteFailure = 'este navegador no permite capturar el audio del medio (captureStream)';
     }
+  }
+
+  if (audioRouteFailure) {
+    if (!allowSilent) {
+      if (audioCtx) await audioCtx.close().catch(() => undefined);
+      if (exportMedia?.parentNode) exportMedia.parentNode.removeChild(exportMedia);
+      throw subtitleAudioRequiredError(audioRouteFailure);
+    }
+    silentAudio = `Exportado sin audio por elección explícita (${audioRouteFailure}).`;
   }
 
   const session = createLiveCanvasRecorderSession({
@@ -374,7 +470,14 @@ export async function exportSubtitledVideo(params: {
           exportMedia.play(),
           new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
         ]);
-      } catch {
+      } catch (playErr) {
+        // Reproducir silenciado entrega un video MUDO: solo con elección explícita (A-03).
+        if (includeAudio && !allowSilent) {
+          throw subtitleAudioRequiredError(
+            `el navegador bloqueó la reproducción con sonido: ${playErr instanceof Error ? playErr.message : String(playErr)}`
+          );
+        }
+        if (includeAudio) silentAudio = 'Exportado sin audio por elección explícita (reproducción con sonido bloqueada).';
         try {
           exportMedia.muted = true;
           await Promise.race([
@@ -420,6 +523,18 @@ export async function exportSubtitledVideo(params: {
           totalDurationSec: durationSec,
           message: `Renderizando ${Math.round(progressRatio * 100)}% (${(currentT - startSec).toFixed(1)}s / ${durationSec.toFixed(1)}s)…`,
         });
+        // Mismo progreso para el trabajo del gestor (grabación en vivo: cuadros ≈ tiempo × fps).
+        const totalLiveFrames = Math.max(1, Math.round(durationSec * fps));
+        onEngineProgress({
+          state: 'rendering',
+          stateLabel: 'Grabando en tiempo real',
+          percent: progressRatio * 100,
+          message: `Grabación en vivo ${(currentT - startSec).toFixed(1)} s / ${durationSec.toFixed(1)} s`,
+          renderedFrames: Math.min(totalLiveFrames, Math.round((currentT - startSec) * fps)),
+          totalFrames: totalLiveFrames,
+          currentTimeSec: Math.min(endSec, currentT),
+          backend: 'mediarecorder',
+        });
 
         if (currentT >= endSec - 0.02 || wallElapsed >= durationSec + 0.35) {
           resolve();
@@ -431,7 +546,7 @@ export async function exportSubtitledVideo(params: {
     });
 
     if (aborted) {
-      throw new Error('Exportación cancelada por el usuario.');
+      throw new UniversalExportError({ state: 'cancelled', code: 'CANCELLED', message: 'Exportación cancelada por el usuario.' });
     }
 
     options?.onProgress?.({
@@ -443,18 +558,25 @@ export async function exportSubtitledVideo(params: {
     });
 
     const result = await session.stopAndFinalize(durationSec);
+    // Honestidad: si el medio se reprodujo silenciado (elección explícita), la pista existe pero no lleva sonido.
+    const preservedAudio = result.hasAudio && !silentAudio;
+    const universal: UniversalExportResult = silentAudio ? { ...result, hasAudio: false, silentByUserChoice: true } : result;
     return {
-      blob: result.blob,
-      url: result.objectUrl,
-      fileName: result.fileName,
-      mimeType: result.mimeType,
-      containerExt: result.extension,
-      width: result.width,
-      height: result.height,
-      fps: result.fps,
-      durationSec: result.durationSec,
-      preservedAudio: result.hasAudio,
-      ffmpegConvertHint: result.ffmpegConvertHint,
+      result: {
+        blob: result.blob,
+        url: result.objectUrl,
+        fileName: result.fileName,
+        mimeType: result.mimeType,
+        containerExt: result.extension,
+        width: result.width,
+        height: result.height,
+        fps: result.fps,
+        durationSec: result.durationSec,
+        preservedAudio,
+        ffmpegConvertHint: result.ffmpegConvertHint,
+        audioWarning: silentAudio,
+      },
+      universal,
     };
   } finally {
     options?.signal?.removeEventListener('abort', onAbort);

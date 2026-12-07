@@ -89,3 +89,15 @@ test('INF3.0: estado inicial desde URL respeta la prioridad de render histórica
   assert.equal(workspaceStateFromFlags({ planetStudio: true, ultimoTren: true }).active, 'ultimoTren');
   assert.equal(workspaceStateFromFlags({ filmoteca: true, saltoMirador: true }).active, 'filmoteca');
 });
+
+test('SECTION_EXPORT_OWNERS: cada dueño de sección navega a una sección y área existentes', async () => {
+  const { SECTION_EXPORT_OWNERS } = await import('./workspaceController');
+  const { LEGACY_SECTION_MAP, getAreaForSection } = await import('./navigation');
+  for (const [owner, section] of Object.entries(SECTION_EXPORT_OWNERS)) {
+    assert.ok(LEGACY_SECTION_MAP[section], `${owner} → sección ${section} existe`);
+    assert.equal(getAreaForSection(section), 'estudio', `${owner} vive en Estudio`);
+  }
+  // Los dueños de sección no chocan con los workspaces pesados
+  const { STUDIO_WORKSPACE_IDS } = await import('./workspaceController');
+  for (const owner of Object.keys(SECTION_EXPORT_OWNERS)) assert.ok(!(STUDIO_WORKSPACE_IDS as readonly string[]).includes(owner));
+});
