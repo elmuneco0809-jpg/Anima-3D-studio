@@ -16,7 +16,8 @@ import { applyLimbRelief, applyLimbReliefChain, type LimbKind, type LimbReliefSe
 import { chainWeightsAt, extendRingsTo, joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
 import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, type CrotchJunction } from './humanCrotchJunction';
 import { buildNippleDecal, nippleSpecFor } from './humanNipples';
-import { filletAgainst, loftRingsSdf, unionSdf } from './humanSkinFillet';
+import { filletAgainst, loftRingsSdf, unionSdf, type SkinSdf } from './humanSkinFillet';
+import { bareFootLegEndRing } from './humanFootAnatomy';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
@@ -1621,7 +1622,11 @@ export function buildStylizedHumanRig(
   const hugLegs = wardrobeMask.hugLegs && !isShorts;
   const isCargo = activeOutfit.bottomStyle === 'pantalon_cargo' && !wardrobeMask.isDress;
 
+  // HBD 4.1 r6: pies descalzos con la opción «Descalzo» y en el modo maniquí (sin ropa: tampoco calzado).
+  const barefoot = mannequin || activeOutfit.footwearStyle === 'descalzo';
+  const footFatF = regionalFat(bodyShape, isFem, facialAge.childness, facialAge.seniority).calves;
   const buildLegSide = (side: -1 | 1) => {
+    let ankleSkinSdf: SkinSdf | null = null;
     const hip = new THREE.Group();
     hip.name = side > 0 ? 'Hip_L' : 'Hip_R';
     hip.position.set(side * props.legColX, 0, 0);
@@ -1713,8 +1718,22 @@ export function buildStylizedHumanRig(
     // tobillo); dentro de un zapato solo baja un poco (sin asomar por el cuello del calzado).
     const ankleY = -tLen - sLen;
     const sandal = activeOutfit.footwearStyle === 'sandalias';
+    // HBD 4.1 r6: pie descalzo anatómico (opción «Descalzo» y modo maniquí): la piel de la pierna termina DENTRO del
+    // tobillo del pie (humanFootAnatomy) y el pie se funde con ella.
+    const ankleRing = sRings.reduce((a, r) => (r.y < a.y ? r : a), sRings[0]!);
+    const ankleFs = ankleRing.frontScale ?? 1;
+    const ankleBs = ankleRing.backScale ?? 1;
+    const ankleSection = {
+      rx: ankleRing.rx,
+      rz: (ankleRing.rz * (ankleFs + ankleBs)) / 2,
+      offsetX: ankleRing.offsetX ?? 0,
+      offsetZ: (ankleRing.offsetZ ?? 0) + (ankleRing.rz * (ankleFs - ankleBs)) / 2,
+    };
+    const footEnd = bareFootLegEndRing(ankleSection, props.footHeight);
     const intoFoot = (rings: LoftRing[]) =>
-      sandal
+      barefoot
+        ? extendRingsTo(rings, ankleY + footEnd.y, footEnd)
+        : sandal
         ? extendRingsTo(rings, ankleY - props.footHeight * 0.12, {
             rx: props.footWidth * 0.36,
             rz: props.footLength * 0.3,
@@ -1839,7 +1858,7 @@ export function buildStylizedHumanRig(
       const legSkin = thighBare
         ? joinChainRings(mannequin ? meetPelvis(tRings) : tRings, sRings, -tLen, kneeGap)
         : sRings.map((r) => ({ ...r, y: r.y - tLen }));
-      if (thighBare || bareShin) {
+      if (thighBare || bareShin || barefoot) {
         const cover = wardrobeMask.thighCover;
         const coverY = cover > 0.01 ? Math.min(-tLen * cover, torsoAnat.crotchY - pelvisH * 0.12) : -tLen * cover;
         const top = thighBare
@@ -1851,6 +1870,7 @@ export function buildStylizedHumanRig(
             : -tLen + shinTop;
         const rings = intoFoot(legSkin);
         addLegPart(sliceLoftRings(rings, rings[0]!.y, top), skinMat, legSegs('skin'), lod === 2 ? 12 : legRadial);
+        if (barefoot) ankleSkinSdf = loftRingsSdf(sliceLoftRings(rings, ankleY - props.footHeight * 0.4, ankleY + sLen * 0.3));
       }
     }
 
@@ -1878,7 +1898,7 @@ export function buildStylizedHumanRig(
 
     // Footwear sits with sole bottom at y = -props.footHeight in ankle space => y = 0 in world space!
     const footwear = buildStylizedFootwearGroup({
-      style: activeOutfit.footwearStyle,
+      style: barefoot ? 'descalzo' : activeOutfit.footwearStyle,
       footWidth: props.footWidth,
       footLength: props.footLength,
       footHeight: props.footHeight,
@@ -1888,7 +1908,20 @@ export function buildStylizedHumanRig(
       skinMat,
       castShadow,
       lod,
+      side,
+      ankle: barefoot ? ankleSection : undefined,
+      footFat: Math.max(0, Math.min(1, 0.3 + 0.55 * footFatF)),
     });
+    // Pie descalzo: el empeine y el talón suben suaves hacia la pierna (sin arista en el tobillo).
+    const bareFoot = footwear.getObjectByName('BareFoot') as THREE.Mesh | undefined;
+    if (bareFoot && ankleSkinSdf) {
+      filletAgainst(bareFoot.geometry, ankleSkinSdf, {
+        k: props.calfR * 0.5,
+        offset: [0, ankleY - props.footHeight, 0],
+        mask: (_x, y) => THREE.MathUtils.smoothstep(y, props.footHeight * 0.3, props.footHeight * 0.6),
+      });
+      averageCoincidentNormals(bareFoot.geometry);
+    }
     footwear.position.set(0, -props.footHeight, 0);
     tagRegion(footwear, 'footwear');
     ankle.add(footwear);

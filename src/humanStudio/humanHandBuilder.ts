@@ -13,6 +13,7 @@
  * se detiene en el contacto (SDF del objeto en espacio de mano). Los dedos que no alcanzan el objeto quedan en la
  * curvatura natural de la pose. Puro y determinista (probado con FK sin escena).
  */
+import { filletAgainst, loftRingsSdf } from './humanSkinFillet';
 import * as THREE from 'three';
 import { HUMAN_HAND_POSES } from './humanPresets';
 import type { HumanFingerPose, HumanHandPoseId, HumanLodLevel } from './humanTypes';
@@ -332,14 +333,18 @@ export function createHandChains(side: -1 | 1, s: number): Record<FingerName, Fi
   // Con el marco base (Z = −side·Zmano) un giro +side·v en X lleva la punta hacia +Z (índice) si v > 0.
   const sp = (v: number) => v * side;
   // Pulgar: nace en la base del tenar, apunta abajo-adelante y algo hacia la palma; flexiona hacia el centro de la palma.
-  const thumbBone = new THREE.Vector3(-side * 0.32, -0.62, 0.72).normalize();
+  // HBD 4.1 r6 (usuario: «el dedo pulgar de la mano está larguísimo»): el metacarpiano del pulgar va DENTRO de la
+  // eminencia tenar (nace hondo, cerca de la muñeca) y el pulgar en reposo cae junto al índice (≈30° de él, no en
+  // «aventón» a 50°). Antes salía casi entero de la palma: ≈8.5 cm visibles, como los dedos largos; ahora el
+  // pulgar libre (desde la membrana) mide ≈5 cm, como el real.
+  const thumbBone = new THREE.Vector3(-side * 0.18, -0.9, 0.38).normalize();
   const thumbFlex = new THREE.Vector3(-side * 0.9, -0.15, -0.55);
   return {
     thumb: {
       name: 'thumb',
-      base: new THREE.Vector3(-side * 0.008 * s, -0.024 * s, 0.024 * s),
+      base: new THREE.Vector3(-side * 0.002 * s, -0.02 * s, 0.014 * s),
       basis: jointBasis(thumbBone, thumbFlex),
-      lengths: [0.04 * s, 0.031 * s, 0.025 * s],
+      lengths: [0.04 * s, 0.028 * s, 0.023 * s],
       radius: 0.0102 * s,
       spreadRest: 0,
       limits: [
@@ -358,7 +363,9 @@ export function createHandChains(side: -1 | 1, s: number): Record<FingerName, Fi
 /** Ángulos de una pose clásica (curl 0..1) para un dedo. */
 export function poseAnglesFor(name: FingerName, curl: number, spread01: number, side: -1 | 1): FingerAngles {
   if (name === 'thumb') {
-    return { spread: 0, flex: [0.12 + curl * 0.62, 0.1 + curl * 0.6, 0.12 + curl * 0.85] };
+    // r6: en reposo el metacarpiano del pulgar (CMC) apenas se mueve: queda dentro de la eminencia tenar y la
+    // flexión la hacen MCP e IP (antes la CMC sacaba todo el metacarpiano de la palma: pulgar «larguísimo»).
+    return { spread: 0, flex: [0.03 + curl * 0.42, 0.14 + curl * 0.72, 0.14 + curl * 0.9] };
   }
   const fan = name === 'index' ? 0.12 : name === 'middle' ? 0.02 : name === 'ring' ? -0.08 : -0.18;
   return {
@@ -376,6 +383,8 @@ export function poseAnglesFor(name: FingerName, curl: number, spread01: number, 
 export function handPalmRings(side: number, s: number): LoftRing[] {
   const palmLen = 0.094 * s;
   return [
+    // r6: los nudillos terminan redondeados (antes una tapa plana marcaba un borde recto bajo la palma)
+    { y: -palmLen * 1.07, rx: 0.0055 * s, rz: 0.027 * s, offsetX: side * 0.003 * s },
     { y: -palmLen * 1.03, rx: 0.0105 * s, rz: 0.036 * s, offsetX: side * 0.002 * s },
     { y: -palmLen * 0.92, rx: 0.0135 * s, rz: 0.041 * s, offsetX: side * 0.001 * s },
     { y: -palmLen * 0.6, rx: 0.0158 * s, rz: 0.04 * s },
@@ -416,10 +425,13 @@ export function buildArticulatedHumanHand(params: {
   // muñeca no tiene costura.
   if (params.palm !== false) addMesh(root, createLoftedMeshGeometry(handPalmRings(side, s), radial + 4, true, true, sub));
   // Eminencias tenar (base del pulgar) e hipotenar: volumen real de la palma (no «manopla» plana).
+  // r6: unidas a la palma con una unión suave (humanSkinFillet): antes se veían como discos pegados.
+  const palmSdf = loftRingsSdf(handPalmRings(side, s));
   const bulge = (x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
     const g = new THREE.SphereGeometry(1, lod === 0 ? 14 : 8, lod === 0 ? 10 : 6);
     g.scale(rx, ry, rz);
     g.translate(x, y, z);
+    if (lod < 2) filletAgainst(g, palmSdf, { k: 0.009 * s });
     addMesh(root, g);
   };
   bulge(-side * 0.0085 * s, -0.036 * s, 0.021 * s, 0.0115 * s, 0.026 * s, 0.014 * s);
@@ -477,13 +489,40 @@ export function buildArticulatedHumanHand(params: {
         { bone: tipPivot, y: -l1 - l2, blend: r * 0.75 },
       ],
     };
+    // r6: el primer tramo del pulgar es el METACARPIANO, no una falange: ancho en la base (se funde con la palma y la
+    // eminencia tenar) y afinado hacia la articulación MCP; antes era un tubo de dedo desde la muñeca (pulgar «larguísimo»).
+    const first =
+      chain.name === 'thumb'
+        ? [
+            { y: -l1, rx: r * 0.86, rz: r * 0.94 },
+            { y: -l1 * 0.55, rx: r * 1.02, rz: r * 1.14 },
+            { y: -l1 * 0.15, rx: r * 1.18, rz: r * 1.4 },
+            { y: r * 0.2, rx: r * 1.2, rz: r * 1.45 },
+          ]
+        : segmentRings(l1, r, false);
     const rings = joinChainRings(
-      joinChainRings(segmentRings(l1, r, false), segmentRings(l2, r * 0.94, false), -l1, r * 0.3),
+      joinChainRings(first, segmentRings(l2, r * 0.94, false), -l1, r * 0.3),
       segmentRings(l3, r * 0.9, true),
       -l1 - l2,
       r * 0.3
     );
-    const geo = skinLimbGeometry(createLoftedMeshGeometry(rings, radial, true, true, sub), fingerChain);
+    const loftGeo = createLoftedMeshGeometry(rings, radial, true, true, sub);
+    if (chain.name === 'thumb' && lod < 2) {
+      // r6: membrana tenar — la base del pulgar se funde con la palma (unión suave en la pose de reposo), en vez de
+      // salir como un dedo suelto desde la muñeca.
+      const rest = poseAnglesFor('thumb', HUMAN_HAND_POSES.find((q) => q.id === 'relajada')?.fingers.thumb ?? 0.22, 0, side);
+      const q = chain.basis.clone().multiply(new THREE.Quaternion().setFromAxisAngle(AZ, rest.flex[0]));
+      const v = new THREE.Vector3();
+      filletAgainst(
+        loftGeo,
+        (x, y, z) => {
+          v.set(x, y, z).applyQuaternion(q).add(chain.base);
+          return palmSdf(v.x, v.y, v.z);
+        },
+        { k: 0.014 * s, mask: (_x, y) => 1 - THREE.MathUtils.smoothstep(-y, l1 * 0.6, l1 + l2 * 0.5) }
+      );
+    }
+    const geo = skinLimbGeometry(loftGeo, fingerChain);
     const skin = fingerSkins.mesh(geo, skinMat, fingerChain);
     skin.castShadow = castShadow;
     skin.receiveShadow = true;

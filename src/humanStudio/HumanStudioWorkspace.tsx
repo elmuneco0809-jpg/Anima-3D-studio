@@ -277,6 +277,7 @@ const FOOTWEAR_STYLES: readonly { id: HumanFootwearStyleId; label: string }[] = 
   { id: 'botas', label: 'Botas' },
   { id: 'tenis', label: 'Tenis' },
   { id: 'sandalias', label: 'Sandalias' },
+  { id: 'descalzo', label: 'Descalzo' },
 ];
 
 const CAMERA_BUTTONS: readonly { id: HumanPreviewCameraId; label: string }[] = [

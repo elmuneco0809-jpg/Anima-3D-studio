@@ -1,5 +1,6 @@
 import { faceAgeLayout } from './humanFaceAge';
 import * as THREE from 'three';
+import { buildBareFootGeometry } from './humanFootAnatomy';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {
   HumanFaceSculptConfig,
@@ -887,7 +888,7 @@ export function createStylizedEarGeometry(size: number, lod: HumanLodLevel = 0):
  * tongue & eyelets; dress shoes; athletic sneakers; sandals) strictly grounded at y = 0.
  */
 export function buildStylizedFootwearGroup(params: {
-  style: 'zapatos' | 'botas' | 'tenis' | 'sandalias';
+  style: 'zapatos' | 'botas' | 'tenis' | 'sandalias' | 'descalzo';
   footWidth: number;
   footLength: number;
   footHeight: number;
@@ -897,11 +898,30 @@ export function buildStylizedFootwearGroup(params: {
   skinMat: THREE.MeshStandardMaterial;
   castShadow: boolean;
   lod: HumanLodLevel;
+  /** +1 pie izquierdo, −1 derecho (pie descalzo: dedo gordo hacia dentro). */
+  side?: 1 | -1;
+  /** 0..1 grasa del pie descalzo. */
+  footFat?: number;
+  /** Pie descalzo: sección de la pierna en el tobillo (el pie sube con ella). */
+  ankle?: { rx: number; rz: number; offsetX?: number; offsetZ?: number };
 }): THREE.Group {
   const { style, footWidth, footLength, footHeight, upperMat, soleMat, accentMat, skinMat, castShadow, lod } = params;
   const g = new THREE.Group();
   g.name = 'Footwear';
   const segs = lod === 0 ? 10 : 8;
+
+  // HBD 4.1 r6: pie descalzo anatómico (talón, arco, empeine, dedos) — humanFootAnatomy.ts
+  if (style === 'descalzo') {
+    const foot = new THREE.Mesh(
+      buildBareFootGeometry({ footLength, footWidth, footHeight, side: params.side ?? 1, lod, fat: params.footFat, ankle: params.ankle }),
+      skinMat
+    );
+    foot.name = 'BareFoot';
+    foot.castShadow = castShadow;
+    foot.receiveShadow = true;
+    g.add(foot);
+    return g;
+  }
 
   const soleH = style === 'sandalias' ? footHeight * 0.26 : style === 'botas' ? footHeight * 0.36 : footHeight * 0.33;
   // Grounded lug/rubber sole (bottom strictly at y = 0!)

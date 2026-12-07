@@ -385,7 +385,7 @@ export type HumanBottomStyleId =
   | 'shorts_deportivo'
   | 'leggings';
 
-export type HumanFootwearStyleId = 'zapatos' | 'botas' | 'tenis' | 'sandalias';
+export type HumanFootwearStyleId = 'zapatos' | 'botas' | 'tenis' | 'sandalias' | 'descalzo';
 
 export type HumanOutfitThemeId =
   | 'casual'
@@ -1033,6 +1033,7 @@ export function humanProfileToLegacyCharacterConfig(
     botas: 'botas',
     tenis: 'tenis',
     sandalias: 'sandalias',
+    descalzo: 'sandalias', // el configurador clásico no tiene pie descalzo: lo más cercano
   };
   const beardMap: Record<HumanFacialHairStyleId, BeardStyleId> = {
     ninguna: 'ninguna',

@@ -173,6 +173,41 @@ cells.forEach((cell, col) => {
       ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0Z + 13);
       return;
     }
+    if (view.startsWith('hand')) {
+      // r6: mano izquierda de cerca (hand = dorso/3⁄4 exterior, handfront = palma/pulgar desde delante, handin = lado interno)
+      const kindH = view.slice(4);
+      rig.root.updateMatrixWorld(true);
+      const hp = new THREE.Vector3();
+      rig.joints.wristL.getWorldPosition(hp);
+      hp.y -= p.totalHeight * 0.05;
+      const yawH = kindH === 'front' ? 0.15 : kindH === 'in' ? -Math.PI / 2 : Math.PI / 2 - 0.35;
+      const distH = p.totalHeight * 0.3;
+      camera.position.set(hp.x + Math.sin(yawH) * distH, hp.y + 0.02, hp.z + Math.cos(yawH) * distH);
+      camera.lookAt(hp);
+      renderer.render(scene, camera);
+      const y0H = row * (cellH + labelH);
+      ctx.drawImage(renderer.domElement, col * cellW, y0H + labelH);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0H + 13);
+      return;
+    }
+    if (view.startsWith('feet')) {
+      // r6: pies de cerca (feet = 3/4 frontal bajo, feetside = perfil interno del pie izquierdo, feettop = desde arriba)
+      const kindF = view.slice(4);
+      const yawF = kindF === 'side' ? -Math.PI / 2 + 0.25 : kindF === 'back' ? Math.PI * 0.8 : THREE.MathUtils.degToRad(30);
+      const distF = p.totalHeight * 0.38;
+      const lift = kindF === 'top' ? distF * 0.85 : distF * 0.22;
+      camera.position.set(Math.sin(yawF) * distF, 0.06 + lift, Math.cos(yawF) * distF);
+      camera.lookAt(0, 0.04, 0.03);
+      renderer.render(scene, camera);
+      const y0F = row * (cellH + labelH);
+      ctx.drawImage(renderer.domElement, col * cellW, y0F + labelH);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0F + 13);
+      return;
+    }
     if (view === 'legs' || view === 'legside' || view === 'arms') {
       const yawL = view === 'legside' ? Math.PI / 2 : view === 'arms' ? THREE.MathUtils.degToRad(30) : THREE.MathUtils.degToRad(20);
       const tyL = view === 'arms' ? p.totalHeight * 0.66 : p.totalHeight * 0.3;
