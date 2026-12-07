@@ -58,6 +58,19 @@
     `humanCrotchJunction.ts`: piernas que nacen del anillo inferior del tronco (entrepierna en «V», sin costura, también
     con la cadera flexionada). Cinta: mujer_promedio 86/68/96 (pecho/cintura/cadera), obesa 102/89/141, hombre_obeso
     137/118/125. Pruebas nuevas `humanBodySilhouette.test.ts` (4). 454/454, tsc y build OK.
+  - **Etapa 5 (r3) — panza, busto separado y pezones (pedidos del usuario dic-07: «corrige esa panza rara», «los
+    pechos hazlos separados… en la camisa se ve como una bola», «ponles pezones tanto a hombres como mujeres»):**
+    medido con `scripts/.tmp/softp.ts` (nuevo `rig.torsoAnatomy`): pezones a 11 cm uno del otro (real ≈ 19–21) y
+    lóbulos que se tocaban en el centro → «una bola». Busto: `cx` = 0.6 del semiancho del tórax, `rx` medial / `rxOut`
+    axilar, perfil `breastDome` (polo superior en pendiente, inferior redondo con surco submamario; el pecho masculino
+    por grasa se funde), empuje entre la normal del tórax y el frente (pezones ~20° hacia fuera); en la ropa
+    `bustWeight` cruza de un pecho al otro con caída en el centro que crece lejos del pezón (escote en «V» arriba, dos
+    arcos abajo). Vientre: caída angular en coseno, borde inferior en «sonrisa» (`foldRise`, `downA`) con pliegue
+    delante que se suaviza a los lados, polo superior sin escalón, panza masculina más firme, ombligo como hoyuelo
+    (antes surco de lado a lado), llantitas a ~105°. Pezones: NUEVO `humanNipples.ts` (calcomanía conformada por
+    rayos a la piel real; hereda normal y `softW` → sigue el rebote), solo adultos con el pecho al aire; NUEVO
+    `isAdultBody` (humanFaceAge): ARREGLA que el maniquí se aplicara a adolescentes (antes solo excluía `nino/nina`).
+    Pruebas nuevas en `humanBodySilhouette.test.ts` (3). 457/457, tsc y build OK.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

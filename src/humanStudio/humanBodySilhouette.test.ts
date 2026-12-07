@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { applyOutfitPresetPreservingIdentity, computeStylizedHumanProportions, createHumanProfileFromBaseMesh, UNIVERSAL_OUTFIT_PRESETS } from './humanPresets';
 import { applyHumanBodyType } from './humanBodyPresets';
 import { buildStylizedHumanRig } from './StylizedHumanBuilder';
+import { softDisplacementAt } from './humanTorsoAnatomy';
+import { upperGarmentLayer } from './humanGarmentLayers';
 import type { HumanBaseMeshId } from './humanTypes';
 
 const person = (base: HumanBaseMeshId, type?: string) => {
@@ -38,7 +40,7 @@ test('maniquí: sin ropa en tronco/piernas, tronco de una pieza y piernas que na
   for (const root of [J.pelvis]) {
     root.traverse((c) => {
       const m = c as THREE.Mesh;
-      if (!m.isMesh || underAnkle(m) || c === J.head || m.parent === J.head) return;
+      if (!m.isMesh || underAnkle(m) || c === J.head || m.parent === J.head || m.name.startsWith('Nipple')) return;
       // Ayudas de depuración (esqueleto) y mallas ocultas no cuentan
       for (let q: THREE.Object3D | null = m; q; q = q.parent) if (q === rig.skeletonOverlay || !q.visible) return;
       let p: THREE.Object3D | null = m;
@@ -111,5 +113,87 @@ test('glúteo continuo: su polo inferior está en el muslo (bajo la entrepierna)
   const nearFold = backZ(crotchW - 0.015);
   const below = backZ(crotchW - 0.09);
   assert.ok(nearFold < below - 0.012, `el polo inferior del glúteo sobresale en el muslo (${(nearFold * 100).toFixed(1)} vs ${(below * 100).toFixed(1)} cm)`);
+  rig.dispose();
+});
+
+const nipples = (rig: { root: THREE.Object3D }) => {
+  const out: THREE.Mesh[] = [];
+  rig.root.traverse((c) => {
+    if ((c as THREE.Mesh).isMesh && c.name.startsWith('Nipple')) out.push(c as THREE.Mesh);
+  });
+  return out;
+};
+
+test('pezones (r3): adultos con el pecho al aire sí; ropa, adolescentes y niños nunca', () => {
+  for (const [base, type] of [['mujer_adulta', 'mujer_promedio'], ['hombre_adulto', 'hombre_promedio']] as const) {
+    const rig = buildStylizedHumanRig(person(base, type), { lod: 1, castShadow: false, mannequin: true });
+    const ns = nipples(rig);
+    assert.equal(ns.length, 2, `${type}: dos pezones en el maniquí`);
+    rig.root.updateMatrixWorld(true);
+    for (const n of ns) {
+      n.geometry.computeBoundingBox();
+      const size = n.geometry.boundingBox!.getSize(new THREE.Vector3());
+      const diam = Math.max(size.x, size.y);
+      assert.ok(diam > 0.02 && diam < 0.065, `${type}: areola ${(diam * 100).toFixed(1)} cm`);
+    }
+    const c = ns.map((n) => {
+      n.geometry.computeBoundingBox();
+      return n.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(n.matrixWorld);
+    });
+    const dist = c[0]!.distanceTo(c[1]!);
+    assert.ok(dist > 0.15 && dist < 0.26, `${type}: distancia entre pezones ${(dist * 100).toFixed(1)} cm (real ≈ 19–21)`);
+    rig.dispose();
+  }
+  // Hombre en ropa interior (torso descubierto): sí. Mujer vestida: no.
+  const man = buildStylizedHumanRig(person('hombre_adulto'), { lod: 1, castShadow: false });
+  assert.equal(nipples(man).length, 2, 'torso masculino descubierto');
+  man.dispose();
+  const woman = buildStylizedHumanRig(person('mujer_adulta'), { lod: 1, castShadow: false });
+  assert.equal(nipples(woman).length, 0, 'mujer con top: sin pezones');
+  woman.dispose();
+  // Adolescentes y niños: el maniquí no aplica (conservan su ropa) y nunca hay pezones
+  for (const base of ['adolescente_f', 'adolescente_m', 'nino', 'nina'] as const) {
+    const rig = buildStylizedHumanRig(person(base), { lod: 1, castShadow: false, mannequin: true });
+    assert.equal(nipples(rig).length, 0, `${base}: sin pezones`);
+    const skinHex = new THREE.Color(rig.profile.skin.skinColor).getHexString();
+    let cloth = 0;
+    rig.joints.pelvis.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (m.isMesh && m.visible && (m.material as THREE.MeshStandardMaterial).color?.getHexString() !== skinHex) cloth++;
+    });
+    assert.ok(cloth > 0, `${base}: conserva su ropa con el maniquí pedido`);
+    rig.dispose();
+  }
+});
+
+test('busto (r3): dos pechos separados en la piel y en la camiseta (no una bola)', () => {
+  const rig = buildStylizedHumanRig(person('mujer_adulta', 'mujer_curvy'), { lod: 2, castShadow: false });
+  const A = rig.torsoAnatomy;
+  const b = A.soft.bust!;
+  const w = (x: number, soft: Parameters<typeof softDisplacementAt>[4]) => softDisplacementAt(A, x, b.cy, 1, soft).w[0];
+  const skin = { bridge: 0, drape: 0, gluteBridge: 0.3 };
+  const tee = upperGarmentLayer('camisa', 'mujer')!.soft;
+  assert.ok(b.cx > 0.075, `columna del pezón a ${(b.cx * 100).toFixed(1)} cm del centro`);
+  assert.ok(w(0, skin) < 0.15 * w(b.cx, skin), 'piel: escote entre los pechos');
+  const mid = w(0, tee) / w(b.cx, tee);
+  assert.ok(mid > 0.3 && mid < 0.85, `camiseta: la tela cruza con caída en el centro (${mid.toFixed(2)})`);
+  assert.ok(w(0, tee) >= w(0, skin), 'la tela nunca entra bajo la piel');
+  rig.dispose();
+});
+
+test('vientre (r3): el borde inferior sube hacia los costados (sonrisa), no una llanta horizontal', () => {
+  const rig = buildStylizedHumanRig(person('hombre_adulto', 'hombre_obeso'), { lod: 2, castShadow: false });
+  const A = rig.torsoAnatomy;
+  const be = A.soft.belly!;
+  const lowest = (ang: number) => {
+    let yLow = be.cy;
+    for (let y = be.cy; y > A.crotchY; y -= 0.002) {
+      if (softDisplacementAt(A, Math.sin(ang), y, Math.cos(ang), { bridge: 0, drape: 0, gluteBridge: 0.3 }).w[1] > 0.05) yLow = y;
+    }
+    return yLow;
+  };
+  const center = lowest(0);
+  const side = lowest(be.angW * 0.6);
+  assert.ok(side > center + 0.015, `borde inferior: centro ${(center * 100).toFixed(1)} cm, costado ${(side * 100).toFixed(1)} cm`);
   rig.dispose();
 });

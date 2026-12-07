@@ -51,6 +51,19 @@ export function resolveFacialAge(profile: Pick<HumanCharacterProfile, 'face' | '
 }
 
 /** Disposición craneofacial por edad (coordenadas unitarias de la cabeza: uy 1 = vértice, −1 = mentón). */
+/**
+ * HBD 4.1 r3 — ¿cuerpo ADULTO? (≥ 18 años y sin rasgos infantiles). Única puerta para lo que muestra piel del tronco
+ * (maniquí de forma, pezones): niños y adolescentes conservan SIEMPRE su ropa. Conservadora: la malla base, la edad
+ * narrativa y cualquier `childness` > 0 la cierran.
+ */
+export function isAdultBody(profile: Pick<HumanCharacterProfile, 'face' | 'identity' | 'body'>): boolean {
+  const byMesh = BASE_MESH_AGE[profile.body.baseMesh];
+  if (byMesh !== undefined && byMesh < 18) return false;
+  const years = profile.identity?.narrativeAge;
+  if (Number.isFinite(years) && (years as number) < 18) return false;
+  return resolveFacialAge(profile).childness <= 1e-4;
+}
+
 export interface FaceAgeLayout {
   /** Desplazamiento de la línea de los ojos (uy). Adulto 0; niño −0.13 (cráneo grande, cara baja). */
   eyeLineU: number;

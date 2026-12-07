@@ -92,6 +92,9 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
   vean tan low poly… sin tanto círculo… como animación 3D». Extremidades y dedos con piel continua (skinning,
   `humanLimbSkin.ts`): nada de esferas/tapas/costuras en articulaciones. LOD 2 sigue ligero (multitudes/móvil).
 - Conservar identidad (Elena: coleta alta, pecas, chaqueta morada; Daniel: pelo despeinado, camisa verde).
+- Piel del tronco (usuario, dic-07): modo «Maniquí (forma)» sin ropa y pezones (areola + pezón discretos) SOLO en
+  adultos (`isAdultBody`: ≥ 18 años, sin rasgos infantiles); niños y adolescentes conservan SIEMPRE su ropa. Sin
+  genitales. Las producciones siguen vestidas por defecto.
 - No centrarse en combate, criaturas ni física pesada.
 
 ## Regla de reutilización (usuario, dic 2026)
@@ -109,7 +112,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 454/454 tests OK (dic-07, HBD 4.1 r2 siluetas + maniquí), tsc OK.
+- Línea base: 457/457 tests OK (dic-07, HBD 4.1 r3 panza/busto/pezones), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git

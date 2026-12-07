@@ -52,6 +52,8 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HP3-05 | Plática conserva su evaluador de actor propio (no usa aún `sceneActorPerformance`) | ⚪ | PENDIENTE | migrar sin cambiar su resultado |
 | HBD-01 | Línea tenue de sombreado a la altura del trocánter (frente/costados) y banda en la cadera masculina | ⚪ | ABIERTO | anillos del tronco cerca de la entrepierna |
 | HBD-02 | Unión sin costura (`humanCrotchJunction`) solo en el maniquí; ropa interior/pantalón siguen con pernera que entra en la pelvis (línea fina de sombreado) | ⚪ | ABIERTO | extender la unión a prendas |
+| HBD-03 | Pezones = calcomanía conformada (no geometría de la piel): no en LOD 2; su sombra propia no cambia con el rebote; con camiseta no se marcan | ⚪ | DOCUMENTADO | `humanNipples.ts` |
+| HBD-04 | Cuerpos obesos: el delantal del vientre aún cuelga con borde marcado en vista lateral; pliegue suave en el maniquí (crease 0.3) | ⚪ | ABIERTO | `softDisplacementAt` (vientre) |
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

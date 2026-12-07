@@ -4,6 +4,9 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Panza, busto y pezones (r3):** dos pechos separados con forma anatómica (también bajo la camiseta: la tela cruza
+  con caída en el centro), vientre con pliegue curvo sin «llanta», ombligo como hoyuelo; pezones discretos en adultos
+  con el pecho al aire (`humanNipples.ts`). Corrección: el maniquí ya no se aplica a adolescentes (`isAdultBody`).
 - **Siluetas reales (r2):** cintura/cadera/muslo femeninos calibrados con cinta, caderas óseas fijas con la grasa,
   lordosis, glúteo continuo hasta el muslo, grasa por zonas (ombligo, michelines, espalda baja) y modo «Maniquí
   (forma)» (adultos, sin detalles íntimos) con unión tronco↔piernas sin costura (`humanCrotchJunction.ts`).

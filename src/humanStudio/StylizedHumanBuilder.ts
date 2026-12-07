@@ -1,4 +1,4 @@
-import { ageAdjustedEyes, ageAdjustedFace, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
+import { ageAdjustedEyes, ageAdjustedFace, faceAgeLayout, isAdultBody, resolveFacialAge } from './humanFaceAge';
 import {
   forearmRings,
   hugRings,
@@ -15,6 +15,7 @@ import { resolveBodyDefinition, resolveBodyShape, resolveBodyTone } from './huma
 import { applyLimbRelief, applyLimbReliefChain, type LimbKind, type LimbReliefSegment } from './humanMuscleRelief';
 import { chainWeightsAt, extendRingsTo, joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
 import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, type CrotchJunction } from './humanCrotchJunction';
+import { buildNippleDecal, nippleSpecFor } from './humanNipples';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
@@ -29,6 +30,7 @@ import {
   softDisplacementAt,
   torsoSlice,
   type SoftLayerOptions,
+  type TorsoAnatomy,
 } from './humanTorsoAnatomy';
 import { lowerGarmentLayer, upperGarmentLayer } from './humanGarmentLayers';
 import { createSoftTissueRig, softTissueParams, type SoftTissueRig } from './humanSoftTissue';
@@ -167,6 +169,8 @@ export interface StylizedHumanRig {
   sockets: Record<HumanSocketId, THREE.Group>;
   hairRig: StylizedHairRig;
   skeletonOverlay: THREE.Group;
+  /** Anatomía del tronco con la que se construyó (volúmenes blandos, anillos): sondas, pruebas y herramientas. */
+  torsoAnatomy: TorsoAnatomy;
   triangleCount: number;
   /** HP2.3: física de tejido blando (busto/vientre/glúteos); null si el cuerpo no tiene volúmenes blandos. */
   softTissue: SoftTissueRig | null;
@@ -250,7 +254,8 @@ export function buildStylizedHumanRig(
   const props = computeStylizedHumanProportions(profile);
   const isFem = props.genderHint === 'feminine';
   const outfit0 = profile.outfits.find((o) => o.id === profile.activeOutfitId) ?? profile.outfits[0]!;
-  const mannequinReq = options?.mannequin === true;
+  // Solo adultos (isAdultBody): niños y adolescentes conservan su ropa tal cual.
+  const mannequinReq = options?.mannequin === true && isAdultBody(profile);
   // Maniquí: se construye sobre la capa base (ropa interior) y luego esa capa pasa a ser la propia piel.
   const activeOutfit = mannequinReq
     ? { ...outfit0, topStyle: 'ropa_interior' as const, bottomStyle: 'ropa_interior' as const, accessories: { ...outfit0.accessories, belt: false } }
@@ -386,7 +391,7 @@ export function buildStylizedHumanRig(
   root.add(pelvis);
 
   const wardrobeMask0 = computeWardrobeBodyMask(activeOutfit, profile.body);
-  const mannequin = mannequinReq && wardrobeMask0.underwearKind !== 'nino';
+  const mannequin = mannequinReq;
   const wardrobeMask = mannequin
     ? { ...wardrobeMask0, thighCover: 0, torsoBareBelow: 0, necklineBareAbove: 1, straps: false, bareTorso: true }
     : wardrobeMask0;
@@ -735,15 +740,58 @@ export function buildStylizedHumanRig(
     tagRegion(m, 'torso');
     softMeshes.push(m);
   }
+  const bareTorsoGeos: THREE.BufferGeometry[] = mannequinTorsoGeo ? [mannequinTorsoGeo] : [];
   for (const [a, b, capA, capB] of mannequin ? [] : skinSpans) {
     const skinGeo = trackGeo(bodyLoft(sliceLoftRings(skinTorso, a, b), capA, capB));
     displaceSoftTissue(skinGeo, anat, spineY, skinSoft);
+    bareTorsoGeos.push(skinGeo);
     const bare = new THREE.Mesh(skinGeo, skinMat);
     bare.castShadow = castShadow;
     bare.receiveShadow = true;
     tagRegion(bare, 'torso');
     spine.add(bare);
     softMeshes.push(bare);
+  }
+  // HBD 4.1 r3 — pezones (pedido del usuario): SOLO adultos con el pecho al aire (maniquí o torso descubierto); niños
+  // y adolescentes nunca (isAdultBody). Calcomanía conformada a la piel real que hereda su física (humanNipples).
+  if (lod < 2 && isAdultBody(profile) && (mannequin || wardrobeMask.bareTorso || !upperLayer)) {
+    const bustL = anat.soft.bust;
+    const spec = nippleSpecFor(isFem, bustL ? anat.amounts.bust : 0);
+    const nipSoft = mannequin && mannequinSoft ? mannequinSoft : skinSoft;
+    const nipMat = skinMat.clone();
+    nipMat.color.set(0xffffff);
+    nipMat.vertexColors = true;
+    nipMat.polygonOffset = true;
+    nipMat.polygonOffsetFactor = -1;
+    nipMat.polygonOffsetUnits = -1;
+    disposableMats.push(nipMat);
+    allPbrMaterials.push(nipMat);
+    const skinCol = new THREE.Color(profile.skin.skinColor);
+    for (const side of [1, -1] as const) {
+      // Mujer: vértice del pecho; hombre: borde inferior-externo del pectoral (4.º espacio intercostal)
+      const bx = bustL ? bustL.cx : props.chestW * 0.53 * 0.62;
+      const by = bustL ? bustL.cy : spineY + props.torsoH * 0.6;
+      const r = sliceLoftRings(anat.rings, by, by + 1e-4)[0]!;
+      const [sx, sz] = ringSurfacePoint(r, ringThetaForX(r, bx, true));
+      const d = softDisplacementAt(anat, sx * side, by, sz, nipSoft).d;
+      const center = new THREE.Vector3(sx * side + d[0], by + d[1] - spineY, sz + d[2]);
+      const len = Math.hypot(sx, sz) || 1;
+      const hint = new THREE.Vector3((0.5 * sx * side) / len, 0, 0.5 + (0.5 * sz) / len);
+      const geoT = bareTorsoGeos.find((g) => {
+        g.computeBoundingBox();
+        return g.boundingBox!.min.y <= center.y && g.boundingBox!.max.y >= center.y;
+      });
+      const ng = geoT ? buildNippleDecal(geoT, center, hint, spec, skinCol) : null;
+      if (!ng) continue;
+      trackGeo(ng);
+      const nm = new THREE.Mesh(ng, nipMat);
+      nm.name = side > 0 ? 'NippleL' : 'NippleR';
+      nm.castShadow = false;
+      nm.receiveShadow = true;
+      tagRegion(nm, 'torso');
+      spine.add(nm);
+      if (ng.attributes.softW) softMeshes.push(nm);
+    }
   }
   // Tirantes que pasan por encima del hombro, pegados a la superficie real (busto incluido): delante → arriba → atrás.
   if (wardrobeMask.straps && bareAboveY !== null && !isOpenShirt && upperLayer) {
@@ -2968,6 +3016,7 @@ export function buildStylizedHumanRig(
     sockets,
     hairRig,
     skeletonOverlay,
+    torsoAnatomy: anat,
     triangleCount,
     softTissue,
     wardrobe,

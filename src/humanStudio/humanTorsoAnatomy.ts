@@ -67,13 +67,23 @@ interface Lobe {
 }
 
 export interface SoftTissueField {
-  bust: (Lobe & { outward: number; sag: number; minBridge: number; fullBelow: number }) | null;
+  /**
+   * Un pecho por lado (simétricos en |x|). HBD 4.1 r3: `cx` = columna del pezón (≈ 0.6 del semiancho del pecho, como
+   * la distancia real entre pezones ≈ 19–21 cm); `rx` = radio hacia el esternón (el borde medial queda a ~1 cm del
+   * plano medio: dos volúmenes, no una bola) y `rxOut` hacia la axila.
+   */
+  bust: (Lobe & { rxOut: number; outward: number; sag: number; minBridge: number; fullBelow: number }) | null;
   /**
    * `creaseY`/`creaseR`: pliegue del vientre sobre la pretina (espacio de pelvis). Bajo `creaseY` el vientre no empuja
    * (la prenda inferior queda bajo la panza) y encima se redondea en `creaseR`: la panza descansa SOBRE la pretina en
    * vez de arrastrar la tela hacia fuera (antes, en cuerpos obesos el bóxer formaba una «rampa» bajo el abdomen).
    */
-  belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number }) | null;
+  /**
+   * r3: `foldRise` = cuánto sube el pliegue hacia las caderas (forma de sonrisa, como el pliegue suprapúbico real que
+   * sigue el ligamento inguinal); en los costados el pliegue se desvanece y la panza se funde con la cadera (antes un
+   * pliegue horizontal que rodeaba hasta los costados: «llanta»/«hongo»).
+   */
+  belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number; foldRise: number }) | null;
   glute: (Lobe & { lift: number }) | null;
   /**
    * HBD 4.1 r2 — la grasa abdominal por ZONAS (no una bola pareja): pliegue a la altura del ombligo que separa el
@@ -221,16 +231,20 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   let bustAmt = inp.feminine ? shape.bust : 0.38 * clamp01((rf.chest - 0.08) / 0.42);
   bustAmt *= 1 - 0.85 * child;
   const firm = shape.bustFirmness;
+  // Semiancho del tórax a la altura del busto (anillo T(0.6))
+  const halfChest = P.chestW * 0.53;
   const bust =
     bustAmt > 0.02
       ? {
-          cx: P.chestW * (0.2 + 0.025 * bustAmt),
+          // r3: antes cx = 0.2·chestW (pezones a 11 cm) y los dos lóbulos se tocaban en el centro → «una bola».
+          cx: halfChest * (inp.feminine ? 0.6 + 0.03 * bustAmt : 0.62),
           cy: T(0.64 - 0.06 * bustAmt * (1 - firm) - 0.03 * senior - (inp.feminine ? 0 : 0.02)),
-          rx: P.chestW * (0.17 + 0.09 * bustAmt),
-          up: P.torsoH * (0.17 + 0.07 * bustAmt) * (1 + 0.2 * (1 - firm)),
+          rx: halfChest * (inp.feminine ? 0.6 + 0.03 * bustAmt - (0.09 - 0.04 * bustAmt) : 0.47),
+          rxOut: halfChest * (inp.feminine ? 0.44 + 0.08 * bustAmt : 0.36),
+          up: P.torsoH * (0.15 + 0.06 * bustAmt) * (1 + 0.2 * (1 - firm)),
           down: P.torsoH * (inp.feminine ? 0.085 + 0.055 * bustAmt : 0.11 + 0.04 * bustAmt),
           depth: P.chestD * (0.05 + 0.4 * bustAmt) * (inp.feminine ? 1 : 0.6),
-          outward: 0.18,
+          outward: 0.08,
           sag: 0.28 * (1 - firm) * bustAmt,
           // El pecho masculino por grasa nunca tiene escote
           minBridge: inp.feminine ? 0 : 0.6,
@@ -268,13 +282,16 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           up: P.torsoH * (0.32 + 0.06 * bellyAmt) * (1 - 0.25 * lowBias),
           down: P.torsoH * (0.15 + 0.05 * bellyAmt),
           depth: bellyDepth,
-          sag: 0.25 * bellyAmt,
+          // Panza androide (hombres) más firme: cae menos
+          sag: 0.25 * bellyAmt * (inp.feminine ? 1 : 0.6),
           creaseY,
           creaseR,
           // Semiancho angular (rad desde el frente): con más grasa la panza rodea los costados («llantas»)
           // (máx. ≈80°: más allá la panza formaba una «llanta» que sobresalía por los costados; los flancos ya van en
           // el ancho de la cintura)
-          angW: 0.95 + 0.45 * bellyAmt,
+          // r3: la caída angular es ahora un coseno (frontal, se funde con los costados), así puede abarcar algo más.
+          angW: 1.05 + 0.45 * bellyAmt,
+          foldRise: Math.min(0.12, 0.8 * creaseR + 0.01),
         }
       : null;
   // Grasa por zonas: con poca grasa no hay pliegues; aparecen con el sobrepeso.
@@ -285,9 +302,10 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       ? {
           // Ombligo a la altura de la cintura (fila baja de los abdominales en el relieve)
           navelY: T(0.2),
-          navelDepth: belly ? Math.min(0.016, belly.depth * 0.15) * clamp01((bellyAmt - 0.12) / 0.35) : 0,
-          navelSigma: P.torsoH * (0.025 + 0.02 * bellyAmt),
-          navelAng: 0.6 + 0.35 * bellyAmt,
+          // r3: hoyuelo del ombligo (antes un surco ancho de lado a lado que partía la panza en dos «bolas»)
+          navelDepth: belly ? Math.min(0.009, 0.003 + belly.depth * 0.1) * clamp01((bellyAmt - 0.1) / 0.3) : 0,
+          navelSigma: P.torsoH * (0.016 + 0.01 * bellyAmt),
+          navelAng: 0.13 + 0.07 * bellyAmt,
           // Llantitas: sobre la cresta ilíaca, a los costados (más en mujeres y en el patrón «manzana»)
           flank:
             flankFat > 0.02
@@ -432,6 +450,40 @@ const lobeWeight = (lobe: Lobe, ax: number, y: number, bridge: number, drape: nu
 };
 
 /**
+ * HBD 4.1 r3 — perfil de UN pecho (0..1). Domo anatómico: polo superior en pendiente suave hacia el pecho (exponente
+ * alto), polo inferior redondo que termina en el surco submamario (exponente < 1: tangente casi vertical en el borde);
+ * el exponente se mezcla según la dirección, así los costados son continuos. Más ancho hacia la axila (`rxOut`).
+ */
+const breastDome = (lxn: number, vy: number, kLow: number) => {
+  const r2 = lxn * lxn + vy * vy;
+  if (r2 >= 1) return 0;
+  const r = Math.sqrt(r2);
+  const down = r > 1e-6 ? -vy / r : 0; // +1 hacia abajo, −1 hacia arriba
+  const k = 1.7 + (kLow - 1.7) * smoothstep(-0.35, 0.65, down);
+  return Math.pow(1 - r2, k);
+};
+
+/**
+ * Busto en la piel o en una prenda. La tela (`bridge` > 0) no entra en el escote: cruza de un pecho al otro a la
+ * altura de la columna del pezón con una caída en el centro (más con tela ceñida, menos con tela suelta), así la
+ * camiseta muestra DOS volúmenes y no una sola bola (antes `bridge` 1 rellenaba el centro a altura completa).
+ */
+const bustWeight = (b: NonNullable<SoftTissueField['bust']>, ax: number, y: number, bridge: number, drape: number) => {
+  const lx = ax - b.cx;
+  const v = y - b.cy;
+  const vy = v > 0 ? v / b.up : (v / b.down) * (1 - 0.8 * drape);
+  // Surco submamario marcado en mujeres (fullBelow 0.6 → k 0.81); el pecho masculino por grasa se funde (k ≈ 1.2)
+  const kLow = 1.35 - 0.9 * b.fullBelow * (1 - 0.8 * drape);
+  const skin = breastDome(lx < 0 ? lx / b.rx : lx / b.rxOut, vy, kLow);
+  if (lx >= 0 || bridge <= 0) return skin;
+  const col = breastDome(0, vy, kLow);
+  const t = Math.min(1, -lx / Math.max(1e-6, b.cx));
+  // La caída del centro crece lejos del pezón: arriba se ve el escote en «V» y abajo dos arcos, no un borde recto.
+  const midSag = Math.min(0.9, 0.6 * (1 - 0.45 * drape) * (1 + 0.8 * Math.min(1, Math.abs(vy))));
+  return Math.max(skin, bridge * col * (1 - midSag * t * t));
+};
+
+/**
  * Aplica busto, vientre y glúteos a una geometría (piel o prenda) y escribe el atributo `softW` (pesos de
  * busto/vientre/glúteo por vértice) para la física de tejido blando. `yOffset` = altura del espacio de la geometría
  * dentro del espacio de pelvis (p. ej. el origen de la columna para el torso).
@@ -464,12 +516,13 @@ export function softDisplacementAt(
   let wg = 0;
   if (bust && front > 0) {
     // Con sujeción el busto se recoge (más arriba, menos proyección hacia abajo)
-    const w = lobeWeight(bust, Math.abs(x), y - support * bust.down * 0.25, Math.max(o.bridge, bust.minBridge), o.drape, bust.fullBelow) * front;
+    const w = bustWeight(bust, Math.abs(x), y - support * bust.down * 0.25, Math.max(o.bridge, bust.minBridge), o.drape) * front;
     if (w > 0) {
       const d = w * bust.depth * k * (1 - 0.18 * support);
-      dz += d;
-      // Signo suave: el empuje lateral es continuo en el centro (antes `sign(x)` abría una grieta en x = 0).
-      dx += smoothSign(x, bust.cx * 0.6) * d * bust.outward * (1 - support * 0.6);
+      // r3: empuje entre la normal del tórax y el frente → los pezones miran algo hacia fuera (~20°, como en la
+      // realidad) y el costado del pecho cae sobre el lateral del tórax. Signo suave: continuo en x = 0.
+      dz += d * (0.55 + 0.45 * nz);
+      dx += d * (0.45 * (x / len) + smoothSign(x, bust.cx * 0.6) * bust.outward * (1 - support * 0.6));
       dy -= d * bust.sag * (1 - support);
       wb = w;
     }
@@ -478,16 +531,25 @@ export function softDisplacementAt(
     // Panza = volumen elipsoidal unido suavemente al tronco (unión suave tipo SDF) y empujado en dirección RADIAL:
     // perfil convexo y redondo (antes un lóbulo de campana solo hacia delante → «pico»/«estante» en obesidad) que
     // rodea los costados con más grasa y descansa sobre la pretina (pliegue).
-    const cs = clamp01(o.crease ?? 1);
-    const cf = 1 - cs + cs * creaseProfile(y, belly.creaseY, belly.creaseR);
+    // r3: perfil vertical elipsoidal × caída angular en coseno (máximo delante, se funde con los costados) y pliegue
+    // inferior en «sonrisa» que sube hacia las caderas y se desvanece a los lados.
+    const a = Math.abs(Math.atan2(x, z)) / belly.angW;
+    const cs = clamp01(o.crease ?? 1) * (1 - smoothstep(0.55, 1, a));
+    const foldY = belly.creaseY + belly.foldRise * Math.min(1, a) ** 1.3;
+    const cf = 1 - cs + cs * creaseProfile(y, foldY, belly.creaseR);
     const v = y - belly.cy;
-    const vy = v > 0 ? v / belly.up : (v / belly.down) * (1 - 0.64 * o.drape);
-    const ap = Math.atan2(x, z) / belly.angW;
-    const rho = Math.sqrt(vy * vy + ap * ap);
-    const e = rho < 1 ? Math.sqrt(1 - rho * rho) : -(rho - 1) * 2.2;
+    // Borde inferior en «sonrisa»: delante la panza baja más (delantal) y hacia los costados termina más arriba; su
+    // perfil es redondo con pliegue delante y se suaviza a los lados (antes un borde horizontal afilado: «llanta»).
+    const am = Math.min(1, a);
+    const downA = belly.down * (1 - 0.4 * am * am);
+    const vy = v > 0 ? v / belly.up : (v / downA) * (1 - 0.64 * o.drape);
+    const pLow = 0.5 + 0.8 * smoothstep(0.3, 0.9, a);
+    // Polo superior con tangente nula en su borde (nace del pecho sin escalón).
+    const e = Math.abs(vy) < 1 ? (1 - vy * vy) ** (v > 0 ? 1.2 : pLow) : -(Math.abs(vy) - 1) * 2.2;
     const kB = 0.5;
     const hB = Math.max(kB - Math.abs(e), 0) / kB;
-    const w = (Math.max(0, e) + (hB * hB * kB) / 4) * cf;
+    const ang = a < 1 ? Math.cos((a * Math.PI) / 2) ** 1.3 : 0;
+    const w = (Math.max(0, e) + (hB * hB * kB) / 4) * ang * cf;
     if (w > 1e-5) {
       const d = w * belly.depth * k;
       dx += (d * x) / len;
@@ -535,7 +597,8 @@ export function softDisplacementAt(
       const cfR = 1 - cs + cs * creaseProfile(y, belly ? belly.creaseY : r.cy - r.up * 0.45, r.R);
       return r.depth * da * prof * cfR;
     };
-    if (rolls.flank) d += roll(rolls.flank, Math.PI * 0.5, 0.95) * k;
+    // Llantitas: sobre la cresta ilíaca, algo hacia atrás (≈105°), no un aro lateral
+    if (rolls.flank) d += roll(rolls.flank, Math.PI * 0.58, 0.8) * k;
     if (rolls.backRoll) d += roll(rolls.backRoll, Math.PI, 1.0) * k;
     if (d !== 0) {
       dx += (d * x) / len;
