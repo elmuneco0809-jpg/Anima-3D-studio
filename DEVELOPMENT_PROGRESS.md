@@ -1,0 +1,381 @@
+# DEVELOPMENT_PROGRESS — Voice Engine 2.0
+
+Proyecto extraído en `/home/user/work_src`. Scratch: `/tmp/claude-0/s/281829471803/scratchpad`.
+
+## 1. Auditoría (COMPLETADA) — causas reales de artificialidad en Voice 1.1
+Archivo: `src/audio/voiceEngine.ts` (3380 líneas). Secciones: perfiles L573-1111, identidades L1146-1352,
+FX `applyVocalEffectsChain` L1359, fonemas/formantes L1611, G2P `textToSpanishPhonemes` L1698,
+legacy tokenizer L2050, resonadores L2157/2187, duraciones L2216, `synthesizeSpanishVoiceV11` L2253-2824,
+`synthesizeSpanishVoiceV1Legacy` L2830, dispatcher `synthesizeSpanishFormantVoice` L3101, cache L3172,
+`encodePcmToWavBlob` L3298.
+
+Hallazgos (1.1):
+1. Pausa de 28 ms al final de CADA palabra → habla "palabra por palabra".
+2. Envolventes de amplitud por segmento (ataque 12 %/caída 14 % en vocales, sin() en glides/nasales)
+   → caídas de energía entre todos los fonemas (staccato robótico).
+3. Discontinuidad de formantes: consonante termina al 55 % hacia la vocal, la vocal reinicia desde el
+   locus consonántico (prevT) → saltos/"gorjeo".
+4. Capa `depth` en voces humanas (profileDepth*0.28): lee `input[i*0.76]` → copia fantasma
+   desfasada y desincronizada creciente (Pedro ~7.6 %, Mateo ~10 % mezcla). Artefacto grave.
+5. Pulso glotal con salto en el pico (0.64→0.28) y retorno suave sin cierre abrupto → zumbido/sordo.
+6. Ancho de banda de formantes fijo y estrecho (55-95 Hz) → timbre metálico.
+7. Prosodia: declinación lineal + bump sin() en tónica + LFO senoidal constante (5.2 Hz) y temblor
+   senoidal → periodicidad mecánica. Sin acentos tonales alineados (L+>H* español), sin downstep,
+   sin alargamiento final, sin énfasis, ritmo uniforme.
+8. Duraciones fijas por clase (tónica 132 ms/átona 88 ms); sin alargamiento prepausal ni tempo de frase.
+9. Jitter/shimmer a tasa de muestra (ruido FM/AM), aspiración no sincronizada con ciclo glotal.
+10. Identidad = sólo F0 + escala uniforme del tracto + breath/rasp → "misma voz transpuesta".
+11. Emociones = multiplicadores globales (pitch/vel/energía/aire) + estilo de contorno.
+12. Normalización con tanh (gain≤4.2) + tanh en FX → saturación leve en picos.
+13. G2P: espirantización sólo intra-palabra; sin asimilación nasal (n→m/ŋ), sin sonorización de /s/,
+    sin enlace entre palabras.
+Se conserva: G2P base, tabla de formantes, visemas, WAV, caché, FX de criaturas, legado 1.0.
+
+Dependientes: `dialogueEngine.ts` (engine fijo 'formant_es_mx' L339), `dialogueScheduler.ts`
+(`cleanDialogueDisplayText` sólo limpia [pausa]/[respiro]), producciones cinema con
+'formant_es_mx' fijo (históricas, se quedan en 1.1). ElUltimoGolpeWorkspace L1172 tiene selector de motor.
+Demo base reutilizable: `src/cinema/audioStudioDemo/` (Frecuencia 404: observatorio, rigs Elena/Daniel).
+`Frecuencia404Viewport` llama `evaluateFrecuencia404Scene` internamente (L604) y exporta video con
+`exportUniversalVideo` (productionKind 'frecuencia_404').
+
+## 2. Decisiones técnicas
+- Investigación: neural (Piper/Kokoro/MeloTTS ONNX) descartado como motor principal: modelos 60-80 MB,
+  phonemizer espeak-ng GPL, sin control de emoción/identidad por personaje, HF bloqueado en este
+  entorno (no verificable), cadena síncrona. Se documenta como evolución futura opcional.
+- Motor C = nuevo `formant_es_mx_v2` (Voice Engine 2.0) en `src/audio/voiceEngine2/`:
+  fuente glotal LF (Rd), aspiración pulsada, pistas de parámetros continuas con coarticulación,
+  cascada F1-F5 + par nasal + rama paralela de fricación, prosodia por frases (acentos L+>H*,
+  downstep, contornos ES-MX, énfasis), modelo de duración con alargamiento final, actuación emocional
+  multiparámetro con intensidad sutil/moderada/intensa, identidades enriquecidas.
+- Criaturas/robots/entidades con engine v2 → enrutan a 1.1 (preservar carácter).
+- Producciones históricas siguen en 1.1; nuevas (demo, Voice/Dialogue Studio) usan v2 por defecto.
+
+## 3. Tareas
+- [x] Auditoría
+- [x] Voice Engine 2.0 núcleo
+- [x] Integración dispatcher/caché/dialogue engine (campo engine opcional en guion)
+- [x] Emociones nuevas (vergüenza, sorpresa, afecto, sarcasmo, cansancio) + niveles intensidad
+- [x] Laboratorio A/B/C en VoiceStudioWorkspace
+- [x] Demo Elena+Daniel (30-45 s) reutilizando viewport de observatorio
+- [x] Muestras WAV A/B/C + análisis (espectrogramas, F0)
+- [x] Tests nuevos + regresión + tsc + build + prueba navegador
+- [x] Informe de investigación + renombrar + ZIP
+
+## 4. Pruebas
+- Base inicial: 325/325 OK; tsc OK. Final: 336/336 OK (11 nuevos), tsc OK, vite build OK (ver sesión 3).
+
+## Progreso (sesión 2 — tras compactación)
+- [x] Núcleo `src/audio/voiceEngine2/` creado: lfGlottal, phonology, performance, planner, renderer, index.
+- [x] Integración en voiceEngine.ts: provider `formant_es_mx_v2` (+capabilities, recomendado), `emotionIntensity` en request,
+      emociones nuevas dominio `acting` (verguenza, sorpresa, afecto, sarcasmo, cansancio), `ACTING_VOICE_EMOTIONS_V2` (15),
+      `isVoiceV2HumanProfile`, dispatcher v2 antes de normalizar etiquetas (criaturas → 1.1), caché con level/pause/timbre.
+- [x] tsc OK tras integración.
+- [x] Calibración con WAV + análisis espectral.
+- [x] Calibración espectral/prosódica (medida con LPC, amplitudes de formantes, niveles por segmento):
+  - BUG LF: mezclar 2 tablas con distinto te creaba filtro peine (nulo 2-3 kHz). Ahora tabla más cercana por ciclo, paso Rd 0.05.
+  - LF_RA_SCALE=0.5 (pendiente fuente ≈ -6 dB/oct), Rd modal de identidades bajado (~0.8-1.12).
+  - Anchos de banda vocálicos más estrechos (B2=50+0.025F2, B3=60+0.03F3, B4 200, B5 260) + corrección de polos superiores (shelf +7 dB @2.5 kHz·escala).
+    /a/ Pedro: L2-L1 ≈ -10, L3-L1 ≈ -24…-32 dB (Peterson&Barney ≈ -5/-27). Elena: -4.8/-23.9.
+  - Fricativas recalibradas vs vocal tónica: s ≈ -16 dB (centroide 6.3k ♂ / 7k ♀), f ≈ -25, x ≈ -22, tʃ ≈ -16.
+  - Prosodia: valle parcial entre acentos próximos (antes se aplanaba), frontera anclada a última porción sonora,
+    RANGE_GAIN 1.3, TEMPO_BASE 0.88 (≈5.5-6 síl/s), subida sí/no acotada. Sonoridad objetivo 0.125 RMS (≈ B).
+  - Scripts de análisis en scratchpad: synth.ts, analyze.py, lpc.py, famp.py, seglev.ts, plan.ts.
+- [x] Dialogue Engine: `voiceEngine?` y `emotionIntensity?` por turno/guion (históricos → 1.1). Subtítulos: limpieza de todas
+      las etiquetas `[...]` y `*énfasis*` (scheduler + activeText). 325/325 tests OK.
+- [x] UI: Voice Studio (motor 2.0 por defecto, grupo "Actuación Voz 2.0 (15)", nivel sutil/moderada/intensa, pestaña
+      "Laboratorio A/B/C · Voz 2.0" → `src/audio/VoiceLabABCPanel.tsx`; contenido en `voiceEngine2/labContent.ts`).
+      Dialogue Studio: selector de motor por guion. El último golpe: opción 2.0 por línea.
+- [x] Demo Elena+Daniel (src/cinema/vozViva/).
+- [x] Demo «Voz Viva» (src/cinema/vozViva/vozVivaProduction.ts): 10 turnos Elena/Daniel en v2, 41.6 s, 0 solapes,
+      validación de exportación OK. Variante `variant="voz_viva"` del Frecuencia404Workspace (props opcionales
+      `evaluateScene`/`productionKind` en el viewport; `initialCursorSec`/`sfxCueIds` opcionales en el proyecto;
+      motor por turno en renderFrecuencia404MasterAudio, histórico sigue en 1.1). Cámara calculada con la posición
+      real de los actores (el hablante siempre en cuadro). Filmoteca: entrada `voz_viva_demo`; URL `?production=voz_viva`.
+- [x] Export real en Chromium headless: highlight 16 s (854×480, 25 s de render) y completo 41.6 s 1280×720
+      WebM VP9+Opus 16.1 MB; pista de audio decodificada: estéreo, RMS 0.124, pico 0.92.
+      Video guardado en scratchpad `voz_viva_v2_demo.webm` (copiar a docs/audio/voice_engine_2/demo/).
+
+## Sesión 3 — cierre
+- [x] Recalibración final según métricas medidas en las muestras: `LF_RA_SCALE` 0.5 → **0.35**, shelf HPC +7 → **+9 dB**,
+      /s/ suavizada (exceso 5-12 kHz en espectro a largo plazo): nivel -5 dB, forma `[[S,1500,1],[S·1.3,2000,0.3],[S·0.62,1000,0.2]]`.
+- [x] Identidades diferenciadas por `formantScale` (Daniel más agudo/joven, Mateo más grave, Bruno nasal-brillante) y Rd.
+- [x] Heurística de vocativo corregida (palabra capitalizada al inicio de frase solo cuenta si no es función y hay contexto).
+- [x] Muestras: `scripts/voiceEngine2Samples.ts` → 73 WAV + `indice_muestras.csv` en `docs/audio/voice_engine_2/samples/`.
+      Análisis (espectrogramas A/B/C, métricas) en `docs/audio/voice_engine_2/analysis/`.
+- [x] Demo exportada: `docs/audio/voice_engine_2/demo/voz_viva_v2_demo.webm` (1280×720, 41.6 s) + `voz_viva_v2_master_mix.wav`.
+- [x] Informe: `docs/audio/VOICE_ENGINE_2_0_INFORME.md`. CHANGELOG: `docs/unified_studio/CHANGELOG.md`.
+- [x] Renombrado a «vizualisador 3D»: package.json (`vizualisador-3d`), bun.lock, metadata.json, `<title>`, README, carpeta raíz del ZIP.
+- Pruebas finales: tsc OK · 336/336 tests · vite build OK · UI del laboratorio y export probados en Chromium headless.
+
+### Limitaciones abiertas / evolución
+- Sin escucha humana ni ASR en este entorno (HuggingFace/Whisper/Vosk bloqueados): la naturalidad se validó con métricas
+  objetivas (LPC, inclinación espectral, niveles por segmento, F0), no con MOS/inteligibilidad medida.
+- Formantes sigue siendo síntesis paramétrica: mejora clara frente a 1.1 pero no alcanza a un TTS neuronal.
+- Futuro: proveedor neuronal opcional (Piper/Kokoro ONNX vía onnxruntime-web, carga diferida) detrás de la misma interfaz,
+  con 2.0 como respaldo; prueba de escucha MOS A/B/C; difonos reales ES-MX para consonantes oclusivas.
+
+---
+# HUMAN PRESENCE 2.1 — Facial integration, low-poly humanization & natural acting
+Brief del usuario (resumen): humanizar personajes low poly (Elena, Daniel, Pedro, plantillas), corregir boca
+superpuesta (labios integrados, mandíbula, dientes/lengua), visemas, ojos/miradas/parpadeo, microexpresiones,
+cejas/expresiones coordinadas (sonrisa leve/amplia, nervios, vergüenza, confusión, afecto, sorpresa, risa, alivio,
+incomodidad, curiosidad, escucha), Human Performance 2.1 (peso, caminar, sentarse, teléfono, gestos, suspiros),
+manos. Producción «Plática antes de entrar» (45-70 s; cámaras: primer plano, medio, reacción, sobre hombro, manos,
+abierto final; entorno exterior con banca/entrada y luz cálida). Validar con render y exportación reales.
+Referencias: docs/human_presence_2_1/referencias/ (hojas Daniel: camiseta verde, pantalón azul marino, botas café,
+pelo despeinado; Elena: camisa morada remangada, playera blanca, cargo olivo, botas, coleta alta ondulada, pecas).
+
+## HP2.1 — Auditoría (en curso)
+Causas raíz confirmadas (render QA `scripts/faceQa/` → capturas en scratchpad hp21/before):
+- Cabeza = esfera deformada cerrada (`createStylizedHeadGeometry`), SIN abertura bucal. La boca es un grupo de mallas
+  sueltas delante de la piel (`MouthRig` en StylizedHumanBuilder ~L919): labios = tubos (`createRealisticLipGeometry`)
+  a +4.5 mm, cavidad = elipsoide oscuro opaco sobre la piel, dientes = cajas delante, «O» de sorpresa = disco+toro a
+  +7.5 mm (calcomanía literal, se intercambia con visibilidad → salto). Mandíbula (`jawPivot`) solo gira dientes/lengua:
+  barbilla y piel no se mueven al abrir. El labio inferior se desliza sobre piel estática.
+- Visema MBP no cierra si la emoción abre la boca (alegría 0.32 → jaw 0.18): `lipPress` existe en HUMAN_VISEMES pero no se usa.
+- Ojos felices (alegría/risa ≥0.62): oculta globos y párpados y muestra arcos negros (calcomanía).
+- Sin deformación de mejillas/comisuras: tristeza/vergüenza ≈ neutral; sonrisa = escala del tubo.
+- Cejas = barras delante de la frente, se mueven en línea recta (no siguen la superficie).
+- Parpadeo/mirada: `evaluateBlinkWeight` + dardo senoidal; la mirada no sigue objetivos 3D ni hay acoplamiento párpado-ojo.
+- Tris: Elena 11 974, Daniel 9 998, Pedro (preset humano) 9 810. Cabeza lod0 ≈ 1 176.
+- Producciones aplican `PhysicalActorFrame` (1 expresión + 1 visema discreto + yaw/pitch) → `applyPhysicalActorFrame`.
+
+## HP2.1 — Decisiones de arquitectura
+1. `src/humanStudio/humanFaceMesh.ts` (nuevo): cabeza = UNA malla con topología propia: rejilla lat-long no uniforme
+   (densa en el rostro) + parche radial de boca (anillos tipo orbicular) con hendidura labial real (vértices
+   superior/inferior separados), labios esculpidos en la propia piel (color por vértice: piel→bermellón→labio interno),
+   saco bucal interior continuo (no superpuesto) y 13 morph targets: jawOpen (rotación sobre bisagra ATM), smileL/R,
+   frownL/R, pucker, wide, press, lowerLipTuck, upperLipRaise, chinRaise, mouthShiftL/R (+ normales por morph).
+   UV con la convención de SphereGeometry (la textura facial sigue funcionando; wrapS=Repeat).
+   Dientes superiores fijos a la cabeza; inferiores + lengua en `jawPivot` en la MISMA bisagra/ángulo que el morph.
+2. `humanFaceSolver.ts` (nuevo, puro y testeable): expresiones + visemas (mezcla con coarticulación) + estado facial
+   universal + canales directos → pesos de morph, mandíbula, párpados, cejas. MBP/press cierra aunque la emoción abra.
+3. Ojos: sin intercambio a arcos «^ ^» (sonrisa = párpados + mejillas), acoplamiento párpado-mirada, parpadeo natural
+   (intervalos pseudoaleatorios, cierre rápido/apertura lenta, dobles), mirada a objetivo 3D con convergencia.
+   Cejas pegadas a la superficie de la frente.
+4. `humanFacePerformance.ts`: generadores deterministas (parpadeo, sacadas, desvíos de mirada, escucha activa,
+   asentimientos ligados al habla). 5. Capa corporal conversacional reutilizable (peso, respiración, gestos de
+   ritmo, manos con mezcla de poses y micro-movimiento). 6. Producción nueva reutilizando el viewport/workspace de
+   Frecuencia 404 con `environment="entrada_calida"`.
+
+## HP2.1 — Implementación (avance 1: rostro)
+Hecho y verificado (render QA `scripts/faceQa` + pruebas):
+- **Malla facial integrada** `humanFaceMesh.ts`: una sola malla de cabeza con parche radial de boca, rendija labial
+  real, labios esculpidos + color de vértice, bolsa bucal cerrada, 13 morphs relativos con normales. Dientes
+  superiores en la cabeza; inferiores + lengua en `jaw_pivot` → grupo `lower_teeth_and_tongue` (nombre histórico).
+  `FACE_JAW_MAX_RAD` 0.21 → **0.26** (Hotfix 01.4.1 exige >0.2 rad con jawOpen 0.8; habla ≈5–11°).
+- **Caja de la cabeza ajustada**: `computeBoundingBox()` de three.js SUMA los 13 morphs relativos → cabeza +6 cm
+  (calvo 1.85 m en vez de 1.75 m). Ahora caja = reposo ∪ cada morph por separado.
+- **Solver** `humanFaceSolver.ts` + **actuación** `humanFacePerformance.ts` (parpadeo natural, sacadas, desvío al
+  pensar, asentimientos, coarticulación `blendVisemeCues`).
+- **Párpados = esferoides (y=z) alrededor del eje de giro**. Causa raíz del "blanco sobre el párpado" al sonreír:
+  el párpado escalado (1,0.8) giraba como elipsoide rígido y su eje corto dejaba pasar la esclerótica (0.98).
+  Ahora: párpado sup. (1.10,0.86,0.86), inf. (1.08,0.9,0.9), esclerótica (1.06,0.84,0.74), ángulos recalibrados
+  `UPPER_LID_OPEN_RAD=-1.19`, `LOWER_LID_OPEN_RAD=0.92` (bordes a la misma altura que antes). Prueba de contención:
+  falla con la geometría vieja (1.186) y pasa con la nueva.
+- **Línea de nacimiento del cabello** (`hairlineSpecForStyle`, `applyHairline` en `humanHairBuilder.ts`): el frente
+  del casquete se ajusta a la piel real (`createFrontSurfaceSampler` invierte el escultor) y nace de la frente.
+  Raycast: antes pelo visible hasta y≈0.07 con ceja en 0.077 (las tapaba); ahora y≈0.104–0.110 (Daniel/Elena/Pedro).
+- Mallas nombradas para QA/pruebas: `HeadFaceMesh`, `FaceBrow`, `EyeSclera`, `EyeUpperLid`, `EyeLowerLid`.
+- faceQa: parámetros `tint=Nombre:hex`, `hide=Nombre`, `lod=0|1|2`.
+- Pruebas: `src/humanStudio/humanPresence21.test.ts` (14). Actualizadas: saltoMirador (sin pegatinas; párpados y
+  morphs reales), humanStudio (32 expresiones), characterCreator (pasa con la caja ajustada).
+- Tris: Elena 11 858, Daniel 9 882 (LOD0); Elena LOD1 9 698; Daniel LOD2 5 966.
+Pendiente: capa corporal conversacional + dedos, producción «Plática antes de entrar», export, informe, ZIP.
+
+## HP2.1 — Implementación (avance 2: cuerpo, set, producción)
+- **Capa corporal conversacional** `src/humanStudio/humanConversationBody.ts`: temperamentos (`daniel_nervioso`,
+  `elena_tranquila`, `neutro`), cambio de peso, respiración, gestos de ritmo ligados a la energía del habla, escucha
+  (asentir, inclinar, acercarse), 12 acciones con envolventes (`ajustar_ropa`, `mirar_telefono`, `guardar_telefono`,
+  `manos_nerviosas`, `manos_juntas`, `saludar`, `risa`, `suspiro`, `nuca`, `tocar_brazo`, `senalar`, `sentado`).
+  **IK analítica exacta de dos huesos** `solveArmJointsExact` (la heurística del builder fallaba cerca de la línea
+  media). Salida `armActive{L,R}` para conservar el balanceo de brazos al caminar cuando las manos están libres.
+- QA de cuerpo: `scripts/bodyQa/` (`QA=bodyQa node <scratchpad>/qa_shot.cjs out.png "char=..&states=.."`).
+- Rig: `PhysicalActorFrame.locomotionArmsWeight` (balanceo de brazos del ciclo de marcha, 0 = compatibilidad).
+- Timeline genérico: `Frecuencia404Project.customSfxCues` (anclas `after_last_dialogue`) y `tailPaddingSec`;
+  `EvaluatedFrecuencia404Actor.holdingPhone`, `EvaluatedFrecuencia404Scene.setState.doorOpen`.
+- Set `src/cinema/platicaEntrada/entradaCalidaSet.ts` (fachada «La Aurora», banca, toldo, faroles, luz cálida).
+- Producción `src/cinema/platicaEntrada/platicaEntradaProduction.ts` (guion 12 líneas, bloqueo, expresiones por
+  línea, mirada al otro con desvíos, 19 planos con fusión de cortes <1.3 s, SFX propios). tsc OK.
+Siguiente: bisagra de la puerta a la derecha; viewport (`environment`, LOD0, teléfono, puerta); workspace
+`variant="platica_entrada"`; ruta App + Filmoteca; pruebas; export WebM; informe; ZIP.
+- (avance 2b) Integración: viewport `environment="entrada_calida"`, `characterLod`, teléfono en socket de mano
+  (visible con `holdingPhone`), puerta con `setState.doorOpen`; workspace `VARIANT_META` (`platica_entrada`);
+  App `?production=platica_entrada`; Filmoteca `platica_entrada`. Acción nueva `tomar_manija` (agarre + IK a la
+  manija real: `entradaDoorHandleWorld(u)` pura = geometría del set). Puerta: bisagra derecha, abre hacia dentro,
+  curva empuje→giro libre con velocidad continua (`platicaDoorOpenAt`).
+- Causas raíz corregidas tras render: (1) objetivos de mano «de torso» no seguían a la pelvis al sentarse (teléfono a
+  la altura del pecho de pie) → `ArmTarget.anchor` ('torso'|'root') + desplazamiento real de pelvis; salida
+  `handTargets`. (2) Fachada sólida detrás de la puerta (al abrir se veía pared y entraban atravesándola) → vano real.
+  (3) OTS tapaba al sujeto (desplazamiento lateral 0.3 m) → 0.55/0.74 m. (4) Toque con brazo recto → Elena se acerca
+  y se encaran. (5) Plano de puerta con Elena tapando → cámara frontal; salida desde la izquierda (hoja no tapa).
+- Duración real con voz 2.0: 51.0 s, 12 líneas, 0 solapes, 19 planos (mín. 1.40 s).
+- Preview: `<scratchpad>/platica_shots.cjs "t1,t2" outdir 1600 860` + `grid.py`.
+- (avance 3: validación) Pruebas nuevas: `src/humanStudio/humanConversationBody.test.ts` (7, FK real del rig: palma
+  <3 cm), `src/cinema/platicaEntrada/platicaEntrada.test.ts` (5). Suite completa **362/362**, tsc OK, build OK.
+  Docs: `docs/human_presence_2_1/INFORME_HUMAN_PRESENCE_2_1.md`, capturas en `docs/human_presence_2_1/capturas/`
+  (antes/después de rostro de Elena/Daniel/Pedro, 11 cuadros de la producción, hojas de cuerpo). CHANGELOG y
+  CLAUDE.md actualizados. Export WebM OK: 1280×720 VP9+Opus 24 fps, 51.0 s, 22.1 MB, 361 s (SwiftShader) → docs/human_presence_2_1/platica_antes_de_entrar_hp21.webm.
+  Hecho: informe §8, `scripts/_diag/` borrado, ZIP `vizualisador 3D` regenerado.
+
+## HP2.2 — Semirrealista (nueva misión, decisión del usuario)
+Usuario: «hacer los humanos más realistas… se ven re culeros todavía… y mejorar animaciones». Respuestas:
+nivel **semirrealista animado**; **calidad alta + versión ligera** (LOD auto en iPhone); priorizar **caminar,
+cuerpo en conversación, cara al hablar, manos y dedos** («cuando agarren algo cada dedo tenga su función»).
+Tareas #13–#18. Sustituye la regla «low poly» de HP2.1.
+- (#13 auditoría, renders `<scratchpad>/hp22/before/`) Causas raíz del aspecto «muñeco»:
+  1. **Proporciones de caricatura**: cabeza = 0.172·altura (5.7 cabezas), ancho 0.85–0.88·alto (Elena 25 cm de ancho;
+     real ≈15.5 cm, 7–7.5 cabezas). El cuello real (r 5.7 cm) se ve «tubo» por la cabeza gigante. `humanPresets.ts:1319`.
+  2. **Ojos de anime**: radio 0.132·headW (Elena 2.65 cm; real ≈1.2), iris 0.64·R (real ≈0.49), sobresalen de la
+     cara (sin cuenca real), catchlights pintados (2 círculos blancos) en `createRealisticIrisTexture`, esclerótica
+     blanca pura, delineado en cono («ala») para Elena. `StylizedHumanBuilder.ts:822-940`.
+  3. **Cejas-bloque**: loft de 4 anillos con sección gruesa. **Nariz pegada**: malla aparte en cuña (no nace de la
+     cara). **Rostro sin estructura ósea**: elipsoide + mejillas de «manzana» (sin arco superciliar, pómulo ni puente).
+  4. **Facetas**: `flatShading:true` en ropa (top, bottom, suela...) + loft con costura de normales en el frente
+     (s=0/segs duplicados) y tapas que comparten vértices con el anillo; pocos anillos verticales (silueta poligonal).
+  5. Pelo (coleta «papel arrugado», pico en Daniel), manos-manopla, caminar mecánico: pendientes de leer (#15–#17).
+  Malla facial LOD0 36×26 (2368 tris): insuficiente para nariz esculpida → subir densidad con muestreo concentrado.
+- (#14 avance 1 — rostro/pelo, renders `<scratchpad>/hp22/a1/`) Hecho:
+  - Proporciones `humanPresets.ts`: cabeza 0.148·altura (adulto ≈6.7 cabezas), ancho 0.74/0.76·alto, fondo 0.86,
+    cuello 0.27·headH, radio 0.30/0.33·headW. (Tests de «~5.6 cabezas» quedan obsoletos por decisión HP2.2.)
+  - `makeHeadSculptor` reescrito (`humanGeometry.ts`): plano facial, frente vertical, sienes, arco superciliar,
+    cuencas (`HEAD_EYE_SOCKET_U`), pómulos, nariz ESCULPIDA en la piel (nasion→dorso→punta→alas→fosas, subnasal fijo en
+    t≈−0.205 justo encima del parche bucal), mandíbula ancha, mentón proyectado, **sin papada** (piso submentoniano
+    aplanado a −0.8·ry; el cuello entra hasta −0.73·ry). Opción `sculptNose` (default true). Nariz-pieza eliminada.
+  - Malla facial: rejilla 60×44 / 40×30 / 24×18 con densidad gaussiana extra en nariz (φ σ 0.24) y θ 1.48/1.68;
+    anillos bucales 48/32/20. LOD0 ≈5.6k tris de cabeza.
+  - Ojos: R = 0.088·headW (Elena ≈1.8 cm), iris 0.52·R, en cuenca (eyeZ = superficie − 0.3·R), esclerótica #eee7df,
+    sin catchlights pintados, pestañas = tubo sobre el borde real del párpado (gira con él: `lashArcs.rotation.x =
+    uLid.rotation.x`), sin «ala» de delineado. Cejas = `createNaturalBrowGeometry` + `createBrowHairTexture` (alfa de vellos).
+  - Pelo: NUEVO `humanGroomBuilder.ts` (Elena coleta alta / Daniel despeinado): cuero sobre la cabeza esculpida con
+    línea de nacimiento por peinado, polo en la coleta/remolino, textura de hebras con borde alphaTest, mechones
+    fusionados (1 draw call), coleta en racimo con espina en S + liga fruncida + pivote secundario. LOD: 72×30/44×18/26×10,
+    mechones 120/60/14 (Elena) 130/68/16 (Daniel); LOD0 físico anisótropo con especular cálido. `hairRig.dispose`.
+    Otros peinados (Pedro, etc.) siguen con el sistema anterior.
+  - Orejas: `createStylizedEarGeometry(size, lod)` = cuerpo aplanado + concha + hélix (mergeGeometries), scale.x = s.
+  - Piel: `makeSkinMat` físico con sheen cálido (LOD 0–1). Pecas procedurales finas. Labios 0.14 (antes 0.105).
+  - Pendiente rostro: editor tipo Sims (#19); revisar en producción (luz real).
+- (#15 avance 1 — cuerpo) `createLoftedMeshGeometry(rings, radial, capB, capT, subdivisions)`: subdivisión cúbica
+  acotada (`subdivideLoftRings`), tapas con vértices propios y costura con normales promediadas. Builder: wrapper
+  `loft()` con calidad por LOD (radial ×1.7/×1.3/×1, subdiv 2/1/0); chaqueta abierta 30/22/12 segmentos con anillos
+  subdivididos. `flatShading` desactivado en toda la ropa. Anchos anatómicos: torso masc. 0.19·h (antes 0.205×1.05),
+  cintura fem. 0.86·pecho (antes 0.70 → avispa), hombros 0.104/0.118·h. Pruebas obsoletas actualizadas (6.2–7.4
+  cabezas; presupuesto facial 7000/3600/1400). Suite 362/362 tras el cambio de rostro (antes del cambio de torso).
+- (#16 HECHO — manos y agarre por dedo) `humanHandBuilder.ts` reescrito: cadenas FK por dedo (3 falanges, pulgar
+  oponible), malla con tenar/hipotenar/uñas, `solveFingerGrasp` (MCP→PIP(+DIP 0.68)→DIP hasta contacto con SDF
+  esfera/cilindro/caja/cápsula). Fase de SALIDA: si el dedo abierto ya penetra, mueve el nudillo en la dirección en
+  que la penetración disminuye (hiperext. ≤0.4 rad o flexión) y elige la salida más cercana al reposo; DIP sin contacto
+  conserva el acople (no «gancho» al aire). Integración: `frame.leftGrasp/rightGrasp` (world/socket) → `applyHandGrasp`.
+  - Capa corporal (`humanConversationBody.ts`): `ArmTarget/ConversationBodyAction` + `grip` (punto de la MANO que cae en
+    el objetivo; antes el objetivo era el eje del antebrazo → el objeto quedaba dentro de la mano), `palmFacing` (giro de
+    antebrazo φ ±1.45 + flexión de muñeca ψ ±1.0, descomposición Ry·Rz), `surface` (cápsula: el contacto se elige en el
+    contorno donde la palma ALCANZABLE queda plana) con despegue según la normal al llegar/retirarse, `pole` por acción.
+    `armChainFromPose` (FK con el modelo de la IK exacta; verificada contra el rig: error < 6 mm).
+  - Producción: teléfono girado (pantalla→+X, largo→índice, 13° en el plano para seguir la línea de PIP) + supinación
+    de muñeca (−1.45) → dorso en la palma, dedos rodean el borde, pantalla a los ojos. Manija = caja real del set
+    (0.04×0.2×0.05, gira con la hoja), agarre lateral (pulgar arriba). Brazo de Daniel = FK REAL de su pose (antes una
+    estimación fija 6 cm desplazada dentro del torso); Daniel se evalúa antes que Elena. Codo de Elena [1, 0.2, −0.2].
+  - Medido (agarres reales): teléfono 4 dedos a 2 mm, pulgar 0 mm; manija 4 dedos a 2 mm, pulgar 0 mm; mano en el brazo
+    5 dedos 0–2 mm durante todo el gesto (antes −71 mm el pulgar). QA visual: `scripts/handQa/` (vite →
+    `/scripts/handQa/index.html?shots=1:D:R,45.4:D:R,37.6:E:L&views=palm,thumb,eye,side2`).
+  - Pruebas: `humanHandGrasp.test.ts` (6) + test de producción con rigs reales en `platicaEntrada.test.ts`. Suite 369/369.
+  - Limitación: pulgar en el teléfono queda erguido junto al borde (contacto lateral), no sobre la pantalla.
+- (#17 avance 1 — marcha) Auditoría medida en «Plática»: fase de marcha guiada por el RELOJ (`caminar_relajado` ≈ 3
+  pasos/s) + barrido de apoyo con smoothstep → el pie de apoyo patinaba 1.45 m/s de media (pico 7.9) con el cuerpo a
+  0.95 m/s; además los brazos se balanceaban en fase con la pierna del MISMO lado (bug de signo en el motor clásico).
+  - NUEVO `humanPlantedGait.ts`: fase por DISTANCIA (`gaitCycleLength`: paso 0.68·pierna·v^0.42), apoyo β≈0.6 con pie
+    fijo en el suelo y balancines talón→planta→metatarso, balanceo Hermite (aterriza con velocidad 0 respecto al suelo),
+    pelvis limitada por el alcance de la pierna de apoyo (péndulo invertido, soft-min), Trendelenburg, giro de pelvis
+    compensado en el muslo (pie recto), IK EXACTA de dos huesos para Euler XYZ (Rx·Ry·Rz), brazos opuestos.
+  - Integración: `evaluateBiomechanicalLocomotion({..., phaseCycles, groundSpeed, gaitBlend})` (modos `caminar*`),
+    `PhysicalActorFrame.locomotionPhase/Speed/Blend`; producción: `PathSample.walkSeg` + `plantedGaitFields` (zancada
+    ajustada para empezar/terminar con un pie pasando junto al otro; mezcla en 22 cm de arranque/frenado).
+  - Motor clásico (otras escenas): signo del balanceo de brazos corregido (opuesto a la pierna).
+  - Medido con el rig real: patinaje del punto de apoyo 0.016 m/s medio (p90 0.022, pico 0.36 en giros), suela a
+    0 ± 1 mm. QA visual: `scripts/handQa/?shots=5.0:E:L,...&views=body&ground=1`. Pruebas: `humanPlantedGait.test.ts`
+    (4) + test de producción. Suite 374/374.
+  - Limitación: al girar en marcha (inicio/fin de tramo) el pie apoyado gira con la raíz (picos ~0.35 m/s).
+- (#17 avance 2 — cara al hablar) `evaluateSpeechProsody` (humanFacePerformance): acentos en tónicas (anticipa ~80 ms,
+  cae ~0.26 s con cola a 0 en 0.6 s, prominencia alterna por ORDEN en la línea), subida final de cejas/cabeza en
+  preguntas, inclinación lateral por frase. Integrado en la producción (cejas + cabeceo/tilt, ventana de línea).
+  Medido Daniel 21.8–26.5 s: browLift medio 0.096 / p90 0.187 (antes 0), velocidad de cabeceo ×2.
+  Bugs propios corregidos al probar: prominencia saltaba al salir una tónica de la ventana; corte brusco a 0.6 s.
+- (#17 avance 3 — cuerpo en conversación) Auditoría: los gestos de habla eran un seno mezclado al ~40 % con el brazo
+  colgante → la mano nunca salía de la cadera (filmstrip `hp22/body_talk.png`).
+  - NUEVO `humanSpeechGestures.ts`: frases por pausas (> 0.22 s; > 2.4 s se parten), una unidad de gesto por frase
+    (golpe/batuta, presentar palma arriba, precisión pulgar-índice, forma a dos manos, pecho, palmas arriba al cerrar
+    preguntas) elegida por temperamento + semilla con sal por línea; fases McNeill: preparación ≥ 0.3 s, golpe ~100 ms
+    antes de la 1.ª tónica, batutas en cada tónica, coarticulación directa entre unidades cercanas (0.6 s si la palma
+    se voltea), retracción. Palma orientada con `palmFacing` (giro de antebrazo real), codo con polo propio. Reposo
+    con manos juntas para temperamentos nerviosos (entra/sale con la línea).
+  - `ConversationBodyInput.speechCues/speechQuestion`; la producción pasa la última línea hasta 0.9 s tras su fin
+    (retracción suave; antes el gesto se cortaba de golpe al acabar el turno).
+  - Composición de brazos en DOS CAPAS: gestos y luego acciones desde la pose resultante. Si ambas poses están lejos
+    (ángulo de hombro > ~100°) la acción no se interpola desde el gesto (la slerp cambiaba de camino: 190 rad/s en un
+    cuadro) sino que el gesto se retira primero; si están cerca se mezclan directamente.
+  - `nuca` (preexistente): brazo colgante → nuca son ~180° → la slerp saltaba; ahora TRAYECTORIA (sube por delante y
+    por encima del hombro, luego IK continua a la nuca) y ataque 0.95 s. `tocar_brazo` 0.9 s (antes llegaba en 0.2 s,
+    un manotazo), `saludar` 0.55/0.65 s.
+  - Marcha ↔ cuerpo (preexistente): la producción BORRABA las articulaciones del brazo con `armActive < 0.05` → salto
+    al entrar un gesto/acción caminando. Ahora `PhysicalActorFrame.jointOverrideWeights` y el constructor mezcla por
+    cuaternión desde la pose de la marcha.
+  - Medido en toda la escena (velocidad angular real por cuaterniones, 60 fps): sin saltos de un cuadro; picos 12–18
+    rad/s (pronación de palma arriba→abajo, mano a la nuca), antes 45–270 rad/s.
+  - Pruebas `humanSpeechGestures.test.ts` (4): plan/pregunta/golpe antes de la tónica, peso pleno + continuidad,
+    gesto→nuca sin saltos, prosodia. Suite 378/378. Diagnósticos: scratchpad `diag/gest.ts`, `gestvel.ts`, `nerv3.ts`.
+- (#17 avance 4 — visemas O/U) El morph `pucker` comprimía la boca en vertical también en el labio y el borde de la
+  abertura → O/U eran una ranura horizontal. Ahora la compresión vertical decrece por anillo (`PUCKER_VERTICAL`: piel 1
+  → borde interior 0.08), más protrusión (dz 0.02); O jaw 0.56 + upperLipRaise 0.1, U jaw 0.3 + pucker 1. QA:
+  `faceQa ?states=neutral,A,O,U` (`hp22/visemes_ou2.png`): O más alta/redonda, U abertura pequeña redonda y labios
+  adelantados. Suite 378/378.
+- #17 CERRADO. Limitaciones que quedan: pulgar del teléfono algo erguido junto al canto; picos de patinaje ~0.35 m/s
+  al girar en marcha; la O aún es algo más ancha que alta.
+
+## HP2.2 — Reutilización + «papada» (sesión dic-06, tras compactación)
+- Regla del usuario: TODA mejora vive en sistemas compartidos (fábrica de humanos, Human Studio, motor de locomoción,
+  perfil); las producciones solo consumen. Hecho: `humanPlantedGait.ts` (+ `plantedGaitFromRootPath`,
+  `plantedGaitFromTime`, `plantedGaitSegmentFields`, `nominalWalkSpeed`); el motor usa marcha plantada en TODO modo
+  `caminar*` por defecto (Human Studio, fábrica, variantes). Último Tren convertido (deslizamiento de pie 2.54/2.32 →
+  0.078 Daniel / 0.190 m/s Elena; pie −1.5 mm vs 19.7 mm flotando). Pendiente: Salto al Mirador (5 tramos smoothstep,
+  `buildIdleOrWalkFrame` ~l.830), El Último Golpe, extraer gestos/prosodia de habla y contacto de brazo a módulos
+  compartidos. #19: falta `humanFaceFeaturePresets.test.ts`.
+- Usuario (2.ª vez): «parece que tienen papada»; quiere a Elena/Daniel atractivos para videos y todo editable (Sims).
+  Referencia: `docs/human_presence_2_2/referencias/cabeza_neutra_usuario.jpg` (cabeza neutra 3/4).
+  Diagnóstico (renders `<scratchpad>/hp22/chin/`): la mitad inferior de la cabeza es medio elipsoide tan profundo como
+  el cráneo; el «piso» aplanado a −0.8·ry forma una repisa del mentón al occipucio; el cuello (cilindro centrado en
+  z=0) entra en medio → repisa delante (papada) y nuca colgante detrás. Además tercio inferior largo (boca uy≈−0.56,
+  mentón −1; ref.: ojos −0.06, base nariz −0.42, boca −0.68), nariz de perfil larga/puntiaguda, cara inferior ancha.
+- (r2 HECHO, todo en sistemas compartidos) `humanGeometry.ts`: `HEAD_FACE_LAYOUT` (canon Loomis: ojos uy 0,
+  subnasal ojo−0.42, boca −0.305·headH, cabeza +0.07·headD delante del cuello, oreja y −0.06·headH / z −0.075·headD),
+  `headMouthY` (fuente única escultor + malla bucal), `headNeckColumn` + `HeadSculptOptions.neck`. Escultor: mentón
+  baja delante (y −0.2·ry·chinLength) con cizalla frontal 0.24·rz; línea mandibular mentón→gonion (yGon −0.60/−0.63·ry,
+  xChin 0.30/0.40·rx, gonion 0.74/0.85·rx) con suelo recogido por máximo suave (kF 0.05·ry, sin escalones); nuca:
+  la base del cráneo converge a la columna del cuello (uy −0.26→−0.8). Nariz: largo 0.40·nL, punta 0.25/0.27·rz.
+  Cuello del constructor sube dentro del cráneo (anillo extra). Orejas reubicadas. Presets Elena (labios 1.2, pómulo
+  1.1, mejilla 0.98…) y Daniel (mandíbula 1.06, mentón 1.0, labios 1.04). Slider «Grosor cuello» en Cuerpo.
+  `HumanComputedProportions.headCenterY/eyeY` (esqueleto real; `headY` histórico ≈4.6 cm bajo, se conserva para
+  objetivos de gesto calibrados). Plática: `eyeOf` usa `eyeY` → primeros planos ya no cortan la cabeza y la mirada
+  apunta a los ojos. Antes/después: `docs/human_presence_2_2/antes_despues_cabeza.png`. LOD 2 revisado (OK).
+  Prueba nueva `humanFaceFeaturePresets.test.ts` (3): tipos en rango/activos/aleatorio; CADA slider cambia el rig
+  construido; mentón = punto más bajo visible, nuca dentro del cuello, canon nariz/boca/mentón, eyeY>headY.
+  Suite 381/381, tsc OK.
+- Salto al Mirador → capa compartida: `humanPlantedGait.ts` + `blendGaitIntoPose` (marcha mezclada sobre la pose base
+  con el peso de la velocidad real; `skip` para articulaciones de una acción). `buildIdleOrWalkFrame` reescrito sobre
+  ella; trayectorias puras `elenaWalkToClimb/FromConsole/ToHighFive`, `danielWalkToKneel/ToConsole`. Elena 45.2–49.6
+  pasa de ciclo de CARRERA a caminar (1.5 m en 4.4 s). Patinaje medio (m/s, antes → ahora): Elena 45.4–49.4 0.695 →
+  0.103; Daniel 15.9–20.8 0.972 → 0.177; Daniel 27.5–29.3 1.141 → 0.686 (gira 90° mientras camina); Elena 15.05–15.95
+  0.749 → 0.656 (1.17 m en 1 s); Elena 35.6–37 2.28 → 2.35 SIN mejora (pendiente: camina en dirección distinta a la
+  que mira — yaw 0.46π vs. desplazamiento −X/+Z; requiere orientar el yaw con la trayectoria o marcha lateral).
+- Usuario pidió re-exportar YA «Plática» con los personajes nuevos: build OK, preview :4173,
+  `<scratchpad>/export_platica22.cjs` → `platica_antes_de_entrar_hp22.webm` (en curso).
+- Video re-exportado: `docs/human_presence_2_2/platica_antes_de_entrar_hp22.webm` (51 s, VP9+Opus, 20.9 MB; cuadro
+  t=20 verificado con la cabeza nueva). ZIP `vizualisador 3D.zip` (70 MB) entregado ANTES de copiar este video.
+- GitHub: subido a `elmuneco0809-jpg/Anima-3D-studio`, rama `claude/vizualisador-3d-hp22` (huérfana, app completa,
+  commit 5ad2f8a; main intacta). Clon de trabajo: /home/user/anima-3d-studio.
+- Link de la app: build `vite build --base ./` (verificado cargando desde subruta, 0 errores) subido a la rama
+  `gh-pages` de Anima-3D-studio (commit 7dbe7e0, + .nojekyll). Falta que el usuario active Pages (Settings → Pages →
+  rama gh-pages, carpeta /root). URL esperada: https://elmuneco0809-jpg.github.io/Anima-3D-studio/ (no verificable
+  desde el contenedor: github.io bloqueado por la red). No se publicó como artifact: exige revisar cada archivo y el
+  bundle minificado (14 MB) no es revisable.
+- Usuario hizo público Anima-3D-studio; push vacío a gh-pages → Pages activado solo; despliegue GitHub = success:
+  https://elmuneco0809-jpg.github.io/Anima-3D-studio/ (estado vía API de deployments; github.io no accesible desde aquí).

@@ -1,0 +1,1301 @@
+{
+  "format": "anima-video-project",
+  "schemaVersion": 2,
+  "stage": "bano_moderno",
+  "aspectRatio": "9:16",
+  "resolution": "1080p",
+  "showSafeGrid": false,
+  "shots": [
+    {
+      "id": "roma-p01",
+      "label": "P01 · Plano medio 3/4 en baño con profundidad (Daniel frente al espejo)",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "mirarse_espejo",
+        "bathroomFaucetOn": false,
+        "bathroomWaterSplash": false,
+        "bathroomSoapFoam": 0,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": true,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.55,
+      "startCamera": {
+        "position": [
+          0.96,
+          1.52,
+          1.12
+        ],
+        "target": [
+          -0.04,
+          1.32,
+          0.14
+        ],
+        "fov": 56
+      },
+      "endCamera": {
+        "position": [
+          0.88,
+          1.48,
+          0.84
+        ],
+        "target": [
+          -0.02,
+          1.35,
+          0.22
+        ],
+        "fov": 52
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p02",
+      "label": "P02 · Primer plano íntimo desde el espejo (rostro de Daniel)",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "mirarse_espejo",
+        "bathroomFaucetOn": false,
+        "bathroomWaterSplash": false,
+        "bathroomSoapFoam": 0,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": true,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.1,
+      "startCamera": {
+        "position": [
+          0.86,
+          1.58,
+          -0.42
+        ],
+        "target": [
+          0,
+          1.53,
+          0.45
+        ],
+        "fov": 50
+      },
+      "endCamera": {
+        "position": [
+          0.76,
+          1.56,
+          -0.38
+        ],
+        "target": [
+          0,
+          1.53,
+          0.45
+        ],
+        "fov": 46
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p03",
+      "label": "P03 · Plano detalle travelling lateral (grifo cromado a barra de jabón)",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "mirarse_espejo",
+        "bathroomFaucetOn": false,
+        "bathroomWaterSplash": false,
+        "bathroomSoapFoam": 0,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": true,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.9,
+      "startCamera": {
+        "position": [
+          0.22,
+          1.16,
+          0.26
+        ],
+        "target": [
+          0.02,
+          0.9,
+          -0.22
+        ],
+        "fov": 36
+      },
+      "endCamera": {
+        "position": [
+          0.62,
+          1.1,
+          0.14
+        ],
+        "target": [
+          0.34,
+          0.88,
+          -0.2
+        ],
+        "fov": 32
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p04",
+      "label": "P04 · Grúa orbital descendente revelando el Foro Romano",
+      "stage": "foro_romano",
+      "stageContext": {
+        "historicalArchetype": "emperador_romano",
+        "historicalAction": "dar_ordenes",
+        "crowdPreset": "multitud_ciudadana",
+        "crowdCount": 16,
+        "lightingMood": "golden_epic",
+        "cameraOrbitDeg": 16
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.2,
+      "startCamera": {
+        "position": [
+          -9.2,
+          9.6,
+          18.8
+        ],
+        "target": [
+          -0.4,
+          2.2,
+          -1.2
+        ],
+        "fov": 50
+      },
+      "endCamera": {
+        "position": [
+          -3.4,
+          5.8,
+          13.6
+        ],
+        "target": [
+          -0.4,
+          2.3,
+          -2
+        ],
+        "fov": 46
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p05",
+      "label": "P05 · Contrapicado heroico dolly-in sobre el Emperador en la Rostra",
+      "stage": "foro_romano",
+      "stageContext": {
+        "historicalArchetype": "emperador_romano",
+        "historicalAction": "dar_ordenes",
+        "crowdPreset": "multitud_ciudadana",
+        "crowdCount": 16,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.05,
+      "startCamera": {
+        "position": [
+          2.35,
+          1.55,
+          5.35
+        ],
+        "target": [
+          -0.4,
+          1.48,
+          1.8
+        ],
+        "fov": 44
+      },
+      "endCamera": {
+        "position": [
+          0.85,
+          1.72,
+          3.85
+        ],
+        "target": [
+          -0.4,
+          1.52,
+          1.8
+        ],
+        "fov": 40
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p06",
+      "label": "P06 · Grúa orbital alta sobre las legiones en formación",
+      "stage": "campamento_legiones",
+      "stageContext": {
+        "historicalArchetype": "oficial_romano",
+        "historicalAction": "dar_ordenes",
+        "crowdPreset": "legion_rectangular",
+        "crowdCount": 24,
+        "lightingMood": "golden_epic",
+        "cameraOrbitDeg": 18
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.6,
+      "startCamera": {
+        "position": [
+          10.8,
+          6.8,
+          12.6
+        ],
+        "target": [
+          0,
+          1.2,
+          0.4
+        ],
+        "fov": 48
+      },
+      "endCamera": {
+        "position": [
+          7.8,
+          5.4,
+          10.8
+        ],
+        "target": [
+          0,
+          1.2,
+          0.6
+        ],
+        "fov": 45
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p07",
+      "label": "P07 · Travelling lateral rasante frente a escudos y lanzas",
+      "stage": "campamento_legiones",
+      "stageContext": {
+        "historicalArchetype": "legionario_romano",
+        "historicalAction": "marchar_escudo",
+        "crowdPreset": "columna_marcha",
+        "crowdCount": 20,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.55,
+      "startCamera": {
+        "position": [
+          3.6,
+          1.38,
+          7.6
+        ],
+        "target": [
+          0,
+          1.15,
+          1.4
+        ],
+        "fov": 44
+      },
+      "endCamera": {
+        "position": [
+          -2.4,
+          1.45,
+          7.2
+        ],
+        "target": [
+          0,
+          1.18,
+          2.2
+        ],
+        "fov": 42
+      },
+      "easing": "lineal",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p08",
+      "label": "P08 · Primer plano contrapicado del Oficial alzando el estandarte",
+      "stage": "campamento_legiones",
+      "stageContext": {
+        "historicalArchetype": "oficial_romano",
+        "historicalAction": "levantar_estandarte",
+        "crowdPreset": "legion_rectangular",
+        "crowdCount": 20,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.5,
+      "startCamera": {
+        "position": [
+          1.55,
+          1.35,
+          7.75
+        ],
+        "target": [
+          0.35,
+          1.45,
+          5.4
+        ],
+        "fov": 40
+      },
+      "endCamera": {
+        "position": [
+          1.05,
+          1.48,
+          7.05
+        ],
+        "target": [
+          0.35,
+          1.52,
+          5.4
+        ],
+        "fov": 36
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p09",
+      "label": "P09 · Dolly-in contrapicado entre bloques y constructores martillando",
+      "stage": "construccion_historica",
+      "stageContext": {
+        "historicalArchetype": "constructor_historico",
+        "historicalAction": "martillar",
+        "crowdPreset": "trabajadores_construccion",
+        "crowdCount": 14,
+        "constructionProgressStart": 42,
+        "constructionProgressEnd": 78,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.7,
+      "startCamera": {
+        "position": [
+          11.2,
+          4.4,
+          13.4
+        ],
+        "target": [
+          0.4,
+          2.3,
+          0.2
+        ],
+        "fov": 46
+      },
+      "endCamera": {
+        "position": [
+          8.4,
+          3.8,
+          10.6
+        ],
+        "target": [
+          0.6,
+          2.6,
+          0.2
+        ],
+        "fov": 43
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p10",
+      "label": "P10 · Grúa diagonal ascendente siguiendo la polea romana",
+      "stage": "construccion_historica",
+      "stageContext": {
+        "historicalArchetype": "constructor_historico",
+        "historicalAction": "accionar_polea",
+        "crowdPreset": "trabajadores_construccion",
+        "crowdCount": 14,
+        "constructionProgressStart": 78,
+        "constructionProgressEnd": 96,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.7,
+      "startCamera": {
+        "position": [
+          9.4,
+          2.6,
+          8.8
+        ],
+        "target": [
+          3.2,
+          2.1,
+          1.6
+        ],
+        "fov": 44
+      },
+      "endCamera": {
+        "position": [
+          7.6,
+          4.6,
+          7.4
+        ],
+        "target": [
+          2.8,
+          3.3,
+          1.2
+        ],
+        "fov": 41
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p11",
+      "label": "P11 · Dolly-out monumental revelando murallas y Santa Sofía",
+      "stage": "constantinopla",
+      "stageContext": {
+        "historicalArchetype": "guardia_bizantino",
+        "historicalAction": "levantar_estandarte",
+        "constantinopleSectors": [
+          "murallas",
+          "ciudad_interior",
+          "puerto_comercial",
+          "monumental"
+        ],
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.75,
+      "startCamera": {
+        "position": [
+          -9.8,
+          4.8,
+          18.8
+        ],
+        "target": [
+          -2.8,
+          2.9,
+          0.4
+        ],
+        "fov": 48
+      },
+      "endCamera": {
+        "position": [
+          -3.6,
+          8.8,
+          22.8
+        ],
+        "target": [
+          -1,
+          3.8,
+          -3.5
+        ],
+        "fov": 46
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p12",
+      "label": "P12 · Barrido orbital sobre el mapa 3D del Mediterráneo",
+      "stage": "mapa_mediterraneo",
+      "stageContext": {
+        "lightingMood": "golden_epic",
+        "cameraOrbitDeg": 26
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.15,
+      "startCamera": {
+        "position": [
+          -2.1,
+          3.85,
+          3.9
+        ],
+        "target": [
+          -0.35,
+          1.12,
+          -0.05
+        ],
+        "fov": 46
+      },
+      "endCamera": {
+        "position": [
+          0.6,
+          3.05,
+          3.1
+        ],
+        "target": [
+          0.48,
+          1.14,
+          -0.22
+        ],
+        "fov": 40
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p13",
+      "label": "P13 · Travelling náutico rasante junto a galera mercante",
+      "stage": "puerto_comercial",
+      "stageContext": {
+        "historicalArchetype": "comerciante",
+        "historicalAction": "remar",
+        "constantinopleSectors": [
+          "murallas",
+          "puerto_comercial",
+          "monumental"
+        ],
+        "shipProgressStart": 0.14,
+        "shipProgressEnd": 0.44,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1,
+      "startCamera": {
+        "position": [
+          19.8,
+          4.1,
+          27.6
+        ],
+        "target": [
+          8.6,
+          1.7,
+          16.4
+        ],
+        "fov": 46
+      },
+      "endCamera": {
+        "position": [
+          15.4,
+          3.4,
+          23.2
+        ],
+        "target": [
+          6.8,
+          1.7,
+          15.2
+        ],
+        "fov": 43
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p14",
+      "label": "P14 · Descenso en grúa diagonal sobre el muelle y descarga",
+      "stage": "puerto_comercial",
+      "stageContext": {
+        "historicalArchetype": "comerciante",
+        "historicalAction": "descargar_barco",
+        "constantinopleSectors": [
+          "murallas",
+          "puerto_comercial",
+          "ciudad_interior"
+        ],
+        "crowdPreset": "trabajadores_portuarios",
+        "crowdCount": 12,
+        "shipProgressStart": 0.44,
+        "shipProgressEnd": 0.72,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1,
+      "startCamera": {
+        "position": [
+          19.5,
+          6.8,
+          22.8
+        ],
+        "target": [
+          9.8,
+          1.7,
+          11.8
+        ],
+        "fov": 47
+      },
+      "endCamera": {
+        "position": [
+          15.2,
+          3.8,
+          17.6
+        ],
+        "target": [
+          10.2,
+          1.8,
+          9.8
+        ],
+        "fov": 43
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p15",
+      "label": "P15 · Plano medio sobre el hombro en el muelle comercial",
+      "stage": "puerto_comercial",
+      "stageContext": {
+        "historicalArchetype": "comerciante",
+        "historicalAction": "entregar_mercancia",
+        "constantinopleSectors": [
+          "murallas",
+          "puerto_comercial"
+        ],
+        "crowdPreset": "comerciantes_mercado",
+        "crowdCount": 10,
+        "shipProgressStart": 0.72,
+        "shipProgressEnd": 0.88,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1,
+      "startCamera": {
+        "position": [
+          11.6,
+          2.72,
+          10.6
+        ],
+        "target": [
+          8.6,
+          2.22,
+          7
+        ],
+        "fov": 42
+      },
+      "endCamera": {
+        "position": [
+          10.4,
+          2.68,
+          9.4
+        ],
+        "target": [
+          8.4,
+          2.28,
+          7
+        ],
+        "fov": 39
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p16",
+      "label": "P16 · Dolly-in contrapicado abriendo el cofre con oro y candelabro",
+      "stage": "tesoro_jabon",
+      "stageContext": {
+        "chestOpenProgressStart": 0.05,
+        "chestOpenProgressEnd": 1,
+        "soapSpotlightMode": false,
+        "lightingMood": "golden_epic"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.63,
+      "startCamera": {
+        "position": [
+          0.35,
+          1.62,
+          3.45
+        ],
+        "target": [
+          0,
+          1.2,
+          -0.1
+        ],
+        "fov": 46
+      },
+      "endCamera": {
+        "position": [
+          0.08,
+          1.54,
+          2.72
+        ],
+        "target": [
+          0,
+          1.15,
+          -0.05
+        ],
+        "fov": 42
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p17",
+      "label": "P17 · Empuje diagonal picado revelando la barra de jabón",
+      "stage": "tesoro_jabon",
+      "stageContext": {
+        "chestOpenProgressStart": 1,
+        "chestOpenProgressEnd": 1,
+        "soapSpotlightMode": true,
+        "lightingMood": "dramatic_spotlight"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 0.6,
+      "startCamera": {
+        "position": [
+          -0.28,
+          1.88,
+          1.48
+        ],
+        "target": [
+          0,
+          1.09,
+          0
+        ],
+        "fov": 42
+      },
+      "endCamera": {
+        "position": [
+          -0.1,
+          1.62,
+          1.12
+        ],
+        "target": [
+          0,
+          1.09,
+          0
+        ],
+        "fov": 38
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p18",
+      "label": "P18 · Órbita macro solemne sobre la barra de jabón (pausa 1.07s)",
+      "stage": "tesoro_jabon",
+      "stageContext": {
+        "chestOpenProgressStart": 1,
+        "chestOpenProgressEnd": 1,
+        "soapSpotlightMode": true,
+        "lightingMood": "dramatic_spotlight",
+        "cameraOrbitDeg": 14
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.07,
+      "startCamera": {
+        "position": [
+          -0.08,
+          1.54,
+          1.06
+        ],
+        "target": [
+          0,
+          1.09,
+          0
+        ],
+        "fov": 38
+      },
+      "endCamera": {
+        "position": [
+          -0.06,
+          1.34,
+          0.64
+        ],
+        "target": [
+          0,
+          1.09,
+          0
+        ],
+        "fov": 33
+      },
+      "easing": "lineal",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p19",
+      "label": "P19 · Travelling lateral tras columna de mármol (Emperador estudiando)",
+      "stage": "consejo_imperial",
+      "stageContext": {
+        "councilMode": "estudio",
+        "lightingMood": "warm_dawn"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 2.2,
+      "startCamera": {
+        "position": [
+          1.55,
+          1.82,
+          3.42
+        ],
+        "target": [
+          0,
+          1.24,
+          -0.35
+        ],
+        "fov": 45
+      },
+      "endCamera": {
+        "position": [
+          -0.62,
+          1.72,
+          2.68
+        ],
+        "target": [
+          0.02,
+          1.3,
+          -0.45
+        ],
+        "fov": 41
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p20",
+      "label": "P20 · Grúa orbital timelapse (varias décadas del alba a la luna)",
+      "stage": "construccion_historica",
+      "stageContext": {
+        "historicalArchetype": "constructor_historico",
+        "historicalAction": "colocar_bloque",
+        "crowdPreset": "trabajadores_construccion",
+        "crowdCount": 16,
+        "constructionProgressStart": 12,
+        "constructionProgressEnd": 100,
+        "timelapseCycle": true,
+        "cameraOrbitDeg": -34
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 2.4,
+      "startCamera": {
+        "position": [
+          14.2,
+          8.6,
+          16.4
+        ],
+        "target": [
+          0,
+          2.2,
+          0
+        ],
+        "fov": 49
+      },
+      "endCamera": {
+        "position": [
+          11.6,
+          6.8,
+          14.2
+        ],
+        "target": [
+          0,
+          2.6,
+          0
+        ],
+        "fov": 46
+      },
+      "easing": "lineal",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p21",
+      "label": "P21 · Dolly-in simétrico contrapicado sobre ambos gobernantes y el jabón",
+      "stage": "consejo_imperial",
+      "stageContext": {
+        "councilMode": "diplomacia",
+        "lightingMood": "diplomatic_tense"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 2,
+      "startCamera": {
+        "position": [
+          0,
+          1.68,
+          4.12
+        ],
+        "target": [
+          0,
+          1.26,
+          -0.18
+        ],
+        "fov": 47
+      },
+      "endCamera": {
+        "position": [
+          0,
+          1.56,
+          3.28
+        ],
+        "target": [
+          0,
+          1.22,
+          -0.12
+        ],
+        "fov": 43
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p22",
+      "label": "P22 · Plano sobre el hombro tenso del Emperador hacia la Emperatriz",
+      "stage": "consejo_imperial",
+      "stageContext": {
+        "councilMode": "diplomacia",
+        "lightingMood": "diplomatic_tense"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.8,
+      "startCamera": {
+        "position": [
+          -1.42,
+          1.58,
+          0.62
+        ],
+        "target": [
+          0.48,
+          1.32,
+          -0.52
+        ],
+        "fov": 42
+      },
+      "endCamera": {
+        "position": [
+          -1.12,
+          1.54,
+          0.36
+        ],
+        "target": [
+          0.58,
+          1.38,
+          -0.62
+        ],
+        "fov": 38
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p23",
+      "label": "P23 · Corte seco al baño luminoso y apertura de la llave",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "abrir_grifo",
+        "bathroomFaucetOn": true,
+        "bathroomWaterSplash": true,
+        "bathroomSoapFoam": 0.14,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": false,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 4.35,
+      "startCamera": {
+        "position": [
+          0.96,
+          1.52,
+          1.04
+        ],
+        "target": [
+          -0.02,
+          1.28,
+          0.14
+        ],
+        "fov": 54
+      },
+      "endCamera": {
+        "position": [
+          0.88,
+          1.32,
+          0.62
+        ],
+        "target": [
+          0,
+          1.06,
+          -0.02
+        ],
+        "fov": 45
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p24",
+      "label": "P24 · Tilt ascendente desde manos enjabonadas al rostro de Daniel",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "aplicar_jabon",
+        "bathroomFaucetOn": true,
+        "bathroomWaterSplash": true,
+        "bathroomSoapFoam": 0.55,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": false,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 2,
+      "startCamera": {
+        "position": [
+          0.86,
+          1.32,
+          0.24
+        ],
+        "target": [
+          0,
+          1.14,
+          0.18
+        ],
+        "fov": 44
+      },
+      "endCamera": {
+        "position": [
+          0.76,
+          1.48,
+          0.08
+        ],
+        "target": [
+          0,
+          1.38,
+          0.32
+        ],
+        "fov": 41
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    },
+    {
+      "id": "roma-p25",
+      "label": "P25 · Primer plano 3/4 limpio sin oclusión (corte seco final)",
+      "stage": "bano_moderno",
+      "stageContext": {
+        "historicalAction": "lavarse_cara",
+        "bathroomFaucetOn": true,
+        "bathroomWaterSplash": true,
+        "bathroomSoapFoam": 0.72,
+        "disableComicSparkle": true,
+        "bathroomDirtyFace": false,
+        "bathroomMirrorMode": "optimizado",
+        "lightingMood": "bathroom_natural"
+      },
+      "overlay": {
+        "title": "",
+        "subtitle": "",
+        "style": "cinematico",
+        "showAnatomyLabels": false
+      },
+      "durationSec": 1.96,
+      "startCamera": {
+        "position": [
+          0.86,
+          1.58,
+          -0.44
+        ],
+        "target": [
+          0,
+          1.5,
+          0.44
+        ],
+        "fov": 52
+      },
+      "endCamera": {
+        "position": [
+          0.78,
+          1.56,
+          -0.4
+        ],
+        "target": [
+          0,
+          1.51,
+          0.44
+        ],
+        "fov": 48
+      },
+      "easing": "suave",
+      "transition": "corte",
+      "pedroPose": "relajado",
+      "pedroExpression": "neutral",
+      "companionAction": "idle"
+    }
+  ],
+  "audio": {
+    "includeAudio": true,
+    "syncLipSync": false,
+    "audioOffsetSec": 0,
+    "volume": 1
+  }
+}

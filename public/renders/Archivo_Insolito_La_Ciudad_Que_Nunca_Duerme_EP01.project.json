@@ -1,0 +1,5542 @@
+{
+  "format": "pedro-urban-narrative-cinema",
+  "schemaVersion": 1,
+  "id": "la_ciudad_ep01",
+  "title": "ARCHIVO INSÓLITO · La Ciudad Que Nunca Duerme — Ep. 01",
+  "description": "Episodio 01: Las tres de la madrugada. Miniserie 3D cinematográfica 9:16 (35 planos, 78 s) protagonizada por Daniel y Elena con audio maestro original sincronizado.",
+  "aspectRatio": "9:16",
+  "fps": 30,
+  "resolution": "1080p",
+  "performanceProfile": "cinematic_high",
+  "characters": [
+    {
+      "id": "daniel",
+      "label": "Daniel",
+      "sourceKind": "builtin",
+      "builtInId": "daniel",
+      "wardrobe": "pijama",
+      "visible": false,
+      "position": [
+        -0.82,
+        0.5,
+        -0.82
+      ],
+      "yaw": 0,
+      "action": "intentar_dormir",
+      "expression": "neutral",
+      "gazeMode": "mirada_perdida",
+      "gazeTargetCharacterId": "elena-adult-f",
+      "fatigue": {
+        "levelPercent": 22,
+        "presetId": "cansancio_leve",
+        "darkCircles": 0.216,
+        "eyelidDroop": 0.198,
+        "postureSlump": 0.209,
+        "movementSpeed": 0.857,
+        "blinkRate": 0.294,
+        "coordination": 0.815,
+        "stability": 0.82,
+        "breathing": 0.33,
+        "facialFatigue": 0.211,
+        "headDroop": 0.202,
+        "attentionDrift": 0.207,
+        "hairWardrobeDishevel": 0.198
+      }
+    },
+    {
+      "id": "elena-adult-f",
+      "label": "Elena",
+      "sourceKind": "builtin",
+      "builtInId": "elena-adult-f",
+      "wardrobe": "pijama",
+      "visible": false,
+      "position": [
+        0.22,
+        0.5,
+        -0.82
+      ],
+      "yaw": 0,
+      "action": "intentar_dormir",
+      "expression": "neutral",
+      "gazeMode": "mirada_perdida",
+      "gazeTargetCharacterId": "daniel",
+      "fatigue": {
+        "levelPercent": 20,
+        "presetId": "cansancio_leve",
+        "darkCircles": 0.196,
+        "eyelidDroop": 0.18,
+        "postureSlump": 0.19,
+        "movementSpeed": 0.87,
+        "blinkRate": 0.276,
+        "coordination": 0.832,
+        "stability": 0.836,
+        "breathing": 0.314,
+        "facialFatigue": 0.192,
+        "headDroop": 0.184,
+        "attentionDrift": 0.188,
+        "hairWardrobeDishevel": 0.18
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ep01-p01",
+      "title": "P01 · Vista aérea nocturna de la ciudad tranquila",
+      "startSec": 0,
+      "durationSec": 2.2,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "normalidad",
+      "cityParams": {
+        "trafficDensity": 0.72,
+        "pedestrianDensity": 0.05,
+        "lightsIntensity": 0.9,
+        "windowLightsRatio": 0.28,
+        "cleanliness": 0.95,
+        "abandonedVehicles": 0,
+        "emergencyPresence": 0.12,
+        "publicServiceStatus": 1,
+        "activityLevel": 0.85
+      },
+      "trafficState": "normal",
+      "timeOfDay": "noche",
+      "weather": {
+        "timeOfDay": "noche",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.86,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "camara_aerea_ciudad",
+      "cameraPosStart": [
+        -19.5,
+        16.5,
+        22
+      ],
+      "cameraPosEnd": [
+        -16,
+        14.5,
+        17.5
+      ],
+      "cameraTargetStart": [
+        -4,
+        3,
+        -10
+      ],
+      "cameraTargetEnd": [
+        -6.5,
+        3,
+        -12
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p02",
+      "title": "P02 · Acercamiento nocturno hacia la casa de Daniel y Elena",
+      "startSec": 2.2,
+      "durationSec": 1.7,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "normalidad",
+      "cityParams": {
+        "trafficDensity": 0.72,
+        "pedestrianDensity": 0.04,
+        "lightsIntensity": 0.9,
+        "windowLightsRatio": 0.24,
+        "cleanliness": 0.95,
+        "abandonedVehicles": 0,
+        "emergencyPresence": 0.12,
+        "publicServiceStatus": 1,
+        "activityLevel": 0.85
+      },
+      "trafficState": "normal",
+      "timeOfDay": "noche",
+      "weather": {
+        "timeOfDay": "noche",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.12,
+        "wind": 0.18,
+        "streetLighting": 0.85,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_in",
+      "cameraPosStart": [
+        -13.5,
+        6.2,
+        -1.8
+      ],
+      "cameraPosEnd": [
+        -13.8,
+        5.6,
+        -5.8
+      ],
+      "cameraTargetStart": [
+        -14,
+        5.4,
+        -10.2
+      ],
+      "cameraTargetEnd": [
+        -14,
+        5.5,
+        -10.2
+      ],
+      "cameraFov": 44,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p03",
+      "title": "P03 · Persona descansando serenamente bajo luz lunar",
+      "startSec": 3.9,
+      "durationSec": 1.9,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "noche",
+      "weather": {
+        "timeOfDay": "noche",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.65
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.32,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.22,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        0.25,
+        1.85,
+        0.45
+      ],
+      "cameraPosEnd": [
+        -0.15,
+        1.68,
+        -0.05
+      ],
+      "cameraTargetStart": [
+        -0.82,
+        0.88,
+        -1.25
+      ],
+      "cameraTargetEnd": [
+        -0.82,
+        0.88,
+        -1.32
+      ],
+      "cameraFov": 44,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "alivio",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 8
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "alivio",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 8
+        }
+      ],
+      "clockDisplayText": "01:15",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p04",
+      "title": "P04 · Transición anatómica hacia el cráneo y cerebro humano",
+      "startSec": 5.8,
+      "durationSec": 2.1,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_in",
+      "cameraPosStart": [
+        0.5,
+        1.38,
+        4.9
+      ],
+      "cameraPosEnd": [
+        0.15,
+        1.24,
+        3.65
+      ],
+      "cameraTargetStart": [
+        0,
+        1.05,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.05,
+        0
+      ],
+      "cameraFov": 42,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "ciclo_circadiano",
+      "brainSymbolicVisible": true,
+      "brainHeadTransition": 0.18,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p05",
+      "title": "P05 · Visualización anatómica del cerebro en reposo",
+      "startSec": 7.9,
+      "durationSec": 2.2,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "paneo_lento",
+      "cameraPosStart": [
+        -1.7,
+        1.32,
+        3.15
+      ],
+      "cameraPosEnd": [
+        1.55,
+        1.22,
+        3.1
+      ],
+      "cameraTargetStart": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraFov": 40,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "anatomia_pura",
+      "brainSymbolicVisible": false,
+      "brainHeadTransition": 0.72,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p06",
+      "title": "P06 · Redes neuronales ramificadas y actividad sináptica",
+      "startSec": 10.1,
+      "durationSec": 2.1,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_in",
+      "cameraPosStart": [
+        0.9,
+        1.18,
+        2.7
+      ],
+      "cameraPosEnd": [
+        -0.35,
+        1.12,
+        2.18
+      ],
+      "cameraTargetStart": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.06,
+        0
+      ],
+      "cameraFov": 38,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "redes_sinapsis",
+      "brainSymbolicVisible": true,
+      "brainHeadTransition": 0.96,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p07",
+      "title": "P07 · Consolidación de recuerdos en el hipocampo",
+      "startSec": 12.2,
+      "durationSec": 2.1,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_detalle",
+      "cameraPosStart": [
+        -0.85,
+        1.08,
+        2.38
+      ],
+      "cameraPosEnd": [
+        0.45,
+        1.25,
+        2.62
+      ],
+      "cameraTargetStart": [
+        0,
+        1.02,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraFov": 38,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "fases_sueno_eeg",
+      "brainSymbolicVisible": true,
+      "brainHeadTransition": 0.88,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p08",
+      "title": "P08 · \"Dormir no es una elección\" — Red neuronal en tensión",
+      "startSec": 14.3,
+      "durationSec": 2.9,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_out",
+      "cameraPosStart": [
+        0,
+        1.08,
+        2.25
+      ],
+      "cameraPosEnd": [
+        0,
+        1.18,
+        3.05
+      ],
+      "cameraTargetStart": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraFov": 40,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "adenosina_conceptual",
+      "brainSymbolicVisible": true,
+      "brainHeadTransition": 0.92,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p09",
+      "title": "P09 · \"Es una necesidad biológica\" — Pulso circadiano alterado",
+      "startSec": 17.2,
+      "durationSec": 2.4,
+      "stageMode": "ciencia_cerebro",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        1.45,
+        1.12,
+        2.85
+      ],
+      "cameraPosEnd": [
+        0.2,
+        1.22,
+        3.35
+      ],
+      "cameraTargetStart": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraTargetEnd": [
+        0,
+        1.04,
+        0
+      ],
+      "cameraFov": 41,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "brainMode": "microsuenos",
+      "brainSymbolicVisible": true,
+      "brainHeadTransition": 0.55,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p10",
+      "title": "P10 · \"¿Qué pasaría si perdiéramos la capacidad de hacerlo?\" — Ventanas encendidas",
+      "startSec": 19.6,
+      "durationSec": 2.7,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.25,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.88,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.16,
+        "wind": 0.18,
+        "streetLighting": 0.98,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "travelling_lateral",
+      "cameraPosStart": [
+        -15.5,
+        4.2,
+        12.5
+      ],
+      "cameraPosEnd": [
+        -6.5,
+        5,
+        10.2
+      ],
+      "cameraTargetStart": [
+        0,
+        6.5,
+        -16
+      ],
+      "cameraTargetEnd": [
+        2,
+        7.5,
+        -18
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p11",
+      "title": "P11 · Ciudad moderna iluminada en plena noche",
+      "startSec": 22.3,
+      "durationSec": 2.9,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.38,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.94,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.15,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "camara_aerea_ciudad",
+      "cameraPosStart": [
+        16,
+        12.5,
+        19
+      ],
+      "cameraPosEnd": [
+        9,
+        10.5,
+        15
+      ],
+      "cameraTargetStart": [
+        -4,
+        3.5,
+        -12
+      ],
+      "cameraTargetEnd": [
+        -8,
+        3.8,
+        -14
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p12",
+      "title": "P12 · \"Un martes cualquiera…\" — Dormitorio en penumbra lunar",
+      "startSec": 25.2,
+      "durationSec": 2.4,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.68
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.36,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_general",
+      "cameraPosStart": [
+        2.05,
+        1.72,
+        2.25
+      ],
+      "cameraPosEnd": [
+        1.55,
+        1.56,
+        1.75
+      ],
+      "cameraTargetStart": [
+        -0.35,
+        0.78,
+        -0.95
+      ],
+      "cameraTargetEnd": [
+        -0.45,
+        0.75,
+        -1.05
+      ],
+      "cameraFov": 50,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "agotamiento",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 26
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "preocupacion",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 24
+        }
+      ],
+      "clockDisplayText": "03:00",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p13",
+      "title": "P13 · \"…a las tres de la madrugada\" — Detalle reloj digital 03:00",
+      "startSec": 27.6,
+      "durationSec": 2.4,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.58
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.28,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.16,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_detalle",
+      "cameraPosStart": [
+        -1.36,
+        0.72,
+        -0.68
+      ],
+      "cameraPosEnd": [
+        -1.42,
+        0.68,
+        -0.84
+      ],
+      "cameraTargetStart": [
+        -1.58,
+        0.64,
+        -1.44
+      ],
+      "cameraTargetEnd": [
+        -1.58,
+        0.64,
+        -1.44
+      ],
+      "cameraFov": 28,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "neutral",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 22
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "neutral",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 20
+        }
+      ],
+      "clockDisplayText": "03:00",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p14",
+      "title": "P14 · \"Daniel llevaba horas intentando dormir\" — Plano medio Daniel despierto",
+      "startSec": 30,
+      "durationSec": 2.7,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.74
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.4,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        -0.2,
+        1.72,
+        -0.45
+      ],
+      "cameraPosEnd": [
+        -0.48,
+        1.62,
+        -0.68
+      ],
+      "cameraTargetStart": [
+        -0.82,
+        0.88,
+        -1.35
+      ],
+      "cameraTargetEnd": [
+        -0.82,
+        0.88,
+        -1.38
+      ],
+      "cameraFov": 42,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "dar_vueltas_cama",
+          "expression": "agotamiento",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 30
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "intentar_dormir",
+          "expression": "preocupacion",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 26
+        }
+      ],
+      "clockDisplayText": "03:12",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p15",
+      "title": "P15 · Suspiro cansado de Daniel y mirada inquieta junto a Elena",
+      "startSec": 32.7,
+      "durationSec": 2,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.82
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.46,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.22,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        -0.3,
+        2.25,
+        1.35
+      ],
+      "cameraPosEnd": [
+        -0.3,
+        2.1,
+        1.05
+      ],
+      "cameraTargetStart": [
+        -0.3,
+        0.88,
+        -1.08
+      ],
+      "cameraTargetEnd": [
+        -0.3,
+        0.88,
+        -1.16
+      ],
+      "cameraFov": 52,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "bostezar",
+          "expression": "agotamiento",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 34
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "dar_vueltas_cama",
+          "expression": "preocupacion",
+          "gazeMode": "mirada_perdida",
+          "fatiguePercent": 28
+        }
+      ],
+      "clockDisplayText": "03:15",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p16",
+      "title": "P16 · \"Lo que todavía no sabía era que aquella noche…\" — Fachada del barrio iluminado",
+      "startSec": 34.7,
+      "durationSec": 3.5,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.46,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.96,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_out",
+      "cameraPosStart": [
+        -13.8,
+        5.6,
+        -4.5
+      ],
+      "cameraPosEnd": [
+        -16.2,
+        8.8,
+        5.5
+      ],
+      "cameraTargetStart": [
+        -14,
+        4.5,
+        -10.5
+      ],
+      "cameraTargetEnd": [
+        -12,
+        3.6,
+        -12
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p17",
+      "title": "P17 · \"…nadie en toda la ciudad había conseguido conciliar el sueño\"",
+      "startSec": 38.2,
+      "durationSec": 3.6,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 1,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.12,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "travelling_lateral",
+      "cameraPosStart": [
+        -12,
+        3.1,
+        9.2
+      ],
+      "cameraPosEnd": [
+        4.5,
+        3.8,
+        9.6
+      ],
+      "cameraTargetStart": [
+        -2,
+        2.6,
+        -8
+      ],
+      "cameraTargetEnd": [
+        6,
+        3,
+        -10
+      ],
+      "cameraFov": 46,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p18",
+      "title": "P18 · Daniel se incorpora: \"¿Todavía no te duermes?\" (Plano Daniel)",
+      "startSec": 41.8,
+      "durationSec": 1.85,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.54,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        0.22,
+        1.62,
+        0.78
+      ],
+      "cameraPosEnd": [
+        0.12,
+        1.6,
+        0.62
+      ],
+      "cameraTargetStart": [
+        -0.82,
+        1.48,
+        -0.78
+      ],
+      "cameraTargetEnd": [
+        -0.82,
+        1.48,
+        -0.78
+      ],
+      "cameraFov": 38,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "conversar_gestos",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.6,
+            -0.68
+          ],
+          "yaw": 0,
+          "action": "dar_vueltas_cama",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "fatiguePercent": 20,
+          "gazeTargetCharacterId": "daniel"
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p19",
+      "title": "P19 · Contraplano Elena: \"No… ¿qué hora es?\"",
+      "startSec": 43.65,
+      "durationSec": 2.5,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.54,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_contraplano",
+      "cameraPosStart": [
+        -0.88,
+        1.58,
+        0.72
+      ],
+      "cameraPosEnd": [
+        -0.78,
+        1.56,
+        0.58
+      ],
+      "cameraTargetStart": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraTargetEnd": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraFov": 38,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "conversar_gestos",
+          "expression": "agotamiento",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p20",
+      "title": "P20 · Daniel toma el teléfono: \"Las tres y diecisiete\"",
+      "startSec": 46.15,
+      "durationSec": 0.9,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.88
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.5,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0.7
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        0.24,
+        1.62,
+        0.88
+      ],
+      "cameraPosEnd": [
+        0.14,
+        1.6,
+        0.72
+      ],
+      "cameraTargetStart": [
+        -0.82,
+        1.42,
+        -0.62
+      ],
+      "cameraTargetEnd": [
+        -0.82,
+        1.42,
+        -0.62
+      ],
+      "cameraFov": 40,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "usar_telefono",
+          "expression": "confusion",
+          "gazeMode": "mirar_suelo",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "phoneDisplayText": "03:17",
+      "phoneRaised": true,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p21",
+      "title": "P21 · Plano detalle del smartphone marcando 03:17",
+      "startSec": 47.05,
+      "durationSec": 0.95,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.74
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0.75
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_detalle",
+      "cameraPosStart": [
+        -0.63,
+        1.26,
+        0.42
+      ],
+      "cameraPosEnd": [
+        -0.66,
+        1.25,
+        0.34
+      ],
+      "cameraTargetStart": [
+        -0.78,
+        1.24,
+        -0.22
+      ],
+      "cameraTargetEnd": [
+        -0.78,
+        1.24,
+        -0.22
+      ],
+      "cameraFov": 32,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "usar_telefono",
+          "expression": "confusion",
+          "gazeMode": "mirar_suelo",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "phoneDisplayText": "03:17",
+      "phoneRaised": true,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p22",
+      "title": "P22 · Elena reacciona incrédula: \"¿En serio?\"",
+      "startSec": 48,
+      "durationSec": 1.4,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.54,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        -0.72,
+        1.56,
+        0.62
+      ],
+      "cameraPosEnd": [
+        -0.62,
+        1.55,
+        0.5
+      ],
+      "cameraTargetStart": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraTargetEnd": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraFov": 36,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "conversar_gestos",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "phoneRaised": false,
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p23",
+      "title": "P23 · Silencio tenso — Elena se incorpora y suspira en la cama",
+      "startSec": 49.4,
+      "durationSec": 3,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.56,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.2,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        1.55,
+        1.72,
+        2.25
+      ],
+      "cameraPosEnd": [
+        1.32,
+        1.66,
+        2.02
+      ],
+      "cameraTargetStart": [
+        -0.3,
+        1.32,
+        -0.82
+      ],
+      "cameraTargetEnd": [
+        -0.3,
+        1.34,
+        -0.82
+      ],
+      "cameraFov": 50,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "frotarse_ojos",
+          "expression": "agotamiento",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 35
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "bostezar",
+          "expression": "agotamiento",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 34
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p24",
+      "title": "P24 · Elena: \"Estoy cansada, pero siento como si mi cerebro…\"",
+      "startSec": 52.4,
+      "durationSec": 2.2,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.92
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.58,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.22,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "sobre_hombro",
+      "cameraPosStart": [
+        -0.92,
+        1.56,
+        0.72
+      ],
+      "cameraPosEnd": [
+        -0.78,
+        1.55,
+        0.58
+      ],
+      "cameraTargetStart": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraTargetEnd": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraFov": 36,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "conversar_gestos",
+          "expression": "confusion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 38
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p25",
+      "title": "P25 · \"…no quisiera apagarse\" — Reacción empática de Daniel",
+      "startSec": 54.6,
+      "durationSec": 2.2,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.92
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.58,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.22,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        -0.45,
+        1.54,
+        0.55
+      ],
+      "cameraPosEnd": [
+        -0.38,
+        1.54,
+        0.46
+      ],
+      "cameraTargetStart": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraTargetEnd": [
+        0.22,
+        1.44,
+        -0.84
+      ],
+      "cameraFov": 35,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "escuchar_atento",
+          "expression": "confusion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 38
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "conversar_gestos",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 40
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p26",
+      "title": "P26 · Daniel: \"Sí… a mí me está pasando lo mismo\"",
+      "startSec": 56.8,
+      "durationSec": 2.25,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.92
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.58,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.22,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_contraplano",
+      "cameraPosStart": [
+        0.24,
+        1.6,
+        0.72
+      ],
+      "cameraPosEnd": [
+        0.14,
+        1.58,
+        0.58
+      ],
+      "cameraTargetStart": [
+        -0.82,
+        1.48,
+        -0.78
+      ],
+      "cameraTargetEnd": [
+        -0.82,
+        1.48,
+        -0.78
+      ],
+      "cameraFov": 36,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "conversar_gestos",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 40
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "escuchar_atento",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_otro_personaje",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 40
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p27",
+      "title": "P27 · Elena: \"Qué raro…\" — Quietud antes del sonido exterior",
+      "startSec": 59.05,
+      "durationSec": 2.9,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.54,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.26,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        1.38,
+        1.66,
+        2
+      ],
+      "cameraPosEnd": [
+        1.18,
+        1.64,
+        1.85
+      ],
+      "cameraTargetStart": [
+        -0.3,
+        1.36,
+        -0.82
+      ],
+      "cameraTargetEnd": [
+        -0.35,
+        1.36,
+        -0.82
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": 0.42,
+          "action": "escuchar_atento",
+          "expression": "confusion",
+          "gazeMode": "mirar_ventana",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -0.45,
+          "action": "conversar_gestos",
+          "expression": "confusion",
+          "gazeMode": "mirar_ventana",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p28",
+      "title": "P28 · Risas infantiles en la madrugada — Ambos giran hacia la ventana",
+      "startSec": 61.95,
+      "durationSec": 1.75,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.86
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.48,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.35,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        1.2,
+        1.48,
+        1.55
+      ],
+      "cameraPosEnd": [
+        0.45,
+        1.48,
+        1.15
+      ],
+      "cameraTargetStart": [
+        -0.55,
+        1.18,
+        -0.78
+      ],
+      "cameraTargetEnd": [
+        -2.4,
+        1.38,
+        -0.35
+      ],
+      "cameraFov": 46,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -0.82,
+            0.22,
+            -0.78
+          ],
+          "yaw": -1.5079644737231006,
+          "action": "detenerse_sobresalto",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "gazeTargetCharacterId": "elena-adult-f",
+          "fatiguePercent": 32
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            0.22,
+            0.22,
+            -0.84
+          ],
+          "yaw": -1.4451326206513049,
+          "action": "mirar_alrededor_inquieto",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "gazeTargetCharacterId": "daniel",
+          "fatiguePercent": 30
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p29",
+      "title": "P29 · Daniel: \"¿Escuchaste eso? ¿Qué hacen jugando a estas horas?\"",
+      "startSec": 63.7,
+      "durationSec": 2.3,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.88
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.5,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.72,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        -2.15,
+        1.55,
+        0.92
+      ],
+      "cameraPosEnd": [
+        -2.35,
+        1.54,
+        0.78
+      ],
+      "cameraTargetStart": [
+        -3.58,
+        1.42,
+        -0.52
+      ],
+      "cameraTargetEnd": [
+        -3.65,
+        1.44,
+        -0.55
+      ],
+      "cameraFov": 40,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.68,
+            0,
+            -0.58
+          ],
+          "yaw": -0.7853981633974483,
+          "action": "conversar_gestos",
+          "expression": "confusion",
+          "gazeMode": "mirar_otro_personaje",
+          "fatiguePercent": 38,
+          "gazeTargetCharacterId": "elena-adult-f"
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.58,
+            0,
+            0.22
+          ],
+          "yaw": -1.7278759594743864,
+          "action": "mirar_ventana",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "fatiguePercent": 36
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p30",
+      "title": "P30 · Elena abre la cortina: \"Daniel…\" (Juntos frente a la ventana)",
+      "startSec": 66,
+      "durationSec": 2.1,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.9
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.46,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.98,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_medio",
+      "cameraPosStart": [
+        -1.45,
+        1.56,
+        1.25
+      ],
+      "cameraPosEnd": [
+        -1.85,
+        1.56,
+        0.82
+      ],
+      "cameraTargetStart": [
+        -3.85,
+        1.48,
+        -0.22
+      ],
+      "cameraTargetEnd": [
+        -4.25,
+        1.5,
+        -0.22
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.68,
+            0,
+            -0.58
+          ],
+          "yaw": -1.6336281798666925,
+          "action": "mirar_ventana",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "fatiguePercent": 38
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.58,
+            0,
+            0.22
+          ],
+          "yaw": -1.5079644737231006,
+          "action": "abrir_cerrar_cortina",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "fatiguePercent": 36
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p31",
+      "title": "P31 · Plano subjetivo exterior — Niños jugando con pelota y vecinos a las 3:17 AM",
+      "startSec": 68.1,
+      "durationSec": 2.5,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.72,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 1,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.1,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "plano_general",
+      "cameraPosStart": [
+        -13.5,
+        5.2,
+        -9.8
+      ],
+      "cameraPosEnd": [
+        -14.2,
+        4.4,
+        -8.8
+      ],
+      "cameraTargetStart": [
+        -15.4,
+        0.95,
+        -7.2
+      ],
+      "cameraTargetEnd": [
+        -15.2,
+        1.05,
+        -7.2
+      ],
+      "cameraFov": 44,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p32",
+      "title": "P32 · Contraplano rostro atónito de Daniel y Elena en la ventana",
+      "startSec": 70.6,
+      "durationSec": 2,
+      "stageMode": "interior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.62,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 0.92,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.14,
+        "wind": 0.18,
+        "streetLighting": 0.96,
+        "interiorLighting": 0.92
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.44,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 1,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "primer_plano",
+      "cameraPosStart": [
+        -5.15,
+        1.66,
+        -0.18
+      ],
+      "cameraPosEnd": [
+        -4.95,
+        1.64,
+        -0.18
+      ],
+      "cameraTargetStart": [
+        -3.62,
+        1.48,
+        -0.18
+      ],
+      "cameraTargetEnd": [
+        -3.62,
+        1.48,
+        -0.18
+      ],
+      "cameraFov": 42,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.68,
+            0,
+            -0.58
+          ],
+          "yaw": -1.6336281798666925,
+          "action": "mirar_ventana",
+          "expression": "sorpresa",
+          "gazeMode": "mirar_ventana",
+          "fatiguePercent": 38
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": true,
+          "wardrobe": "pijama",
+          "position": [
+            -3.58,
+            0,
+            0.22
+          ],
+          "yaw": -1.5079644737231006,
+          "action": "mirar_ventana",
+          "expression": "preocupacion",
+          "gazeMode": "mirar_ventana",
+          "fatiguePercent": 36
+        }
+      ],
+      "clockDisplayText": "03:17",
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p33",
+      "title": "P33 · Retroceso desde la ventana hacia la calle despierta",
+      "startSec": 72.6,
+      "durationSec": 1.7,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.78,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 1,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.1,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "dolly_out",
+      "cameraPosStart": [
+        -14,
+        5.5,
+        -7.2
+      ],
+      "cameraPosEnd": [
+        -15.5,
+        9.5,
+        4.2
+      ],
+      "cameraTargetStart": [
+        -14,
+        5.2,
+        -10.2
+      ],
+      "cameraTargetEnd": [
+        -8,
+        4.2,
+        -12
+      ],
+      "cameraFov": 48,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p34",
+      "title": "P34 · Ascenso aéreo final — Toda la ciudad despierta e iluminada",
+      "startSec": 74.3,
+      "durationSec": 1.7,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.85,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 1,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.12,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "camara_aerea_ciudad",
+      "cameraPosStart": [
+        -15.5,
+        9.8,
+        12
+      ],
+      "cameraPosEnd": [
+        4,
+        21.5,
+        25.5
+      ],
+      "cameraTargetStart": [
+        -4,
+        3.8,
+        -12
+      ],
+      "cameraTargetEnd": [
+        0,
+        4.2,
+        -16
+      ],
+      "cameraFov": 52,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": null
+    },
+    {
+      "id": "ep01-p35",
+      "title": "P35 · Corte seco a negro — LA CIUDAD QUE NUNCA DUERME · PARTE 1",
+      "startSec": 76,
+      "durationSec": 2,
+      "stageMode": "ciudad_exterior",
+      "interiorId": "vivienda_daniel_elena",
+      "activeSectors": {
+        "sector_a_residencial": true,
+        "sector_b_centro": true,
+        "sector_c_hospitalario": true,
+        "sector_d_comercial": true,
+        "sector_e_infraestructura": true
+      },
+      "cityState": "actividad_nocturna",
+      "cityParams": {
+        "trafficDensity": 0.64,
+        "pedestrianDensity": 0.85,
+        "lightsIntensity": 1,
+        "windowLightsRatio": 1,
+        "cleanliness": 0.84,
+        "abandonedVehicles": 0.05,
+        "emergencyPresence": 0.35,
+        "publicServiceStatus": 0.92,
+        "activityLevel": 0.88
+      },
+      "trafficState": "normal",
+      "timeOfDay": "madrugada",
+      "weather": {
+        "timeOfDay": "madrugada",
+        "cloudiness": 0.2,
+        "rain": 0,
+        "fog": 0.12,
+        "wind": 0.18,
+        "streetLighting": 1,
+        "interiorLighting": 0.72
+      },
+      "homeControls": {
+        "interiorLightLevel": 0.42,
+        "clutterLevel": 0.15,
+        "doorOpen": 0.2,
+        "curtainsOpen": 0.12,
+        "tvOn": false,
+        "appliancesOn": true,
+        "objectLayoutShift": 0
+      },
+      "supermarketStockLevel": 1,
+      "cameraPreset": "camara_estatica_contemplativa",
+      "cameraPosStart": [
+        4,
+        21.5,
+        25.5
+      ],
+      "cameraPosEnd": [
+        4,
+        21.5,
+        25.5
+      ],
+      "cameraTargetStart": [
+        0,
+        4.2,
+        -16
+      ],
+      "cameraTargetEnd": [
+        0,
+        4.2,
+        -16
+      ],
+      "cameraFov": 52,
+      "alteredPerception": {
+        "enabled": false,
+        "onlyOnSubjectivePov": true,
+        "blur": 0.32,
+        "doubleVision": 0.25,
+        "desaturation": 0.35,
+        "peripheralDarkening": 0.56,
+        "depthDistortion": 0.28,
+        "focusShift": 0.3,
+        "irregularCameraMotion": 0.36,
+        "attentionLoss": 0.24,
+        "ambiguousSilhouette": true,
+        "shiftingObjects": true,
+        "temporalDistortion": 0.25,
+        "perceptionCutSoftness": 0.18
+      },
+      "characterOverrides": [
+        {
+          "characterId": "daniel",
+          "visible": false
+        },
+        {
+          "characterId": "elena-adult-f",
+          "visible": false
+        }
+      ],
+      "titleCard": {
+        "line1": "LA CIUDAD QUE NUNCA DUERME",
+        "line2": "PARTE 1",
+        "line3": "CONTINUARÁ…"
+      }
+    }
+  ],
+  "clips": [
+    {
+      "id": "ep01-c1",
+      "trackId": "escenario",
+      "label": "Escena 01 · La ciencia del sueño",
+      "startSec": 0,
+      "durationSec": 14.3
+    },
+    {
+      "id": "ep01-c2",
+      "trackId": "escenario",
+      "label": "Escena 02 · La pregunta",
+      "startSec": 14.3,
+      "durationSec": 10.9
+    },
+    {
+      "id": "ep01-c3",
+      "trackId": "escenario",
+      "label": "Escena 03 · Las tres de la madrugada",
+      "startSec": 25.2,
+      "durationSec": 16.6
+    },
+    {
+      "id": "ep01-c4",
+      "trackId": "escenario",
+      "label": "Escena 04–05 · Dormitorio e insomnio",
+      "startSec": 41.8,
+      "durationSec": 20.15
+    },
+    {
+      "id": "ep01-c5",
+      "trackId": "escenario",
+      "label": "Escena 06–07 · Sonidos y ventana",
+      "startSec": 61.95,
+      "durationSec": 10.65
+    },
+    {
+      "id": "ep01-c6",
+      "trackId": "escenario",
+      "label": "Escena 08 · Ciudad despierta + Placa final",
+      "startSec": 72.6,
+      "durationSec": 5.4
+    },
+    {
+      "id": "ep01-c7",
+      "trackId": "narracion",
+      "label": "Narrador (IMG_9653.mp3)",
+      "startSec": 0,
+      "durationSec": 41.51
+    },
+    {
+      "id": "ep01-c8",
+      "trackId": "dialogos",
+      "label": "Diálogos Daniel y Elena (lip-sync)",
+      "startSec": 42.1,
+      "durationSec": 24.95
+    },
+    {
+      "id": "ep01-c9",
+      "trackId": "efectos_sonido",
+      "label": "Risas infantiles lejanas y noche",
+      "startSec": 62.18,
+      "durationSec": 11.59
+    },
+    {
+      "id": "ep01-c10",
+      "trackId": "musica",
+      "label": "Música documental -> Misterio -> Clímax",
+      "startSec": 0,
+      "durationSec": 76
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "ep01-dlg-01",
+      "channel": "dialogo_1",
+      "characterId": "daniel",
+      "interlocutorId": "elena-adult-f",
+      "startSec": 42.1,
+      "durationSec": 1,
+      "text": "¿Todavía no te duermes?",
+      "emotion": "preocupacion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.05,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.1,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.15,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.2,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.25,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.3,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.35,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.4,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.45,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.5,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.55,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.6,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.65,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.7,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.75,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.8,
+          "durationSec": 0.05,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.85,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.9,
+          "durationSec": 0.05,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.95,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.05,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.1,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-02",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 43.9,
+      "durationSec": 0.4,
+      "text": "No…",
+      "emotion": "agotamiento",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.2,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.2,
+          "durationSec": 0.2,
+          "viseme": "O",
+          "intensity": 0.85
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-03",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 45.05,
+      "durationSec": 0.7,
+      "text": "¿qué hora es?",
+      "emotion": "preocupacion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.058,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.058,
+          "durationSec": 0.058,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.117,
+          "durationSec": 0.058,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.175,
+          "durationSec": 0.058,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.233,
+          "durationSec": 0.058,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.292,
+          "durationSec": 0.058,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.35,
+          "durationSec": 0.058,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.408,
+          "durationSec": 0.058,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.467,
+          "durationSec": 0.058,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.525,
+          "durationSec": 0.058,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.583,
+          "durationSec": 0.058,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.642,
+          "durationSec": 0.058,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-04",
+      "channel": "dialogo_1",
+      "characterId": "daniel",
+      "interlocutorId": "elena-adult-f",
+      "startSec": 46.55,
+      "durationSec": 1.1,
+      "text": "Las tres y diecisiete.",
+      "emotion": "confusion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.05,
+          "viseme": "L",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.05,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.1,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.15,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.2,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.25,
+          "durationSec": 0.05,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.3,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.35,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.4,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.45,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.5,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.55,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.6,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.65,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.7,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.75,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.8,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.85,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.9,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.95,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.05,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-05",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 48.15,
+      "durationSec": 0.6,
+      "text": "¿En serio?",
+      "emotion": "sorpresa",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.06,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.06,
+          "durationSec": 0.06,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.12,
+          "durationSec": 0.06,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.18,
+          "durationSec": 0.06,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.24,
+          "durationSec": 0.06,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.3,
+          "durationSec": 0.06,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.36,
+          "durationSec": 0.06,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.42,
+          "durationSec": 0.06,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.48,
+          "durationSec": 0.06,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.54,
+          "durationSec": 0.06,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-06",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 52.7,
+      "durationSec": 3.6,
+      "text": "Estoy cansada, pero siento como si mi cerebro no quisiera apagarse.",
+      "emotion": "confusion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.055,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.109,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.164,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.218,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.273,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.327,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.382,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.436,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.491,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.545,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.6,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.655,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.709,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.764,
+          "durationSec": 0.055,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.818,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.873,
+          "durationSec": 0.055,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.927,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.982,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.036,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.091,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.145,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.2,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.255,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.309,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.364,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.418,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.473,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.527,
+          "durationSec": 0.055,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.582,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.636,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.691,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.745,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.8,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.855,
+          "durationSec": 0.055,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.909,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.964,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 2.018,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.073,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.127,
+          "durationSec": 0.055,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.182,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.236,
+          "durationSec": 0.055,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.291,
+          "durationSec": 0.055,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.345,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.4,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 2.455,
+          "durationSec": 0.055,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.509,
+          "durationSec": 0.055,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.564,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 2.618,
+          "durationSec": 0.055,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.673,
+          "durationSec": 0.055,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.727,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.782,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.836,
+          "durationSec": 0.055,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.891,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.945,
+          "durationSec": 0.055,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.055,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 3.109,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.164,
+          "durationSec": 0.055,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.218,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.273,
+          "durationSec": 0.055,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.327,
+          "durationSec": 0.055,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.382,
+          "durationSec": 0.055,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.436,
+          "durationSec": 0.055,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.491,
+          "durationSec": 0.055,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 3.545,
+          "durationSec": 0.055,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-07",
+      "channel": "dialogo_1",
+      "characterId": "daniel",
+      "interlocutorId": "elena-adult-f",
+      "startSec": 57.3,
+      "durationSec": 1.55,
+      "text": "Sí… a mí me está pasando lo mismo.",
+      "emotion": "preocupacion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.05,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.1,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.15,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.2,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.25,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.3,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.35,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.4,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.45,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.5,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.55,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.6,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.65,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.7,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.75,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.8,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.85,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.9,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.95,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.05,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.1,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.15,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.2,
+          "durationSec": 0.05,
+          "viseme": "L",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.25,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.3,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.35,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.4,
+          "durationSec": 0.05,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.45,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.5,
+          "durationSec": 0.05,
+          "viseme": "MPB",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.55,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.6,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-08",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 59.25,
+      "durationSec": 0.55,
+      "text": "Qué raro…",
+      "emotion": "confusion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.069,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.069,
+          "durationSec": 0.069,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.138,
+          "durationSec": 0.069,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.206,
+          "durationSec": 0.069,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.275,
+          "durationSec": 0.069,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.344,
+          "durationSec": 0.069,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.413,
+          "durationSec": 0.069,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.481,
+          "durationSec": 0.069,
+          "viseme": "O",
+          "intensity": 0.85
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-09",
+      "channel": "dialogo_1",
+      "characterId": "daniel",
+      "interlocutorId": "elena-adult-f",
+      "startSec": 63.85,
+      "durationSec": 1.55,
+      "text": "¿Escuchaste eso? ¿Qué hacen jugando a estas horas?",
+      "emotion": "confusion",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.05,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.1,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.15,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.2,
+          "durationSec": 0.05,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.25,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.3,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.35,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.4,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.45,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.5,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.55,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.6,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.65,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.7,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.75,
+          "durationSec": 0.05,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.8,
+          "durationSec": 0.05,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.85,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.9,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 0.95,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.05,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.1,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.15,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.2,
+          "durationSec": 0.05,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.25,
+          "durationSec": 0.05,
+          "viseme": "U",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.3,
+          "durationSec": 0.05,
+          "viseme": "KGJ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.35,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.4,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.45,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.5,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.55,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.6,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.65,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 1.7,
+          "durationSec": 0.05,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.75,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.8,
+          "durationSec": 0.05,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.85,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.9,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 1.95,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        },
+        {
+          "timeSec": 2,
+          "durationSec": 0.05,
+          "viseme": "O",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.05,
+          "durationSec": 0.05,
+          "viseme": "RR",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.1,
+          "durationSec": 0.05,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.15,
+          "durationSec": 0.05,
+          "viseme": "SZ",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 2.2,
+          "durationSec": 0.05,
+          "viseme": "silencio",
+          "intensity": 0
+        }
+      ],
+      "intensity": 1
+    },
+    {
+      "id": "ep01-dlg-10",
+      "channel": "dialogo_2",
+      "characterId": "elena-adult-f",
+      "interlocutorId": "daniel",
+      "startSec": 66.55,
+      "durationSec": 0.5,
+      "text": "Daniel…",
+      "emotion": "sorpresa",
+      "lipSyncMode": "visemas_fonemas",
+      "visemeCues": [
+        {
+          "timeSec": 0,
+          "durationSec": 0.083,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.083,
+          "durationSec": 0.083,
+          "viseme": "A",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.167,
+          "durationSec": 0.083,
+          "viseme": "TDN",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.25,
+          "durationSec": 0.083,
+          "viseme": "I",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.333,
+          "durationSec": 0.083,
+          "viseme": "E",
+          "intensity": 0.85
+        },
+        {
+          "timeSec": 0.417,
+          "durationSec": 0.083,
+          "viseme": "L",
+          "intensity": 0.85
+        }
+      ],
+      "intensity": 1
+    }
+  ],
+  "updatedAt": "2026-11-30T12:30:00.000Z"
+}

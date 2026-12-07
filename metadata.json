@@ -1,0 +1,6 @@
+{
+  "name": "vizualisador 3D",
+  "description": "Visor interactivo 3D ortográfico del personaje Pedro, técnico de IntechNology (1.75 m, pose T), con uniforme detallado frente y espalda y piezas modulares editables.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
