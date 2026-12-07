@@ -1,3 +1,4 @@
+import { resolveExportDimensions } from '../export/universalExportTypes';
 import type { AnimaActionId } from '../../assets/characters';
 import type { FacialExpressionId } from '../character/pedroFaceRig';
 import type { PedroPoseId } from '../character/pedroPose';
@@ -46,7 +47,7 @@ export type VideoStageGroupId =
   | 'anatomia'
   | 'extras';
 export type VideoAspectRatioId = '16:9' | '9:16';
-export type VideoResolutionId = '720p' | '1080p';
+export type VideoResolutionId = '720p' | '1080p' | '2160p';
 export type VideoEasingId = 'suave' | 'lineal';
 export type VideoTransitionId = 'corte' | 'fundido';
 export type VideoMotionPresetId =
@@ -503,14 +504,8 @@ export function getVideoOutputDimensions(
   aspectRatio: VideoAspectRatioId,
   resolution: VideoResolutionId
 ): { width: number; height: number } {
-  if (aspectRatio === '9:16') {
-    return resolution === '1080p'
-      ? { width: 1080, height: 1920 }
-      : { width: 720, height: 1280 };
-  }
-  return resolution === '1080p'
-    ? { width: 1920, height: 1080 }
-    : { width: 1280, height: 720 };
+  // INF3.0: tabla única de tamaños (la del motor de exportación), incluida 4K UHD.
+  return resolveExportDimensions(resolution, aspectRatio);
 }
 
 export function computeSafeFrameRect(

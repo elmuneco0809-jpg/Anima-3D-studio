@@ -41,13 +41,14 @@ import {
 } from '../cinema/algoAprendiendo/algoAprendiendoTimeline';
 
 test('Universal Export presets & even dimensions across all resolutions and aspect ratios', () => {
-  assert.equal(UNIVERSAL_EXPORT_PRESETS.length, 3);
+  // INF3.0: 4K UHD añadido a petición del usuario (dic 2026)
+  assert.equal(UNIVERSAL_EXPORT_PRESETS.length, 4);
   assert.deepEqual(
     UNIVERSAL_EXPORT_PRESETS.map((p) => p.id),
-    ['rapido', 'equilibrado', 'cinematografico']
+    ['rapido', 'equilibrado', 'cinematografico', 'ultra4k']
   );
 
-  const resolutions: ExportResolutionId[] = ['480p', '720p', '1080p'];
+  const resolutions: ExportResolutionId[] = ['480p', '720p', '1080p', '2160p'];
   const aspects: ExportAspectRatioId[] = ['16:9', '9:16', '1:1'];
 
   for (const res of resolutions) {

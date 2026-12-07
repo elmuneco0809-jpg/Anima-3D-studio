@@ -9,6 +9,7 @@ import {
   type SelectedVideoCodec,
 } from './videoRecorder';
 import { exportUniversalVideo } from '../export/universalExportEngine';
+import { resolveExportDimensions } from '../export/universalExportTypes';
 import { linkExternalAbort, universalExportManager } from '../export/universalExportManager';
 
 /** Dueño de los trabajos de exportación de Narrativa Urbana en el Universal Export Manager (INF3.0). */
@@ -41,7 +42,7 @@ export interface NarrativeExportCheckpoint {
   totalScenes: number;
   updatedAt: string;
   aspectRatio: '16:9' | '9:16';
-  resolution: '720p' | '1080p';
+  resolution: '720p' | '1080p' | '2160p';
   fps: 24 | 30;
 }
 
@@ -57,12 +58,10 @@ export interface NarrativeExportProgress {
 
 export function getNarrativeOutputDimensions(
   aspectRatio: '16:9' | '9:16',
-  resolution: '720p' | '1080p'
+  resolution: '720p' | '1080p' | '2160p'
 ): { width: number; height: number } {
-  if (aspectRatio === '9:16') {
-    return resolution === '1080p' ? { width: 1080, height: 1920 } : { width: 720, height: 1280 };
-  }
-  return resolution === '1080p' ? { width: 1920, height: 1080 } : { width: 1280, height: 720 };
+  // INF3.0: tabla única de tamaños (la del motor de exportación), incluida 4K UHD.
+  return resolveExportDimensions(resolution, aspectRatio);
 }
 
 /**

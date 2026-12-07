@@ -10,8 +10,8 @@
 import type { RenderedMasterMix } from '../audio/audioMixer';
 import type { AudioSubtitleCueRef } from '../audio/audioLibrary';
 
-export type ExportModePresetId = 'rapido' | 'equilibrado' | 'cinematografico';
-export type ExportResolutionId = '480p' | '720p' | '1080p';
+export type ExportModePresetId = 'rapido' | 'equilibrado' | 'cinematografico' | 'ultra4k';
+export type ExportResolutionId = '480p' | '720p' | '1080p' | '2160p';
 export type ExportAspectRatioId = '16:9' | '9:16' | '1:1';
 export type ExportFpsOption = 24 | 30;
 export type ExportContainerExt = 'mp4' | 'webm';
@@ -90,6 +90,19 @@ export const UNIVERSAL_EXPORT_PRESETS: readonly ExportModePreset[] = [
     audioBitrateBps: 192_000,
     iphoneSafe: false,
   },
+  {
+    // INF3.0: 4K UHD real (la escena se dibuja a 3840×2160; nunca se amplía un cuadro más pequeño). Si el navegador o
+    // la GPU no pueden, la exportación lo dice (UNSUPPORTED_RESOLUTION / UNSUPPORTED_CODEC) y sugiere 1080p.
+    id: 'ultra4k',
+    label: 'Modo 4K UHD (2160p · 24/30 FPS)',
+    shortLabel: '4K UHD 2160p',
+    description: 'Máxima resolución (3840×2160). Lento y con mucha memoria: pensado para ordenador; en iPhone puede no estar disponible.',
+    resolution: '2160p',
+    defaultFps: 24,
+    videoBitrateBps: 26_000_000,
+    audioBitrateBps: 192_000,
+    iphoneSafe: false,
+  },
 ];
 
 export function getExportPresetById(id: ExportModePresetId): ExportModePreset {
@@ -99,6 +112,7 @@ export function getExportPresetById(id: ExportModePresetId): ExportModePreset {
 export function getExportPresetForResolution(res: ExportResolutionId): ExportModePreset {
   if (res === '480p') return UNIVERSAL_EXPORT_PRESETS[0]!;
   if (res === '1080p') return UNIVERSAL_EXPORT_PRESETS[2]!;
+  if (res === '2160p') return UNIVERSAL_EXPORT_PRESETS[3]!;
   return UNIVERSAL_EXPORT_PRESETS[1]!;
 }
 
@@ -113,16 +127,19 @@ export function resolveExportDimensions(
   if (aspectRatio === '9:16') {
     if (resolution === '480p') return { width: 480, height: 854 };
     if (resolution === '1080p') return { width: 1080, height: 1920 };
+    if (resolution === '2160p') return { width: 2160, height: 3840 };
     return { width: 720, height: 1280 };
   }
   if (aspectRatio === '1:1') {
     if (resolution === '480p') return { width: 480, height: 480 };
     if (resolution === '1080p') return { width: 1080, height: 1080 };
+    if (resolution === '2160p') return { width: 2160, height: 2160 };
     return { width: 720, height: 720 };
   }
   // 16:9 horizontal
   if (resolution === '480p') return { width: ensureEven(854), height: 480 };
   if (resolution === '1080p') return { width: 1920, height: 1080 };
+  if (resolution === '2160p') return { width: 3840, height: 2160 };
   return { width: 1280, height: 720 };
 }
 
@@ -309,6 +326,7 @@ export interface ExportErrorInfo {
     | 'VALIDATION_FAILED'
     | 'OUT_OF_MEMORY'
     | 'UNSUPPORTED_CODEC'
+    | 'UNSUPPORTED_RESOLUTION'
     | 'TAB_SUSPENDED'
     | 'AUDIO_REQUIRED'
     | 'AUDIO_DECODE_FAILED'

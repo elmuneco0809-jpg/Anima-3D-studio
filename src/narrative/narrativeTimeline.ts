@@ -156,7 +156,7 @@ export interface UrbanNarrativeProject {
   description: string;
   aspectRatio: '16:9' | '9:16';
   fps: 24 | 30;
-  resolution: '720p' | '1080p';
+  resolution: '720p' | '1080p' | '2160p';
   performanceProfile: UrbanPerformanceProfileId;
   characters: PersistentCharacterState[];
   scenes: NarrativeSceneBlock[];

@@ -1658,7 +1658,7 @@ export default function UrbanNarrativeDock(props: UrbanNarrativeDockProps) {
                       {ar}
                     </button>
                   ))}
-                  {(['720p', '1080p'] as const).map((res) => (
+                  {(['720p', '1080p', '2160p'] as const).map((res) => (
                     <button
                       key={res}
                       type="button"

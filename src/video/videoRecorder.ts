@@ -190,8 +190,7 @@ export async function exportTimelineVideo(
   const totalSec = Math.max(0.5, getTotalTimelineDuration(project.shots));
   const { width, height } = getVideoOutputDimensions(project.aspectRatio, project.resolution);
   const normalizedFps: ExportFpsOption = fps <= 24 ? 24 : 30;
-  const resolution: ExportResolutionId =
-    project.resolution === '1080p' ? '1080p' : project.resolution === '720p' ? '720p' : '480p';
+  const resolution: ExportResolutionId = project.resolution;
   const aspectRatio: ExportAspectRatioId =
     project.aspectRatio === '9:16' ? '9:16' : '16:9';
 

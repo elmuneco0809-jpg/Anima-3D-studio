@@ -156,6 +156,14 @@ export function selectBestMediaRecorderCodec(preferMp4 = true): MediaRecorderCod
       ffmpegConvertHint: null,
     },
     {
+      // INF3.0: Chromium sin codificador AAC sí graba H.264 + Opus en MP4. Antes caía en «video/mp4» genérico, que en
+      // Chromium mete VP9 dentro del MP4 (poco compatible con iPhone).
+      mimeType: 'video/mp4;codecs=avc1.42E01E,opus',
+      extension: 'mp4',
+      formatLabel: 'MP4 (H.264 + Opus)',
+      ffmpegConvertHint: null,
+    },
+    {
       mimeType: 'video/mp4',
       extension: 'mp4',
       formatLabel: 'MP4 nativo',
@@ -623,6 +631,48 @@ export function buildFallbackBackendChain(
  * Deterministic frame-by-frame WebCodecs export with incremental MP4/WebM muxing
  * and true packet-level multi-segment reassembly (never concatenating raw MP4/WebM files).
  */
+/**
+ * INF3.0 (4K): candidatos de códec por contenedor y tamaño, en orden de preferencia. Hasta 720p se conservan los de
+ * siempre (mismo resultado que antes); 1080p y 4K piden un perfil/nivel que admita ese tamaño de cuadro.
+ */
+export function videoCodecCandidates(
+  container: 'mp4' | 'webm',
+  vp9Supported: boolean,
+  width: number,
+  height: number
+): string[] {
+  const macroblocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+  if (container === 'mp4') {
+    if (macroblocks <= 3600) return ['avc1.42001f', 'avc1.4d001f']; // ≤ 720p: Baseline/Main 3.1
+    if (macroblocks <= 8192) return ['avc1.42001f', 'avc1.4d002a', 'avc1.640028']; // 1080p (comportamiento previo + High 4.0)
+    return ['avc1.640033', 'avc1.4d0033', 'avc1.420033']; // 4K: nivel 5.1
+  }
+  if (!vp9Supported) return ['vp8'];
+  if (macroblocks <= 8192) return ['vp09.00.10.08', 'vp8'];
+  return ['vp09.00.51.08', 'vp09.00.50.08', 'vp09.00.10.08', 'vp8'];
+}
+
+/**
+ * INF3.0 (4K): tamaño máximo que la GPU puede dibujar (WebGL `MAX_RENDERBUFFER_SIZE` y `MAX_VIEWPORT_DIMS`).
+ * `null` si no se puede consultar (sin WebGL o fuera del navegador): entonces no se bloquea.
+ */
+export function probeMaxRenderDimension(): number | null {
+  if (typeof document === 'undefined') return null;
+  try {
+    const c = document.createElement('canvas');
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return null;
+    const rb = Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 0;
+    const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | number[] | null;
+    const vpMin = vp ? Math.min(Number(vp[0]) || 0, Number(vp[1]) || 0) : 0;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    const lim = Math.min(rb || Infinity, vpMin || Infinity);
+    return Number.isFinite(lim) && lim > 0 ? lim : null;
+  } catch {
+    return null;
+  }
+}
+
 async function runWebCodecsExport(params: {
   request: UniversalExportRequest;
   backend: 'webcodecs_mp4' | 'webcodecs_webm';
@@ -700,11 +750,10 @@ async function runWebCodecsExport(params: {
   }
 
   const targetSampleRate = 48_000;
-  const videoCodecStr = isMp4
-    ? 'avc1.42001f'
-    : caps.webCodecsVp9Supported
-    ? 'vp09.00.10.08'
-    : 'vp8';
+  // INF3.0 (4K): el códec/nivel se elige según la resolución (H.264 nivel 3.1 no admite 1080p ni 4K).
+  const codecCandidates = videoCodecCandidates(isMp4 ? 'mp4' : 'webm', caps.webCodecsVp9Supported, width, height);
+  const videoCodecStr = codecCandidates[0]!;
+  let chosenVideoCodec = videoCodecStr;
 
   try {
     // 1. Configure VideoEncoder
@@ -753,7 +802,7 @@ async function runWebCodecsExport(params: {
 
     // Fallback H.264 profile if baseline 3.1 rejects >=1080p
     let chosenVideoCfg = videoConfig;
-    if (isMp4 && typeof VideoEncoder.isConfigSupported === 'function') {
+    if (typeof VideoEncoder.isConfigSupported === 'function') {
       // INF3.0 (#8): el sondeo dentro de la exportación también tiene tiempo límite y respeta la cancelación.
       const probeConfig = (cfg: VideoEncoderConfig) =>
         withTimeoutAndAbort(
@@ -768,20 +817,33 @@ async function runWebCodecsExport(params: {
               suggestedFallbackBackend: 'mediarecorder',
             })
         );
-      const check1 = await probeConfig(videoConfig);
-      if (!check1.supported) {
-        const highCfg: VideoEncoderConfig & { avc?: { format: 'avc' | 'annexb' } } = {
-          ...videoConfig,
-          codec: 'avc1.4d002a',
-        };
-        const check2 = await probeConfig(highCfg);
-        if (check2.supported) {
-          chosenVideoCfg = highCfg;
+      // Primer candidato soportado (perfil/nivel adecuados a la resolución). Si ninguno lo está, se informa: NUNCA se
+      // baja la resolución a escondidas.
+      let supportedCfg: typeof videoConfig | null = null;
+      for (const codec of codecCandidates) {
+        const cfg = { ...videoConfig, codec };
+        const check = await probeConfig(cfg);
+        if (check.supported) {
+          supportedCfg = cfg;
+          break;
         }
       }
+      if (!supportedCfg) {
+        throw new UniversalExportError({
+          state: 'recoverable_error',
+          code: 'UNSUPPORTED_CODEC',
+          message: `Este navegador no puede codificar ${isMp4 ? 'MP4 (H.264)' : 'WebM'} a ${width}×${height} (${codecCandidates.join(', ')}).${
+            width * height > 1920 * 1088 ? ' Prueba 1080p o un ordenador con Chrome, Edge o Safari recientes.' : ''
+          }`,
+          suggestedRetryPreset: width * height > 1920 * 1088 ? 'cinematografico' : 'rapido',
+          suggestedFallbackBackend: isMp4 ? 'webcodecs_webm' : 'mediarecorder',
+        });
+      }
+      chosenVideoCfg = supportedCfg;
     }
 
     videoEncoder.configure(chosenVideoCfg);
+    chosenVideoCodec = chosenVideoCfg.codec;
 
     // 2. Configure AudioEncoder (if audio present & supported)
     if (canEncodeAudio && request.masterMix) {
@@ -1115,7 +1177,8 @@ async function runWebCodecsExport(params: {
         width,
         height,
         fps,
-        videoCodec: caps.webCodecsVp9Supported ? 'V_VP9' : 'V_VP8',
+        // El códec REALMENTE configurado (puede ser VP8 de respaldo aunque el navegador anuncie VP9).
+        videoCodec: chosenVideoCodec.startsWith('vp09') ? 'V_VP9' : 'V_VP8',
         audio:
           canEncodeAudio && audioPackets.length > 0
             ? {
@@ -1130,7 +1193,7 @@ async function runWebCodecsExport(params: {
       finalBlob = muxer.finalize();
       extension = 'webm';
       mimeType = finalBlob.type || 'video/webm';
-      const vLabel = caps.webCodecsVp9Supported ? 'VP9' : 'VP8';
+      const vLabel = chosenVideoCodec.startsWith('vp09') ? 'VP9' : 'VP8';
       formatLabel =
         audioPackets.length > 0
           ? `WebM Determinista (${vLabel} + Opus)`
@@ -1546,6 +1609,16 @@ export async function exportUniversalVideo(
   const aspectRatio: ExportAspectRatioId = request.aspectRatio ?? '16:9';
   const fps: ExportFpsOption = request.fps ?? preset.defaultFps;
   const { width, height } = resolveExportDimensions(resolution, aspectRatio);
+  // INF3.0 (4K): si la GPU no puede dibujar ese tamaño, se dice ANTES de empezar (no se amplía ni se recorta).
+  const maxRenderDim = Math.max(width, height) > 1920 ? probeMaxRenderDimension() : null;
+  if (maxRenderDim !== null && Math.max(width, height) > maxRenderDim) {
+    throw new UniversalExportError({
+      state: 'recoverable_error',
+      code: 'UNSUPPORTED_RESOLUTION',
+      message: `La GPU de este dispositivo dibuja como máximo ${maxRenderDim} px por lado; ${width}×${height} no es posible aquí. Elige 1080p.`,
+      suggestedRetryPreset: 'cinematografico',
+    });
+  }
 
   const { rangeStart, rangeEnd } = resolveExportRange(request.durationSec, request.range);
   const segments = normalizeSegments(rangeStart, rangeEnd, request.segments);
@@ -2125,7 +2198,7 @@ export function createLiveCanvasRecorderSession(
       const fileName = `${opts.fileNameBase}.${extension}`;
       const objectUrl = URL.createObjectURL(blob);
       const resolution: ExportResolutionId =
-        opts.resolution ?? (opts.height >= 1080 ? '1080p' : opts.height >= 720 ? '720p' : '480p');
+        opts.resolution ?? (opts.height >= 2160 ? '2160p' : opts.height >= 1080 ? '1080p' : opts.height >= 720 ? '720p' : '480p');
       const aspectRatio: ExportAspectRatioId =
         opts.aspectRatio ?? (opts.width === opts.height ? '1:1' : opts.width < opts.height ? '9:16' : '16:9');
       const ffmpegConvertHint =

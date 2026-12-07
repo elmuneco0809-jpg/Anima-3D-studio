@@ -267,6 +267,8 @@ export const ElUltimoGolpeViewport = forwardRef<
 
     const ro = new ResizeObserver(() => {
       if (!container || !rendererRef.current || !cameraRef.current) return;
+      // Durante la exportación el lienzo tiene el tamaño de SALIDA (beginExport); no se toca hasta endExport.
+      if (exportingRef.current) return;
       const w = Math.max(320, container.clientWidth);
       const h = Math.max(200, container.clientHeight);
       cameraRef.current.aspect = w / h;
@@ -591,6 +593,7 @@ export const ElUltimoGolpeViewport = forwardRef<
       if (!renderer) throw new Error('Viewport 3D no inicializado.');
 
       const srcCanvas = renderer.domElement;
+      const prevPixelRatio = renderer.getPixelRatio();
       const durationSec = Math.max(0.5, endSec - startSec);
       const useSegments = segmented ?? durationSec > 35;
       const segments = useSegments
@@ -618,6 +621,30 @@ export const ElUltimoGolpeViewport = forwardRef<
           masterMix,
           // INF3.0: antes una mezcla vacía se convertía en video mudo sin aviso; ahora detiene con AUDIO_REQUIRED
           requireAudio: true,
+          // INF3.0 (4K): la escena se dibuja al tamaño de SALIDA (como el resto de producciones). Antes se ampliaba el
+          // lienzo de pantalla: un «1080p/4K» con el detalle de la ventana.
+          beginExport: (outW, outH) => {
+            const cam = cameraRef.current;
+            renderer.setPixelRatio(1);
+            if (cam) {
+              cam.aspect = outW / outH;
+              cam.updateProjectionMatrix();
+            }
+            renderer.setSize(outW, outH, false);
+          },
+          endExport: () => {
+            const cam = cameraRef.current;
+            const container = containerRef.current;
+            renderer.setPixelRatio(prevPixelRatio);
+            const w = Math.max(320, container?.clientWidth ?? 640);
+            const h = Math.max(200, container?.clientHeight ?? 360);
+            if (cam) {
+              cam.aspect = w / h;
+              cam.updateProjectionMatrix();
+            }
+            renderer.setSize(w, h, false);
+            renderAtTime.current(propsRef.current.timeSec);
+          },
           renderFrame: async ({ timeSec: tSec, ctx, width: outW, height: outH }) => {
             const ev = renderAtTime.current(tSec);
 

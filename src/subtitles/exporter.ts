@@ -211,7 +211,7 @@ export async function exportSubtitledVideo(params: SubtitleExportParams): Promis
       ownerId: SUBTITLE_EXPORT_OWNER_ID,
       projectId: 'subtitle_studio',
       productionLabel: `Subtitle Studio · ${project.title || 'Sin título'}`,
-      resolution: height >= 1080 ? '1080p' : height >= 720 ? '720p' : '480p',
+      resolution: height >= 2160 ? '2160p' : height >= 1080 ? '1080p' : height >= 720 ? '720p' : '480p',
       aspectRatio: width === height ? '1:1' : width < height ? '9:16' : '16:9',
       fps,
       rangeStartSec: startSec,
@@ -271,7 +271,7 @@ async function exportSubtitledVideoCore(
   if (!needsLiveVideoPlayback) {
     const normalizedFps: ExportFpsOption = fps <= 24 ? 24 : 30;
     const resolution: ExportResolutionId =
-      height >= 1080 ? '1080p' : height >= 720 ? '720p' : '480p';
+      height >= 2160 ? '2160p' : height >= 1080 ? '1080p' : height >= 720 ? '720p' : '480p';
     const aspectRatio: ExportAspectRatioId =
       width === height ? '1:1' : width < height ? '9:16' : '16:9';
 

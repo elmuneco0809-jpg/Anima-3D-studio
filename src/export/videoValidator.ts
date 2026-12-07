@@ -126,7 +126,76 @@ function iterateChildBoxes(bytes: Uint8Array, start: number, end: number): BoxSp
   return boxes;
 }
 
-function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: number): Mp4MoovAudit {
+/**
+ * INF3.0: MP4 FRAGMENTADO (fMP4). MediaRecorder de Chrome/Safari graba `moov` (con tablas vacías) + pares
+ * `moof`/`mdat`: las muestras están en `moof/traf/trun`. Antes el validador solo contaba las muestras de `moov` y
+ * rechazaba TODO MP4 grabado en vivo aunque fuera válido. Se cuentan las muestras (y la duración) por pista.
+ */
+export interface Mp4FragmentStats {
+  moofCount: number;
+  samples: Map<number, number>;
+  durationTicks: Map<number, number>;
+  /** Muestras sin duración explícita (se completan con la duración por defecto de `trex`). */
+  samplesWithoutDuration: Map<number, number>;
+}
+
+export function createMp4FragmentStats(): Mp4FragmentStats {
+  return { moofCount: 0, samples: new Map(), durationTicks: new Map(), samplesWithoutDuration: new Map() };
+}
+
+const addTo = (m: Map<number, number>, k: number, v: number) => m.set(k, (m.get(k) ?? 0) + v);
+
+/** Acumula en `stats` las muestras de una caja `moof` (contenido entre start y end). Devuelve false si está corrupta. */
+export function parseMoofBox(bytes: Uint8Array, start: number, end: number, stats: Mp4FragmentStats): boolean {
+  const children = iterateChildBoxes(bytes, start, end);
+  if (!children) return false;
+  stats.moofCount++;
+  for (const traf of children) {
+    if (traf.type !== 'traf') continue;
+    const boxes = iterateChildBoxes(bytes, traf.start + traf.headerSize, traf.end);
+    if (!boxes) return false;
+    let trackId = -1;
+    let defaultDuration: number | null = null;
+    for (const b of boxes) {
+      const bs = b.start + b.headerSize;
+      if (b.type === 'tfhd' && bs + 8 <= b.end) {
+        const flags = readU32BE(bytes, bs) & 0xffffff;
+        trackId = readU32BE(bytes, bs + 4);
+        let off = bs + 8;
+        if (flags & 0x01) off += 8; // base_data_offset
+        if (flags & 0x02) off += 4; // sample_description_index
+        if (flags & 0x08 && off + 4 <= b.end) defaultDuration = readU32BE(bytes, off);
+      } else if (b.type === 'trun' && bs + 8 <= b.end && trackId >= 0) {
+        const flags = readU32BE(bytes, bs) & 0xffffff;
+        const count = readU32BE(bytes, bs + 4);
+        let off = bs + 8;
+        if (flags & 0x01) off += 4; // data_offset
+        if (flags & 0x04) off += 4; // first_sample_flags
+        const perSample =
+          (flags & 0x100 ? 4 : 0) + (flags & 0x200 ? 4 : 0) + (flags & 0x400 ? 4 : 0) + (flags & 0x800 ? 4 : 0);
+        if (off + perSample * count > b.end) return false;
+        addTo(stats.samples, trackId, count);
+        if (flags & 0x100) {
+          let ticks = 0;
+          for (let i = 0; i < count; i++) ticks += readU32BE(bytes, off + i * perSample);
+          addTo(stats.durationTicks, trackId, ticks);
+        } else if (defaultDuration !== null) {
+          addTo(stats.durationTicks, trackId, defaultDuration * count);
+        } else {
+          addTo(stats.samplesWithoutDuration, trackId, count);
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function parseMoovBox(
+  bytes: Uint8Array,
+  contentStart: number,
+  contentEnd: number,
+  fragments: Mp4FragmentStats | null = null
+): Mp4MoovAudit {
   const result: Mp4MoovAudit = {
     validMoov: false,
     hasMvhd: false,
@@ -145,6 +214,17 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
   if (!children) {
     result.issues.push('La caja moov del MP4 contiene subcajas truncadas o con tamaños inválidos.');
     return result;
+  }
+  // fMP4: duraciones por defecto de `mvex/trex` (por pista) y duración calculada desde los fragmentos.
+  const trexDefaultDuration = new Map<number, number>();
+  let fragmentDurationSec = 0;
+  for (const child of children) {
+    if (child.type !== 'mvex') continue;
+    const mv = iterateChildBoxes(bytes, child.start + child.headerSize, child.end) ?? [];
+    for (const t of mv) {
+      const ts = t.start + t.headerSize;
+      if (t.type === 'trex' && ts + 16 <= t.end) trexDefaultDuration.set(readU32BE(bytes, ts + 4), readU32BE(bytes, ts + 12));
+    }
   }
 
   for (const child of children) {
@@ -178,6 +258,8 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
       }
 
       let handlerType = '';
+      let trackId = -1;
+      let mdhdTimescale = 0;
       let tkhdW: number | null = null;
       let tkhdH: number | null = null;
       let sampleCount = 0;
@@ -190,6 +272,8 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
         const tbEnd = tb.end;
         if (tb.type === 'tkhd') {
           const version = bytes[tbStart]!;
+          const idOffset = version === 1 ? tbStart + 20 : tbStart + 12;
+          if (idOffset + 4 <= tbEnd) trackId = readU32BE(bytes, idOffset);
           const widthOffset = version === 1 ? tbStart + 88 : tbStart + 76;
           if (widthOffset + 8 <= tbEnd) {
             const w = readU32BE(bytes, widthOffset) >>> 16;
@@ -208,7 +292,10 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
           for (const mb of mdiaBoxes) {
             const mbStart = mb.start + mb.headerSize;
             const mbEnd = mb.end;
-            if (mb.type === 'hdlr' && mbStart + 12 <= mbEnd) {
+            if (mb.type === 'mdhd' && mbStart + 24 <= mbEnd) {
+              const v = bytes[mbStart]!;
+              mdhdTimescale = readU32BE(bytes, v === 1 ? mbStart + 20 : mbStart + 12);
+            } else if (mb.type === 'hdlr' && mbStart + 12 <= mbEnd) {
               handlerType = readFourCC(bytes, mbStart + 8);
             } else if (mb.type === 'minf') {
               const minfBoxes = iterateChildBoxes(bytes, mbStart, mbEnd);
@@ -246,6 +333,19 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
         result.hasStbl = true;
       }
 
+      // fMP4: las muestras de esta pista están en los `moof` (las tablas de `moov` van vacías).
+      const fragSamples = trackId >= 0 ? fragments?.samples.get(trackId) ?? 0 : 0;
+      if (sampleCount === 0 && fragSamples > 0) {
+        sampleCount = fragSamples;
+        hasStcoOrCo64 = true; // los desplazamientos van en trun/tfhd
+        if (mdhdTimescale > 0 && fragments) {
+          const ticks =
+            (fragments.durationTicks.get(trackId) ?? 0) +
+            (fragments.samplesWithoutDuration.get(trackId) ?? 0) * (trexDefaultDuration.get(trackId) ?? 0);
+          fragmentDurationSec = Math.max(fragmentDurationSec, ticks / mdhdTimescale);
+        }
+      }
+
       if (handlerType === 'vide') {
         if (sampleCount > 0 && trackHasStbl && hasStcoOrCo64) {
           result.hasVideoTrack = true;
@@ -272,6 +372,11 @@ function parseMoovBox(bytes: Uint8Array, contentStart: number, contentEnd: numbe
   }
   if (!result.hasStbl) {
     result.issues.push('El MP4 carece de tablas de muestras completas (stbl/stsz/stco).');
+  }
+
+  // fMP4: `mvhd` suele llevar duración 0; la real es la de los fragmentos.
+  if (fragments && fragments.moofCount > 0 && (!result.durationSec || result.durationSec <= 0) && fragmentDurationSec > 0) {
+    result.durationSec = fragmentDurationSec;
   }
 
   result.validMoov =
@@ -646,10 +751,15 @@ export function inspectVideoContainerBytes(
     let mdatPayloadBytes = 0;
     let moovSpan: BoxSpan | null = null;
 
+    const fragments = createMp4FragmentStats();
     for (const box of topBoxes) {
       if (box.type === 'ftyp') hasFtyp = true;
       else if (box.type === 'moov') moovSpan = box;
-      else if (box.type === 'mdat') {
+      else if (box.type === 'moof') {
+        if (!parseMoofBox(bytes, box.start + box.headerSize, box.end, fragments)) {
+          issues.push('Un fragmento (moof) del MP4 está corrupto o truncado.');
+        }
+      } else if (box.type === 'mdat') {
         hasMdat = true;
         mdatPayloadBytes += box.end - (box.start + box.headerSize);
       }
@@ -663,7 +773,7 @@ export function inspectVideoContainerBytes(
 
     let moovAudit: Mp4MoovAudit | null = null;
     if (moovSpan) {
-      moovAudit = parseMoovBox(bytes, moovSpan.start + moovSpan.headerSize, moovSpan.end);
+      moovAudit = parseMoovBox(bytes, moovSpan.start + moovSpan.headerSize, moovSpan.end, fragments);
       issues.push(...moovAudit.issues);
     }
 
@@ -751,8 +861,10 @@ export async function inspectVideoContainerBlob(
     let moovOffset = -1;
     let moovHeader = 8;
     let moovSize = 0;
+    const fragments = createMp4FragmentStats();
 
-    while (cursor + 8 <= blob.size && guard < 1024) {
+    // fMP4 grabado en vivo: un par moof/mdat cada ~250 ms → muchas cajas de nivel superior (antes el límite era 1024).
+    while (cursor + 8 <= blob.size && guard < 500_000) {
       guard++;
       const hdr = new Uint8Array(
         await blob.slice(cursor, Math.min(blob.size, cursor + 16)).arrayBuffer()
@@ -793,6 +905,11 @@ export async function inspectVideoContainerBlob(
         moovOffset = cursor;
         moovHeader = headerSize;
         moovSize = boxSize;
+      } else if (type === 'moof' && boxSize <= 8 * 1024 * 1024) {
+        const moofBytes = new Uint8Array(await blob.slice(cursor + headerSize, cursor + boxSize).arrayBuffer());
+        if (!parseMoofBox(moofBytes, 0, moofBytes.length, fragments)) {
+          issues.push('Un fragmento (moof) del MP4 está corrupto o truncado.');
+        }
       }
       cursor += boxSize;
     }
@@ -811,7 +928,7 @@ export async function inspectVideoContainerBlob(
       const moovBytes = new Uint8Array(
         await blob.slice(moovOffset + moovHeader, moovOffset + moovSize).arrayBuffer()
       );
-      moovAudit = parseMoovBox(moovBytes, 0, moovBytes.length);
+      moovAudit = parseMoovBox(moovBytes, 0, moovBytes.length, fragments);
       issues.push(...moovAudit.issues);
     } else if (moovOffset >= 0) {
       issues.push('La caja moov del MP4 excede el tamaño estructural esperado o está vacía.');

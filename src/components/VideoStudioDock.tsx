@@ -1281,11 +1281,12 @@ export default function VideoStudioDock({
 
               <div className="space-y-1">
                 <span className="block text-xs text-slate-600">Calidad (30 fps)</span>
-                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-100">
+                <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-100">
                   {(
                     [
                       { id: '720p', label: 'HD 720p' },
                       { id: '1080p', label: 'Full HD 1080p' },
+                      { id: '2160p', label: '4K UHD' },
                     ] as const
                   ).map((opt) => (
                     <button
