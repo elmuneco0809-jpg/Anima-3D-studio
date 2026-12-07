@@ -144,7 +144,9 @@ export function createPlaticaEntradaProject(): Frecuencia404Project {
   return {
     ...base,
     id: PLATICA_ENTRADA_PROJECT_ID,
-    title: 'Plática antes de entrar · Human Presence 2.1',
+    // INF3.0 (#11): título limpio (la revisión/motores viven en PRODUCTION_DESCRIPTORS.platica_entrada); el id del
+    // proyecto NO cambia (las exportaciones guardadas se buscan por él).
+    title: 'Plática antes de entrar',
     subtitle: 'Elena y Daniel · exterior cálido · ES-MX',
     durationSec: 45,
     dialogueScript: createPlaticaEntradaDialogueScript(),

@@ -12,11 +12,11 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | 4 | Segmentos sin puntos de recuperación independientes | 🟠 | CONFIRMADO | WebCodecs (l.870) y MediaRecorder (l.1320) recorren todos los segmentos en una sola sesión de codificador/muxer; un fallo pierde todo | Segmentos codificados aparte + manifiesto + ensamblado por paquetes, o limitación documentada |
 | 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CONFIRMADO | `videoPackets`/`audioPackets` (l.660–766) en `Uint8Array` hasta l.1068; el muxer construye el Blob final → pico ≈ 2× tamaño del video | Volcar paquetes a Blob por bloques durante la codificación (memoria gestionada por el navegador) |
 | 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | CORREGIDO (etapa 21a) | `ensureCompiledAudio` l.264–277: `renderFrecuencia404MasterAudio` síncrono; si lanza, `compilingAudio` queda en true y el estado nunca se limpia | try/finally + mensaje de error; caché por firma de proyecto |
-| 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CONFIRMADO | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
+| 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CORREGIDO (etapa 23) | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
 | 8 | `VideoEncoder.isConfigSupported` sin timeout efectivo | 🟠 | CORREGIDO (etapa 21a) | sondeo de capacidades l.338 sí tiene 3 s; pero dentro de la exportación l.735 y l.741 se esperan sin timeout ni señal de cancelación | Envolver con `withTimeoutAndAbort` + señal |
 | 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | CORREGIDO (etapa 22a) | l.6323 (barra) omite `saltoMiradorActive`, `filmotecaActive`, estudios de audio; l.5638 y l.6147 omiten `saltoMiradorActive` | Derivar de un controlador único (`isHeavyWorkspaceOpen`) |
 | 10 | Audio/Voice/Music Studio no desactivan todas las producciones | 🟡 | CORREGIDO (etapa 22a) | sus `handleOpen*` no llaman `setUltimoTrenActive`/`setSaltoMiradorActive` | Controlador único |
-| 11 | Etiquetas antiguas de motor/revisión | ⚪ | CONFIRMADO | `filmotecaCatalog.ts`: Plática «Human Presence 2.1 / V2.1» (actual HP2.2 r2). Las revisiones de El Último Golpe (Rev 01 / v1.0) son históricas y correctas | Etiquetas desde una fuente única (descriptor de producción) |
+| 11 | Etiquetas antiguas de motor/revisión | ⚪ | CORREGIDO (etapa 23, Plática) | `filmotecaCatalog.ts`: Plática «Human Presence 2.1 / V2.1» (actual HP2.2 r2). Las revisiones de El Último Golpe (Rev 01 / v1.0) son históricas y correctas | Etiquetas desde una fuente única (descriptor de producción) |
 | 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CONFIRMADO | 12 rutas `'/renders/…'`: App.tsx l.1040, FinishedProductionOverlay.tsx l.30/32, subtitles/demos.ts (5), narrative/laCiudadEp01.ts (4) | Helper `publicAssetUrl()` con `import.meta.env.BASE_URL` |
 
 ## Hallazgos adicionales de la auditoría (INF3.0)
@@ -68,6 +68,14 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   Abrir otro workspace pesado pide confirmación. El render ocurre en esta pestaña: no continúa con la pestaña en
   segundo plano prolongado ni con el iPhone bloqueado (Safari suspende la página).
 - Pendiente de verificar: exportación de Video Studio (vive en App, visor principal) al cambiar de área.
+
+## Notas de corrección (etapa 23)
+- `src/cinema/productionDescriptors.ts` (id, workspace, variante, título limpio, revisión, motores, set, reparto,
+  prefijo de archivo, audio obligatorio) y `src/cinema/animaProductionBundle.ts` (`buildAnimaProductionBundle`:
+  F404 actos/tomas fijas; Voz Viva tomas por intervención; Plática plan de tomas real `describePlaticaPlan` con el
+  perfil del visor). F404 workspace: paquete ANIMA, título, prefijo y etiquetas de Plática desde el descriptor;
+  Filmoteca: Plática «Human Presence 2.2 / HP2.2 r2». El id del proyecto de Plática NO cambia (exportaciones
+  guardadas). `exportFrecuencia404AnimaBundle` se conserva (solo F404). Pruebas: `animaProductionBundle.test.ts` (2).
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).

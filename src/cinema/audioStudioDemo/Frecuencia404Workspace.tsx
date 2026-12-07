@@ -42,6 +42,8 @@ import {
 } from '../../export/exportPersistence';
 import { UniversalExportError } from '../../export/universalExportEngine';
 import { createSingleFlight } from '../../utils/singleFlight';
+import { buildAnimaProductionBundle } from '../animaProductionBundle';
+import { PRODUCTION_DESCRIPTORS, productionDisplayTitle } from '../productionDescriptors';
 import { universalExportManager, type ExportJobHandle } from '../../export/universalExportManager';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
 import {
@@ -55,7 +57,6 @@ import {
 import {
   FRECUENCIA_404_ACTS,
   createDefaultFrecuencia404Project,
-  exportFrecuencia404AnimaBundle,
   renderFrecuencia404MasterAudio,
   type EvaluatedFrecuencia404Scene,
   type Frecuencia404Project,
@@ -121,14 +122,14 @@ const VARIANT_META: Record<Frecuencia404Variant, VariantMeta> = {
     dialogueChips: true,
   },
   platica_entrada: {
-    filePrefix: 'platica_antes_de_entrar_hp21',
+    filePrefix: PRODUCTION_DESCRIPTORS.platica_entrada.filePrefix,
     createProject: createPlaticaEntradaProject,
     evaluateScene: evaluatePlaticaEntradaScene,
     productionKind: 'custom',
-    title: '«Plática antes de entrar» · Human Presence 2.1',
+    title: productionDisplayTitle(PRODUCTION_DESCRIPTORS.platica_entrada),
     idleSubtitle: '~55 s · Elena y Daniel · rostro integrado, miradas, manos y voz 2.0 ES-MX',
-    masterName: 'Plática antes de entrar — Mezcla Master (Human Presence 2.1)',
-    tags: ['platica-entrada', 'human-presence-2-1', 'voice-engine-2', 'master'],
+    masterName: 'Plática antes de entrar — Mezcla Master (Human Presence 2.2)',
+    tags: ['platica-entrada', 'human-presence-2-2', 'voice-engine-2', 'master'],
     subtitlesTitle: 'Subtítulos · Plática antes de entrar',
     highlight: [8.5, 30],
     defaultRange: 'full',
@@ -416,7 +417,8 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
 
   const handleDownloadAnimaBundle = async () => {
     const compiled = await ensureCompiledAudio();
-    const bundle = exportFrecuencia404AnimaBundle(project, compiled.subtitleCues);
+    // INF3.0 (#7): escena del paquete según el descriptor de ESTA producción (set, reparto, tomas, efectos)
+    const bundle = buildAnimaProductionBundle(PRODUCTION_DESCRIPTORS[variant], project, compiled);
     downloadJsonFile(bundle, `${filePrefix}_anima_audio_bundle.json`);
     setStatusMessage('Paquete ANIMA 3D Studio exportado (JSON independiente).');
   };

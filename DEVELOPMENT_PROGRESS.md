@@ -2,11 +2,12 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~35 %
+- **Avance estimado INF3.0:** ~45 %
 - **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; **22a controlador de
-  workspaces** (#1, #2, #9, #10, A-02 corregidos; exportación sobrevive al cambio de área — verificado en navegador).
+  workspaces** (#1, #2, #9, #10, A-02 corregidos; exportación sobrevive al cambio de área — verificado en navegador);
+  **23 descriptores de producción + ANIMA por producción** (#7, #11).
 - **Pendiente:** #21 resto (memoria #5, segmentos #4 o limitación, Subtitle Studio/Narrativa al gestor, A-03);
-  #22 resto (Video Studio al cambiar de área; prueba móvil); #23 descriptor ANIMA por producción (#7, #11);
+  #22 resto (Video Studio al cambiar de área; prueba móvil);
   #24 Centro de Exportación (lista de trabajos del gestor, terminados con reproductor/descarga/compartir/borrar con
   confirmación, historial, otras salidas, diagnóstico; «Exportar sin audio» explícito para producciones),
   Filmoteca 2.0, móvil, BASE_URL (#12); #25 pruebas reales + informes + ZIP.
@@ -14,11 +15,12 @@
   `src/App.tsx` (estado único, shims, confirmaciones, ranuras), `src/workspaces/EstudioWorkspace.tsx`
   (`isCinemaProductionActive`), `scripts/navQa/exportSurvivesNavigation.cjs`.
 - **Errores abiertos:** ninguno crítico conocido. Altos: #4, #5, #7.
-- **Última prueba:** tsc OK; suite 396/396; vite build OK; navegador: exportación de Plática sobrevive a «Inicio»
-  (completed, 12.0 MB, audio) (dic-07).
-- **Siguiente acción exacta:** #23 — `src/cinema/productionDescriptor.ts` (id, título, revisión/etiqueta de motor,
-  set, reparto, actos, tomas, SFX, prefijo de archivo) para las 3 variantes de F404 y uso en
-  `exportFrecuencia404AnimaBundle` + `VARIANT_META` + `filmotecaCatalog` (corrige #7 y #11).
+- **Última prueba:** tsc OK; suite 398/398 (dic-07, tras 23); navegador 22a OK.
+- **Siguiente acción exacta:** #24 — (1) BASE_URL: helper `publicAssetUrl()` en `src/utils/publicAssetUrl.ts` y
+  sustituir las 12 rutas `'/renders/…'` (#12) + prueba; (2) Centro de Exportación en `ExportarWorkspace.tsx`:
+  sección «Trabajos» leyendo `useExportJobs()` (activos con progreso/velocidad/ETA/cancelar con confirmación;
+  terminados/historial; descargar/compartir/borrar con confirmación vía `exportPersistence`).
+
 
 ---
 # Historial (no borrar)
