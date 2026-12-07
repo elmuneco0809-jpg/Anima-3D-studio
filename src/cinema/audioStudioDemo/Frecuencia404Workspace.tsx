@@ -461,8 +461,8 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
         {
           ownerId: EXPORT_OWNER_ID,
           projectId: project.id,
-          productionLabel: meta.title,
-          revision: variant,
+          productionLabel: PRODUCTION_DESCRIPTORS[variant].title,
+          revision: PRODUCTION_DESCRIPTORS[variant].revisionLabel,
           resolution: preset.resolution,
           aspectRatio: exportAspect,
           fps: preset.defaultFps,

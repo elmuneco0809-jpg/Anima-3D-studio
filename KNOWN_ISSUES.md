@@ -17,7 +17,7 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | CORREGIDO (etapa 22a) | l.6323 (barra) omite `saltoMiradorActive`, `filmotecaActive`, estudios de audio; l.5638 y l.6147 omiten `saltoMiradorActive` | Derivar de un controlador único (`isHeavyWorkspaceOpen`) |
 | 10 | Audio/Voice/Music Studio no desactivan todas las producciones | 🟡 | CORREGIDO (etapa 22a) | sus `handleOpen*` no llaman `setUltimoTrenActive`/`setSaltoMiradorActive` | Controlador único |
 | 11 | Etiquetas antiguas de motor/revisión | ⚪ | CORREGIDO (etapa 23, Plática) | `filmotecaCatalog.ts`: Plática «Human Presence 2.1 / V2.1» (actual HP2.2 r2). Las revisiones de El Último Golpe (Rev 01 / v1.0) son históricas y correctas | Etiquetas desde una fuente única (descriptor de producción) |
-| 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CONFIRMADO | 12 rutas `'/renders/…'`: App.tsx l.1040, FinishedProductionOverlay.tsx l.30/32, subtitles/demos.ts (5), narrative/laCiudadEp01.ts (4) | Helper `publicAssetUrl()` con `import.meta.env.BASE_URL` |
+| 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CORREGIDO (etapa 24a) | 12 rutas `'/renders/…'`: App.tsx l.1040, FinishedProductionOverlay.tsx l.30/32, subtitles/demos.ts (5), narrative/laCiudadEp01.ts (4) | Helper `publicAssetUrl()` con `import.meta.env.BASE_URL` |
 
 ## Hallazgos adicionales de la auditoría (INF3.0)
 | ID | Problema | Sev. | Estado | Notas |
@@ -76,6 +76,18 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   perfil del visor). F404 workspace: paquete ANIMA, título, prefijo y etiquetas de Plática desde el descriptor;
   Filmoteca: Plática «Human Presence 2.2 / HP2.2 r2». El id del proyecto de Plática NO cambia (exportaciones
   guardadas). `exportFrecuencia404AnimaBundle` se conserva (solo F404). Pruebas: `animaProductionBundle.test.ts` (2).
+
+## Notas de corrección (etapa 24a)
+- #12: `src/utils/publicAssetUrl.ts` (+test que además impide nuevas rutas `'/renders|/assets/…'` sin el helper);
+  12 rutas migradas. Build `--base ./`: 0 cadenas `"/renders/` en el bundle.
+- A-04 (nuevo, ⚪): `narrative/laCiudadEp01.ts` referencia `renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.mp4`,
+  que no existe en `public/renders` (preexistente; no se inventa el archivo).
+- Centro de Exportación: `src/export/ExportJobsPanel.tsx` (trabajos activos con progreso, cuadros, tiempo,
+  velocidad, ETA, «Ver producción», «Cancelar…» con confirmación; historial con estado real, archivo, formato,
+  audio, error, descargar/compartir si el archivo está en memoria) dentro de Exportar → Salidas;
+  `ActiveExportIndicator` global (cualquier área). Prueba de navegador `scripts/navQa/exportCenterCancel.cjs`:
+  Voz Viva → indicador visible → trabajo activo en Exportar (720p 16:9 24 fps, 14 %) → confirmación con % → estado
+  `cancelled`, motivo «Cancelado por el usuario desde el Centro de Exportación» → ranura liberada; sin errores.
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).

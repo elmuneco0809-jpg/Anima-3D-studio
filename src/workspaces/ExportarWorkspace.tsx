@@ -44,6 +44,7 @@ import type {
   UniversalExportResult,
 } from '../export/universalExportTypes';
 import { UniversalExportResultPanel } from '../export/UniversalExportResultPanel';
+import { ExportJobsPanel } from '../export/ExportJobsPanel';
 
 export interface ExportarWorkspaceProps {
   isDesktop: boolean;
@@ -59,6 +60,8 @@ export interface ExportarWorkspaceProps {
   onExportActiveProjectJson: () => void;
   onExportVideoScriptJson: () => void;
   onExportAnimaBundle: () => void;
+  /** INF3.0: volver a la producción dueña de un trabajo de exportación (revela el workspace retenido). */
+  onOpenExportOwner?: (ownerId: string) => void;
   onOpenSubtitlesExport: () => void;
   onOpenVideoStudio: () => void;
   onOpenActionCinema?: () => void;
@@ -78,6 +81,7 @@ export default function ExportarWorkspace({
   onExportActiveProjectJson,
   onExportVideoScriptJson,
   onExportAnimaBundle,
+  onOpenExportOwner,
   onOpenSubtitlesExport,
   onOpenVideoStudio,
   onOpenActionCinema,
@@ -282,6 +286,10 @@ export default function ExportarWorkspace({
 
         {activeTab === 'salidas' ? (
           <>
+            {/* INF3.0: trabajos centrales (Universal Export Manager): activos + historial */}
+            <div className="rounded-2xl border border-slate-700/60 bg-[#0b1220] text-slate-100 p-4">
+              <ExportJobsPanel onOpenOwner={onOpenExportOwner} />
+            </div>
             {/* Featured Profile: LISTO PARA PUBLICAR */}
             <section className="rounded-2xl border border-orange-500/40 bg-white dark:bg-[#111827] p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

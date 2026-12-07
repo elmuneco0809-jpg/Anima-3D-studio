@@ -18,6 +18,7 @@ import {
   HORMIGA_PROD_SRT_URL,
   HORMIGA_PROD_SUBTITLES_JSON_URL,
 } from '../../assets/micro/hormigaProduction01';
+import { publicAssetUrl } from '../utils/publicAssetUrl';
 
 export interface FinishedProductionOverlayProps {
   onClose: () => void;
@@ -27,9 +28,9 @@ export interface FinishedProductionOverlayProps {
   onOpenMicroProduction?: () => void;
 }
 
-const ROMAN_SRT_URL = '/renders/Archivo_Insolito_El_Imperio_Romano_y_el_Jabon_9x16.srt';
+const ROMAN_SRT_URL = publicAssetUrl('/renders/Archivo_Insolito_El_Imperio_Romano_y_el_Jabon_9x16.srt');
 const ROMAN_PROJECT_JSON_URL =
-  '/renders/Archivo_Insolito_El_Imperio_Romano_y_el_Jabon.project.json';
+  publicAssetUrl('/renders/Archivo_Insolito_El_Imperio_Romano_y_el_Jabon.project.json');
 
 export default function FinishedProductionOverlay({
   onClose,

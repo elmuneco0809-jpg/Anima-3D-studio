@@ -2,10 +2,11 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~45 %
+- **Avance estimado INF3.0:** ~55 %
 - **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; **22a controlador de
   workspaces** (#1, #2, #9, #10, A-02 corregidos; exportación sobrevive al cambio de área — verificado en navegador);
-  **23 descriptores de producción + ANIMA por producción** (#7, #11).
+  **23 descriptores de producción + ANIMA por producción** (#7, #11); **24a** BASE_URL (#12) + Centro de
+  Exportación (panel de trabajos + indicador global), verificados en navegador.
 - **Pendiente:** #21 resto (memoria #5, segmentos #4 o limitación, Subtitle Studio/Narrativa al gestor, A-03);
   #22 resto (Video Studio al cambiar de área; prueba móvil);
   #24 Centro de Exportación (lista de trabajos del gestor, terminados con reproductor/descarga/compartir/borrar con
@@ -15,11 +16,12 @@
   `src/App.tsx` (estado único, shims, confirmaciones, ranuras), `src/workspaces/EstudioWorkspace.tsx`
   (`isCinemaProductionActive`), `scripts/navQa/exportSurvivesNavigation.cjs`.
 - **Errores abiertos:** ninguno crítico conocido. Altos: #4, #5, #7.
-- **Última prueba:** tsc OK; suite 398/398 (dic-07, tras 23); navegador 22a OK.
-- **Siguiente acción exacta:** #24 — (1) BASE_URL: helper `publicAssetUrl()` en `src/utils/publicAssetUrl.ts` y
-  sustituir las 12 rutas `'/renders/…'` (#12) + prueba; (2) Centro de Exportación en `ExportarWorkspace.tsx`:
-  sección «Trabajos» leyendo `useExportJobs()` (activos con progreso/velocidad/ETA/cancelar con confirmación;
-  terminados/historial; descargar/compartir/borrar con confirmación vía `exportPersistence`).
+- **Última prueba:** tsc OK; suite 400/400; build OK; navegador: exportCenterCancel OK (dic-07, tras 24a).
+- **Siguiente acción exacta:** #21 memoria (#5): en `runWebCodecsExport` (`universalExportEngine.ts` ≈l.700–770)
+  volcar los paquetes `Uint8Array` a bloques `Blob` cada ~8 MB (memoria gestionada por el navegador) y que los
+  muxers lean de esos bloques; #4 documentar limitación de segmentos si no es viable. Después #25 (exportaciones
+  reales + ffprobe + tiempos + informes + ZIP) y capturas móviles (iPhone 11 vertical/horizontal).
+
 
 
 ---

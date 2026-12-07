@@ -13,6 +13,7 @@ import {
 import { createCaptionFromText, nextSubtitleId } from './parsers';
 import { applyKeywordRulesToProject, createDefaultKeywordRules } from './keywordDetector';
 import { buildHormigaSubtitleProject } from '../../assets/micro/hormigaProduction01';
+import { publicAssetUrl } from '../utils/publicAssetUrl';
 
 export type SubtitleDemoId =
   | 'demo_a_ciencia'
@@ -179,7 +180,7 @@ export function createSubtitleDemoProject(demoId: SubtitleDemoId): SubtitleProje
       media: {
         kind: 'audio',
         name: 'la_ciudad_ep01_audio.mp3 (Referencia documental)',
-        srcUrl: '/renders/la_ciudad_ep01_audio.mp3',
+        srcUrl: publicAssetUrl('/renders/la_ciudad_ep01_audio.mp3'),
         origin: 'pedro_3d',
         width: 720,
         height: 1280,
@@ -239,7 +240,7 @@ export function createSubtitleDemoProject(demoId: SubtitleDemoId): SubtitleProje
       media: {
         kind: 'audio',
         name: 'imperio_romano_jabon_audio.mp3',
-        srcUrl: '/renders/imperio_romano_jabon_audio.mp3',
+        srcUrl: publicAssetUrl('/renders/imperio_romano_jabon_audio.mp3'),
         origin: 'pedro_3d',
         width: 720,
         height: 1280,
@@ -445,7 +446,7 @@ export function createSubtitleDemoProject(demoId: SubtitleDemoId): SubtitleProje
       media: {
         kind: 'audio',
         name: 'la_ciudad_ep01_audio.mp3',
-        srcUrl: '/renders/la_ciudad_ep01_audio.mp3',
+        srcUrl: publicAssetUrl('/renders/la_ciudad_ep01_audio.mp3'),
         origin: 'pedro_3d',
         width: 720,
         height: 1280,
@@ -556,7 +557,7 @@ export function createSubtitleDemoProject(demoId: SubtitleDemoId): SubtitleProje
       media: {
         kind: 'audio',
         name: 'imperio_romano_jabon_audio.mp3',
-        srcUrl: '/renders/imperio_romano_jabon_audio.mp3',
+        srcUrl: publicAssetUrl('/renders/imperio_romano_jabon_audio.mp3'),
         origin: 'pedro_3d',
         width: 720,
         height: 1280,
@@ -647,7 +648,7 @@ export function createSubtitleDemoProject(demoId: SubtitleDemoId): SubtitleProje
     media: {
       kind: 'audio',
       name: 'la_ciudad_ep01_audio.mp3',
-      srcUrl: '/renders/la_ciudad_ep01_audio.mp3',
+      srcUrl: publicAssetUrl('/renders/la_ciudad_ep01_audio.mp3'),
       origin: 'pedro_3d',
       width: 720,
       height: 1280,

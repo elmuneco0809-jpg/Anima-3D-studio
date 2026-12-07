@@ -33,16 +33,17 @@ import {
   type SceneCharacterOverride,
   type UrbanNarrativeProject,
 } from './narrativeTimeline';
+import { publicAssetUrl } from '../utils/publicAssetUrl';
 
 export const LA_CIUDAD_EP01_ID = 'la_ciudad_ep01' as const;
 export const LA_CIUDAD_EP01_DURATION_SEC = 78.0;
-export const LA_CIUDAD_EP01_AUDIO_URL = '/renders/la_ciudad_ep01_audio.mp3';
+export const LA_CIUDAD_EP01_AUDIO_URL = publicAssetUrl('/renders/la_ciudad_ep01_audio.mp3');
 export const LA_CIUDAD_EP01_VIDEO_URL =
-  '/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.mp4';
+  publicAssetUrl('/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.mp4');
 export const LA_CIUDAD_EP01_SRT_URL =
-  '/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.srt';
+  publicAssetUrl('/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.srt');
 export const LA_CIUDAD_EP01_PROJECT_JSON_URL =
-  '/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.project.json';
+  publicAssetUrl('/renders/Archivo_Insolito_La_Ciudad_Que_Nunca_Duerme_EP01.project.json');
 
 interface ShotSpec {
   id: string;

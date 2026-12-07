@@ -33,7 +33,10 @@ import {
 } from './projects/projectManager';
 import {
   EXPORTING_WORKSPACES,
+  STUDIO_WORKSPACE_IDS,
+  WORKSPACE_HOME_AREA,
   isWorkspaceMounted,
+  openWorkspace,
   planWorkspaceSwitch,
   releaseFinishedExports,
   setWorkspaceActive,
@@ -44,6 +47,7 @@ import {
 import { universalExportManager } from './export/universalExportManager';
 import { useExportJobs } from './export/useExportManager';
 import { RetainedWorkspaceSlot } from './ui/RetainedWorkspaceSlot';
+import { ActiveExportIndicator } from './export/ExportJobsPanel';
 import UnifiedNavShell from './ui/UnifiedNavShell';
 import UniversalInspector from './ui/UniversalInspector';
 import InicioWorkspace from './workspaces/InicioWorkspace';
@@ -424,6 +428,7 @@ import { useFacialLabController } from './facial/useFacialLabController';
 import { useFlightLabController } from './flight/useFlightLabController';
 import { LOCOMOTION_VALIDATION_PRESETS } from './locomotion';
 import { useLocomotionLabController } from './locomotion/useLocomotionLabController';
+import { publicAssetUrl } from './utils/publicAssetUrl';
 
 function createInitialHouseCompanions(): HouseCompanionsMap {
   return {
@@ -1051,7 +1056,7 @@ export default function App() {
     romanAudioLoadingRef.current = true;
     setAudioLoading(true);
     setAudioError(null);
-    const urls = ['/renders/imperio_romano_jabon_audio.mp3'];
+    const urls = [publicAssetUrl('/renders/imperio_romano_jabon_audio.mp3')];
     try {
       let blob: Blob | null = null;
       for (const u of urls) {
@@ -5726,6 +5731,23 @@ export default function App() {
     setActiveArea('taller');
   }, []);
 
+  /** INF3.0: «Ver producción» desde el Centro de Exportación / indicador global. */
+  const handleOpenExportOwner = useCallback(
+    (ownerId: string) => {
+      if (ownerId === 'videoStudio') {
+        setActiveArea('estudio');
+        handleSelectSection('video');
+        return;
+      }
+      if ((STUDIO_WORKSPACE_IDS as readonly string[]).includes(ownerId)) {
+        // Revelar sin remontar: el workspace retenido pasa a visible en su misma ranura.
+        setWorkspaceState((st) => openWorkspace(st, ownerId as StudioWorkspaceId, isOwnerExporting));
+        setActiveArea(WORKSPACE_HOME_AREA[ownerId as StudioWorkspaceId]);
+      }
+    },
+    [handleSelectSection, isOwnerExporting]
+  );
+
   const handleSelectArea = useCallback(
     (area: StudioAreaId) => {
       setActiveArea(area);
@@ -6376,6 +6398,7 @@ export default function App() {
           }}
           onExportVideoScriptJson={handleExportVideoScriptJson}
           onExportAnimaBundle={handleExportAnimaBundle}
+          onOpenExportOwner={handleOpenExportOwner}
           onOpenSubtitlesExport={() => {
             setPlanetStudioActive(false);
             setFilmotecaActive(false);
@@ -6899,6 +6922,9 @@ export default function App() {
         onCommitElementMove={handleCommitElementMove}
         onCommitSurfacePlacement={handleCommitSurfacePlacement}
       />
+      )}
+      {!isNarrativeRenderMode && !isHeadlessCaptureMode && activeArea !== 'exportar' && (
+        <ActiveExportIndicator onOpen={() => handleSelectArea('exportar')} />
       )}
       {/* INF3.0 #22: ranuras estables de las producciones cinematográficas. Visibles cuando están activas; retenidas
           (montadas y ocultas) mientras poseen una exportación en curso, aunque el usuario cambie de área. */}
