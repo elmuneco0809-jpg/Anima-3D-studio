@@ -52,6 +52,8 @@ export function limbToneFor(complexion: HumanComplexionId, opts: { feminine: boo
 }
 
 const bump = (p: LimbAnatomyParams, k: number) => 1 + k * p.tone * (1 - 0.5 * p.softness);
+/** r4: grasa (0..1) desde la blandura: con grasa las articulaciones se acolchan (tobillo, rodilla, muñeca menos finos). */
+const padK = (p: LimbAnatomyParams) => Math.max(0, Math.min(1, (p.softness - 0.3) / 0.6));
 
 /** Brazo (hombro → codo). r = radio del brazo; fr = radio del antebrazo; len = largo. */
 export function upperArmRings(p: LimbAnatomyParams, r: number, fr: number, len: number): LoftRing[] {
@@ -83,8 +85,8 @@ export function forearmRings(p: LimbAnatomyParams, fr: number, len: number): Lof
   const s = p.side;
   return [
     // Muñeca ovalada (radio y cúbito), más estrecha que el antebrazo.
-    { y: -len, rx: fr * 0.62, rz: fr * 0.78, planarity: 0.84 },
-    { y: -len * 0.82, rx: fr * 0.66, rz: fr * 0.8, planarity: 0.86 },
+    { y: -len, rx: fr * (0.62 + 0.05 * padK(p)), rz: fr * (0.78 + 0.03 * padK(p)), planarity: 0.84 },
+    { y: -len * 0.82, rx: fr * (0.66 + 0.06 * padK(p)), rz: fr * (0.8 + 0.04 * padK(p)), planarity: 0.86 },
     // Mitad: los músculos se vuelven tendones.
     { y: -len * 0.52, rx: fr * 0.84, rz: fr * 0.88, frontScale: bump(p, 0.03), planarity: 0.88 },
     // Braquiorradial y flexores: el antebrazo es más grueso cerca del codo (y algo hacia fuera).
@@ -100,7 +102,7 @@ export function thighRings(p: LimbAnatomyParams, tr: number, cr: number, len: nu
   const med = -s; // dirección medial (hacia la otra pierna)
   return [
     // Rodilla: más ancha que profunda (cóndilos).
-    { y: -len, rx: cr * 1.04, rz: cr * 0.98, planarity: 0.9 },
+    { y: -len, rx: cr * (1.04 + 0.07 * padK(p)), rz: cr * (0.98 + 0.05 * padK(p)), planarity: 0.9 },
     // Vasto medial («lágrima» interna sobre la rodilla).
     { y: -len * 0.9, rx: cr * 1.12, rz: cr * 1.04, offsetX: med * cr * 0.06 * bump(p, 0.5), frontScale: bump(p, 0.04), planarity: 0.9 },
     { y: -len * 0.74, rx: tr * 0.8, rz: tr * 0.8, offsetX: med * tr * 0.04, frontScale: bump(p, 0.07), backScale: bump(p, 0.04), planarity: 0.9 },
@@ -119,9 +121,9 @@ export function shinRings(p: LimbAnatomyParams, cr: number, len: number): LoftRi
   const med = -p.side;
   return [
     // Tobillo: maléolos (ancho lateral) y tendón de Aquiles.
-    { y: -len, rx: cr * 0.64, rz: cr * 0.62, planarity: 0.88 },
-    { y: -len * 0.86, rx: cr * 0.58, rz: cr * 0.6, offsetZ: -cr * 0.03, planarity: 0.88 },
-    { y: -len * 0.62, rx: cr * 0.74, rz: cr * 0.74, backScale: bump(p, 0.06), frontScale: 0.95, planarity: 0.88 },
+    { y: -len, rx: cr * (0.64 + 0.05 * padK(p)), rz: cr * (0.62 + 0.04 * padK(p)), planarity: 0.88 },
+    { y: -len * 0.86, rx: cr * (0.58 + 0.08 * padK(p)), rz: cr * (0.6 + 0.07 * padK(p)), offsetZ: -cr * 0.03, planarity: 0.88 },
+    { y: -len * 0.62, rx: cr * (0.74 + 0.07 * padK(p)), rz: cr * (0.74 + 0.06 * padK(p)), backScale: bump(p, 0.06), frontScale: 0.95, planarity: 0.88 },
     // Gemelos: el vientre medial baja más que el lateral; la tibia es plana delante.
     { y: -len * 0.38, rx: cr * 0.92, rz: cr * 0.86, backScale: bump(p, 0.32), frontScale: 0.9, offsetX: med * cr * 0.04, planarity: 0.88 },
     { y: -len * 0.2, rx: cr * 1.0, rz: cr * 0.9, backScale: bump(p, 0.34), frontScale: 0.9, offsetX: med * cr * 0.02, planarity: 0.9 },

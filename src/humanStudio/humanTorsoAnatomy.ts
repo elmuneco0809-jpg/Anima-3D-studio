@@ -160,6 +160,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   // r2: el glúteo (polo inferior incluido) ya se aplica igual al tronco y al muslo: el anillo solo contiene la parte
   // trasera alta del muslo (≈1.06·r con su pliegue), sin el inflado previo que dejaba un escalón en la prenda.
   const gluteFoldBack = (P.thighR * 1.06) / ellipseAtThigh;
+  const trochRx = Math.max(P.pelvisW * (0.505 + 0.6 * base.hipShelf), thighOuter(1.14));
   const keys: LoftRing[] = [
     {
       y: crotchY,
@@ -174,22 +175,27 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       y: crotchY + pelvisH * 0.2,
       rx: Math.max(P.pelvisW * 0.475, thighOuter(1.1)),
       rz: P.pelvisD * 0.48,
+      // r4: la ingle sube gradual del muslo al bajo vientre (antes 2 cm de escalón en 4 cm: línea de «calzón»)
+      frontScale: 0.94,
       backScale: Math.max(1, (gluteFoldBack * 0.98) / (P.pelvisD * 0.48)),
       planarity: 0.9,
     },
     // Trocánter (cadera más ancha); en mujeres la cadera sigue ancha más arriba
     {
       y: -pelvisH * 0.08,
-      rx: Math.max(P.pelvisW * (0.505 + 0.6 * base.hipShelf), thighOuter(1.14)),
+      rx: trochRx,
       rz: P.pelvisD * 0.5,
       offsetZ: -P.pelvisD * 0.015,
       planarity: 0.9,
     },
-    { y: pelvisH * 0.24, rx: P.pelvisW * (0.48 + 0.01 * f) * loveHandles, rz: P.pelvisD * 0.48, planarity: 0.9 },
+    // r4: el glúteo medio rellena el costado entre el trocánter y la cresta ilíaca. Antes, en hombres (cadera = muslo,
+    // más ancho que la pelvis ósea) el contorno caía 3.4 cm en 6 cm justo encima de la cadera: una «repisa» con forma
+    // de calzón. Ahora baja gradual hasta la cintura.
+    { y: pelvisH * 0.24, rx: Math.max(P.pelvisW * (0.48 + 0.01 * f) * loveHandles, trochRx * 0.93), rz: P.pelvisD * 0.48, planarity: 0.9 },
     // Bajo vientre / cresta ilíaca → cintura
     {
       y: T(0.06),
-      rx: lerp(P.pelvisW * 0.47, waistRx, 0.55) * loveHandles,
+      rx: Math.max(lerp(P.pelvisW * 0.47, waistRx, 0.55) * loveHandles, lerp(trochRx * 0.86, waistRx, 0.25)),
       rz: lerp(P.pelvisD * 0.47, P.waistD * 0.5, 0.55),
       backScale: 1 - 0.09 * lordosis,
       planarity: 0.9,
@@ -805,19 +811,20 @@ export function torsoReliefAt(R: TorsoRelief, x: number, y: number, z: number, l
       const v = y - T(0.67);
       const vy = v > 0 ? v / (0.13 * H) : v / (0.075 * H);
       const r2 = ((ax - cx) / (R.chestRx * 0.52)) ** 2 + vy * vy;
-      if (r2 < 1) mass += front * ma * 0.016 * sizeK * Math.pow(1 - r2, v < 0 ? 0.9 : 1.6);
+      // r4: 1.6 → 2.4 cm a músculo 1 (pectoral de culturista ≈ 3–4 cm sobre la caja torácica)
+      if (r2 < 1) mass += front * ma * 0.024 * sizeK * Math.pow(1 - r2, v < 0 ? 0.9 : 1.6);
     }
     // Dorsales: ensanchan la espalda bajo la axila (forma en «V»)
     if (uy > 0.3 && uy < 0.8) {
       const lat = smoothstep(0.35, 0.85, nx) * (1 - smoothstep(0.2, 0.6, nz));
       const vy = (y - T(0.56)) / (0.16 * H);
-      if (lat > 0 && vy * vy < 1) mass += lat * ma * 0.012 * (D.feminine ? 0.55 : 1) * sizeK * (1 - vy * vy) ** 1.5;
+      if (lat > 0 && vy * vy < 1) mass += lat * ma * 0.02 * (D.feminine ? 0.55 : 1) * sizeK * (1 - vy * vy) ** 1.5;
     }
     // Erectores de la columna (zona lumbar, dos columnas)
     if (back > 0 && uy > -0.15 && uy < 0.55) {
       const vy = (y - T(0.18)) / (y > T(0.18) ? 0.3 * H : 0.22 * H);
       const r2 = ((ax - 0.042) / 0.034) ** 2 + vy * vy;
-      if (r2 < 1) mass += back * ma * 0.006 * sizeK * (1 - r2) ** 1.5;
+      if (r2 < 1) mass += back * ma * 0.009 * sizeK * (1 - r2) ** 1.5;
     }
     // Trapecio (de la nuca al hombro)
     if (uy > 0.78) {
@@ -825,7 +832,7 @@ export function torsoReliefAt(R: TorsoRelief, x: number, y: number, z: number, l
       const vy = (y - T(0.92)) / (0.12 * H);
       const r2 = ((ax - cx) / (R.neckR * 1.6)) ** 2 + vy * vy;
       const up = 1 - smoothstep(0.3, 0.8, nz);
-      if (r2 < 1 && up > 0) mass += up * ma * 0.011 * (D.feminine ? 0.5 : 1) * sizeK * (1 - r2) ** 1.5;
+      if (r2 < 1 && up > 0) mass += up * ma * 0.017 * (D.feminine ? 0.5 : 1) * sizeK * (1 - r2) ** 1.5;
     }
   }
   if (front > 0) {

@@ -67,7 +67,9 @@ export function bodyDefinitionFrom(i: {
   const age = (1 - 0.85 * c) * (1 - 0.45 * s);
   return {
     ...i,
-    muscleAmp: clamp(0.3 + 1.1 * (i.muscle - 1), 0, 1.3) * (i.feminine ? 0.72 : 1) * (1 - 0.7 * c) * (1 - 0.3 * s),
+    // r4: pendiente 1.1 → 1.6: con masa magra alta (1.80 m / 100 kg / 10 % → músculo ≈ 1.4) los vientres musculares
+    // se ven de verdad (antes casi igual que un cuerpo promedio).
+    muscleAmp: clamp(0.3 + 1.6 * (i.muscle - 1), 0, 1.6) * (i.feminine ? 0.72 : 1) * (1 - 0.7 * c) * (1 - 0.3 * s),
     definition: (1 - smooth(defLo, defHi, bf)) * age,
     absVisibility: (1 - smooth(absLo, absHi, bf)) * age * clamp(0.55 + 0.6 * (i.muscle - 0.85), 0.3, 1),
     fatAmp: clamp((i.fatRatio - 1) * 0.6, 0, 1.2),
@@ -104,15 +106,20 @@ const P = Math.PI;
 const LIMBS: Record<LimbKind, LimbSpec> = {
   upperArm: {
     muscles: [
-      { u: 0.08, phi: 0.55, su: 0.26, sphi: 0.75, a: 0.1 }, // deltoides anterior
-      { u: 0.1, phi: 1.55, su: 0.3, sphi: 0.8, a: 0.13 }, // deltoides medio
-      { u: 0.1, phi: 2.5, su: 0.26, sphi: 0.75, a: 0.08 }, // deltoides posterior
-      { u: 0.55, phi: -0.1, su: 0.34, sphi: 0.8, a: 0.16 }, // bíceps
-      { u: 0.42, phi: -2.7, su: 0.36, sphi: 0.7, a: 0.1 }, // tríceps (cabeza larga)
-      { u: 0.36, phi: 2.45, su: 0.3, sphi: 0.6, a: 0.11 }, // tríceps (cabeza lateral)
+      { u: 0.08, phi: 0.55, su: 0.26, sphi: 0.75, a: 0.13 }, // deltoides anterior
+      { u: 0.1, phi: 1.55, su: 0.3, sphi: 0.8, a: 0.18 }, // deltoides medio
+      { u: 0.1, phi: 2.5, su: 0.26, sphi: 0.75, a: 0.1 }, // deltoides posterior
+      { u: 0.55, phi: -0.1, su: 0.34, sphi: 0.8, a: 0.2 }, // bíceps
+      { u: 0.42, phi: -2.7, su: 0.36, sphi: 0.7, a: 0.14 }, // tríceps (cabeza larga)
+      { u: 0.36, phi: 2.45, su: 0.3, sphi: 0.6, a: 0.13 }, // tríceps (cabeza lateral)
       { u: 0.72, phi: 1.2, su: 0.16, sphi: 0.5, a: 0.05 }, // braquial
     ],
-    fat: [{ u: 0.5, phi: -2.5, su: 0.45, sphi: 1.0, a: 0.1, fem: 1.3 }], // cara posterior del brazo
+    // r4: grasa de TODO el brazo (capa) + cara posterior («alas») y lateral
+    fat: [
+      { u: 0.5, phi: 0, su: 0.75, sphi: 3.4, a: 0.05 },
+      { u: 0.5, phi: -2.5, su: 0.45, sphi: 1.0, a: 0.13, fem: 1.3 },
+      { u: 0.35, phi: 1.7, su: 0.4, sphi: 0.9, a: 0.05 },
+    ],
     grooves: [
       // Borde inferior del deltoides («V» lateral)
       { pts: [[0.22, 0.15], [0.5, 1.5], [0.26, 2.9]], w: 0.008, d: 0.05 },
@@ -127,27 +134,35 @@ const LIMBS: Record<LimbKind, LimbSpec> = {
   },
   forearm: {
     muscles: [
-      { u: 0.25, phi: 1.0, su: 0.3, sphi: 0.6, a: 0.12 }, // braquiorradial
-      { u: 0.28, phi: -0.8, su: 0.32, sphi: 0.9, a: 0.1 }, // flexores
+      { u: 0.25, phi: 1.0, su: 0.3, sphi: 0.6, a: 0.15 }, // braquiorradial
+      { u: 0.28, phi: -0.8, su: 0.32, sphi: 0.9, a: 0.12 }, // flexores
       { u: 0.3, phi: 2.3, su: 0.32, sphi: 0.8, a: 0.08 }, // extensores
     ],
-    fat: [{ u: 0.3, phi: -1.5, su: 0.4, sphi: 1.2, a: 0.04 }],
+    fat: [
+      { u: 0.3, phi: -1.5, su: 0.4, sphi: 1.2, a: 0.05 },
+      { u: 0.45, phi: 0, su: 0.6, sphi: 3.4, a: 0.03 },
+    ],
     grooves: [{ pts: [[0.1, 0.4], [0.6, 0.15]], w: 0.006, d: 0.03 }],
     window: [-0.04, 0.06, 0.85, 1.0],
   },
   thigh: {
     muscles: [
-      { u: 0.45, phi: 0.05, su: 0.42, sphi: 0.5, a: 0.07 }, // recto femoral
-      { u: 0.5, phi: 1.1, su: 0.44, sphi: 0.7, a: 0.1 }, // vasto lateral
-      { u: 0.83, phi: -0.7, su: 0.17, sphi: 0.6, a: 0.12 }, // vasto medial («lágrima»)
-      { u: 0.25, phi: -1.65, su: 0.32, sphi: 0.7, a: 0.05 }, // aductores
-      { u: 0.5, phi: 2.45, su: 0.4, sphi: 0.6, a: 0.08 }, // bíceps femoral
-      { u: 0.5, phi: -2.45, su: 0.4, sphi: 0.6, a: 0.08 }, // semitendinoso/semimembranoso
+      { u: 0.45, phi: 0.05, su: 0.42, sphi: 0.5, a: 0.09 }, // recto femoral
+      { u: 0.5, phi: 1.1, su: 0.44, sphi: 0.7, a: 0.15 }, // vasto lateral (la «curva» exterior del muslo)
+      { u: 0.82, phi: -0.7, su: 0.2, sphi: 0.65, a: 0.14 }, // vasto medial («lágrima»)
+      { u: 0.25, phi: -1.65, su: 0.32, sphi: 0.7, a: 0.07 }, // aductores
+      { u: 0.5, phi: 2.45, su: 0.4, sphi: 0.6, a: 0.1 }, // bíceps femoral
+      { u: 0.5, phi: -2.45, su: 0.4, sphi: 0.6, a: 0.1 }, // semitendinoso/semimembranoso
     ],
     fat: [
-      { u: 0.25, phi: -1.6, su: 0.35, sphi: 0.8, a: 0.07 }, // cara interna
-      { u: 0.14, phi: 1.6, su: 0.3, sphi: 0.8, a: 0.03, fem: 2.7 }, // cara externa («cartucheras», sobre todo mujeres)
-      { u: 0.9, phi: -1.2, su: 0.12, sphi: 0.6, a: 0.06 }, // almohadilla interna de la rodilla
+      // r4: capa de grasa de todo el muslo + depósitos (antes casi solo la cara interna: el muslo graso parecía un tubo)
+      { u: 0.45, phi: 0, su: 0.8, sphi: 3.4, a: 0.05 }, // capa
+      { u: 0.22, phi: -1.6, su: 0.45, sphi: 0.95, a: 0.12 }, // cara interna (los muslos se juntan)
+      { u: 0.16, phi: 1.6, su: 0.32, sphi: 0.85, a: 0.04, fem: 2.4 }, // cara externa («cartucheras», sobre todo mujeres)
+      { u: 0.4, phi: 0.3, su: 0.45, sphi: 0.9, a: 0.04 }, // cara anterior
+      { u: 0.12, phi: P, su: 0.25, sphi: 0.9, a: 0.05 }, // bajo el glúteo
+      { u: 0.88, phi: -1.1, su: 0.14, sphi: 0.7, a: 0.1 }, // almohadilla interna de la rodilla
+      { u: 0.86, phi: 0.2, su: 0.12, sphi: 0.8, a: 0.04 }, // sobre la rótula
     ],
     grooves: [
       // Sartorio (diagonal de fuera-arriba a dentro-abajo)
@@ -170,7 +185,11 @@ const LIMBS: Record<LimbKind, LimbSpec> = {
       { u: 0.55, phi: P, su: 0.25, sphi: 1.3, a: 0.05 }, // sóleo
       { u: 0.33, phi: 0.55, su: 0.35, sphi: 0.38, a: 0.05 }, // tibial anterior
     ],
-    fat: [{ u: 0.4, phi: P, su: 0.4, sphi: 1.6, a: 0.04 }],
+    fat: [
+      { u: 0.45, phi: 0, su: 0.8, sphi: 3.4, a: 0.04 }, // capa (la pierna pierde la forma de diamante)
+      { u: 0.4, phi: P, su: 0.4, sphi: 1.6, a: 0.05 },
+      { u: 0.75, phi: -1.2, su: 0.22, sphi: 1.2, a: 0.05 }, // sobre el tobillo, cara interna
+    ],
     grooves: [
       { pts: [[0.1, P], [0.42, P]], w: 0.006, d: 0.03 }, // entre gemelos
       { pts: [[0.15, 0.15], [0.8, 0.1]], w: 0.007, d: 0.02 }, // borde de la tibia

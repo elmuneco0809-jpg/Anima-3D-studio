@@ -51,14 +51,16 @@ export const FAT_FACTORS: Record<'m' | 'f', Record<HumanFatDistributionId, Regio
   //            abd  lowA  flank waist chest back hips glut thigh calf arms neck face
   m: {
     // r2 (sonda de perímetros): brazos y pantorrillas del hombre obeso medían 49/49 cm (real ≈40/43)
-    manzana: R(1.6, 0.5, 1.0, 1.15, 0.6, 0.7, 0.4, 0.25, 0.35, 0.15, 0.3, 0.55, 0.6),
-    uniforme: R(1.2, 0.6, 0.9, 1.0, 0.5, 0.6, 0.6, 0.45, 0.5, 0.2, 0.38, 0.45, 0.5),
-    pera: R(0.85, 0.7, 0.8, 0.85, 0.35, 0.5, 0.85, 0.7, 0.65, 0.25, 0.36, 0.35, 0.45),
+    // r4 (usuario: «que se guarde grasa también en piernas, pantorrillas, caderas… de manera uniforme»): menos
+    // concentración en el abdomen y más en caderas, glúteos y muslos (el relieve añade la capa de las extremidades).
+    manzana: R(1.4, 0.55, 0.95, 1.05, 0.55, 0.7, 0.55, 0.4, 0.8, 0.2, 0.32, 0.5, 0.55),
+    uniforme: R(1.1, 0.6, 0.85, 0.95, 0.5, 0.6, 0.7, 0.55, 0.9, 0.28, 0.38, 0.42, 0.5),
+    pera: R(0.85, 0.7, 0.8, 0.85, 0.35, 0.5, 0.9, 0.75, 1.0, 0.3, 0.36, 0.35, 0.45),
   },
   f: {
-    manzana: R(1.3, 0.85, 1.0, 1.1, 0.6, 0.65, 0.6, 0.5, 0.45, 0.3, 0.65, 0.4, 0.5),
-    uniforme: R(0.95, 0.9, 0.85, 0.9, 0.6, 0.55, 0.85, 0.75, 0.65, 0.35, 0.7, 0.3, 0.45),
-    pera: R(0.6, 0.9, 0.7, 0.7, 0.7, 0.45, 1.1, 1.0, 0.85, 0.4, 0.75, 0.25, 0.45),
+    manzana: R(1.25, 0.85, 1.0, 1.05, 0.6, 0.65, 0.7, 0.55, 0.55, 0.32, 0.65, 0.4, 0.5),
+    uniforme: R(0.95, 0.9, 0.85, 0.9, 0.6, 0.55, 0.85, 0.75, 0.7, 0.36, 0.7, 0.3, 0.45),
+    pera: R(0.7, 0.9, 0.75, 0.75, 0.7, 0.45, 1.05, 0.95, 0.85, 0.4, 0.72, 0.25, 0.45),
   },
 };
 
