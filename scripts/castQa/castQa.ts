@@ -4,6 +4,8 @@
  *            /scripts/castQa/index.html?base=mujer_joven&hairs=all&views=head,back
  *            /scripts/castQa/index.html?cast=mujer:curvilineo,hombre:sobrepeso&outfit=base-anatomica&views=body,torso,torsoside
  *            (forma corporal por personaje con `id:preset` — BODY_SHAPE_PRESETS — o para todos con ?shape=preset)
+ *            /scripts/castQa/index.html?cast=daniel:100kg@10@1.80m,daniel:100kg@35@1.80m&outfit=base-anatomica
+ *            (composición: peso kg @ % de grasa [@ estatura m] — humanBodyComposition)
  * Al terminar expone window.__faceQaDone = true (mismo capturador que faceQa).
  */
 import * as THREE from 'three';
@@ -17,7 +19,7 @@ import {
   UNIVERSAL_OUTFIT_PRESETS,
   applyOutfitPresetPreservingIdentity,
 } from '../../src/humanStudio/humanPresets';
-import { applyBodyShapePreset } from '../../src/humanStudio/humanBodyShape';
+import { applyBodyShapePreset, enableBodyComposition } from '../../src/humanStudio/humanBodyShape';
 import type { HumanBaseMeshId, HumanCharacterProfile, HumanHairStyleId } from '../../src/humanStudio/humanTypes';
 
 const params = new URLSearchParams(location.search);
@@ -61,7 +63,15 @@ if (hairsParam) {
     if (!make) continue;
     const profile = make();
     const sid = shapeId ?? params.get('shape');
-    if (sid) profile.body.shape = applyBodyShapePreset(profile, sid);
+    const comp = sid ? /^(\d+(?:\.\d+)?)kg(?:@(\d+(?:\.\d+)?))?(?:@(\d(?:\.\d+)?)m)?$/.exec(sid) : null;
+    if (comp) {
+      if (comp[3]) profile.body.heightMeters = parseFloat(comp[3]);
+      profile.body.shape = {
+        ...enableBodyComposition(profile),
+        weightKg: parseFloat(comp[1]),
+        ...(comp[2] ? { bodyFatPercent: parseFloat(comp[2]) } : {}),
+      };
+    } else if (sid) profile.body.shape = applyBodyShapePreset(profile, sid);
     cells.push({ label: entry, profile });
   }
 }

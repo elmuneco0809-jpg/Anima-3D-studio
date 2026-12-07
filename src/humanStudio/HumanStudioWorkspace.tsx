@@ -39,7 +39,15 @@ import HumanStudioViewport, {
 } from './HumanStudioViewport';
 import HumanTimelineEditorPanel from './HumanTimelineEditorPanel';
 import HumanFaceFeatureEditor from './HumanFaceFeatureEditor';
-import { applyBodyShapePreset, BODY_SHAPE_PRESETS, resolveBodyShape } from './humanBodyShape';
+import {
+  applyBodyShapePreset,
+  BODY_SHAPE_PRESETS,
+  disableBodyComposition,
+  enableBodyComposition,
+  resolveBodyShape,
+  resolveBodyShapeBase,
+} from './humanBodyShape';
+import { BODY_FAT_PERCENT_RANGE, BODY_WEIGHT_RANGE_KG } from './humanBodyComposition';
 import type { HumanBodyShapeConfig, HumanFatDistributionId } from './humanTypes';
 import {
   COMPLEX_ACTION_CATALOG,
@@ -85,6 +93,8 @@ import {
   UNIVERSAL_OUTFIT_PRESETS,
   type HumanGeneratorArchetypeId,
   type RandomizeLocks,
+  solveBodyCompositionCalibration,
+  type BodyCompositionCalibration,
 } from './humanPresets';
 import { HUMAN_SOCKET_SPECS } from './humanIK';
 import {
@@ -306,12 +316,20 @@ function downloadBlob(blob: Blob, filename: string): void {
  */
 function BodyShapeControls({
   shape,
+  effective,
+  calibration,
   onPreset,
   onChange,
+  onWeightMode,
 }: {
+  /** Forma BASE (lo que editan los deslizadores). */
   shape: HumanBodyShapeConfig;
+  /** Forma efectiva (con el efecto del peso). */
+  effective: HumanBodyShapeConfig;
+  calibration: BodyCompositionCalibration | null;
   onPreset: (id: string) => void;
   onChange: (patch: Partial<HumanBodyShapeConfig>) => void;
+  onWeightMode: (on: boolean) => void;
 }) {
   const dists: { id: HumanFatDistributionId; label: string }[] = [
     { id: 'uniforme', label: 'Uniforme' },
@@ -322,6 +340,11 @@ function BodyShapeControls({
     `min-h-[30px] rounded-lg border px-1 text-[10px] font-semibold ${
       active ? 'border-orange-500 bg-orange-500/15 text-orange-600 dark:text-orange-300' : 'border-slate-300 dark:border-slate-700'
     }`;
+  const comp = calibration?.comp ?? null;
+  const delta = (a: number, b: number) => {
+    const d = a - b;
+    return Math.abs(d) < 0.005 ? '' : ` (${d > 0 ? '+' : ''}${d.toFixed(2)} por peso)`;
+  };
   return (
     <div className="space-y-2 rounded-xl border border-slate-200 p-2 dark:border-slate-700">
       <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">Forma del cuerpo</div>
@@ -332,7 +355,51 @@ function BodyShapeControls({
           </button>
         ))}
       </div>
-      <SliderRow label="Grasa corporal" value={shape.bodyFat} min={0} max={1} onChange={(v) => onChange({ bodyFat: v })} />
+      <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+        <input type="checkbox" checked={comp !== null} onChange={(e) => onWeightMode(e.target.checked)} />
+        Peso y % de grasa reales (con la estatura)
+      </label>
+      {comp ? (
+        <div className="space-y-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-900/60">
+          <SliderRow
+            label="Peso"
+            value={comp.weightKg}
+            min={BODY_WEIGHT_RANGE_KG.min}
+            max={BODY_WEIGHT_RANGE_KG.max}
+            step={0.5}
+            unit=" kg"
+            onChange={(v) => onChange({ weightKg: v })}
+          />
+          <SliderRow
+            label="% de grasa corporal"
+            value={comp.bodyFatPercent}
+            min={BODY_FAT_PERCENT_RANGE.min}
+            max={BODY_FAT_PERCENT_RANGE.max}
+            step={0.5}
+            unit=" %"
+            onChange={(v) => onChange({ bodyFatPercent: v })}
+          />
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-400">
+            <span>IMC {comp.bmi.toFixed(1)}</span>
+            <span>Volumen {comp.volumeL.toFixed(0)} L</span>
+            <span>Masa grasa {comp.fatMassKg.toFixed(1)} kg</span>
+            <span>Masa magra {comp.leanMassKg.toFixed(1)} kg</span>
+            <span>Músculo ×{comp.muscle.toFixed(2)} (FFMI {comp.ffmi.toFixed(1)})</span>
+            <span>Grasa ×{comp.fatRatio.toFixed(2)} (FMI {comp.fmi.toFixed(1)})</span>
+            <span className="col-span-2">
+              Referencia a esta estatura: {comp.reference.weightKg.toFixed(0)} kg · {comp.reference.bodyFatPercent.toFixed(0)} % · contorno ×
+              {calibration!.girthK.toFixed(2)}
+            </span>
+          </div>
+          <p className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+            La masa magra da el músculo (anchura y tono) y la grasa se reparte según la distribución. La complexión no se
+            usa en este modo (al activarlo, una complexión distinta de «Promedio» puede cambiar un poco: la cintura ya no
+            se ensancha con el músculo). Modelo visual aproximado, no clínico.
+          </p>
+        </div>
+      ) : (
+        <SliderRow label="Grasa corporal" value={shape.bodyFat} min={0} max={1} onChange={(v) => onChange({ bodyFat: v })} />
+      )}
       <div className="grid grid-cols-3 gap-1">
         {dists.map((d) => (
           <button key={d.id} type="button" onClick={() => onChange({ fatDistribution: d.id })} className={chip(shape.fatDistribution === d.id)}>
@@ -341,10 +408,10 @@ function BodyShapeControls({
         ))}
       </div>
       <SliderRow label="Piernas largas ↔ torso largo" value={shape.torsoLegBalance} min={-1} max={1} onChange={(v) => onChange({ torsoLegBalance: v })} />
-      <SliderRow label="Busto" value={shape.bust} min={0} max={1} onChange={(v) => onChange({ bust: v })} />
+      <SliderRow label={`Busto${delta(effective.bust, shape.bust)}`} value={shape.bust} min={0} max={1} onChange={(v) => onChange({ bust: v })} />
       <SliderRow label="Firmeza del busto" value={shape.bustFirmness} min={0} max={1} onChange={(v) => onChange({ bustFirmness: v })} />
-      <SliderRow label="Glúteos" value={shape.glutes} min={0} max={1} onChange={(v) => onChange({ glutes: v })} />
-      <SliderRow label="Tono de glúteos" value={shape.gluteTone} min={0} max={1} onChange={(v) => onChange({ gluteTone: v })} />
+      <SliderRow label={`Glúteos${delta(effective.glutes, shape.glutes)}`} value={shape.glutes} min={0} max={1} onChange={(v) => onChange({ glutes: v })} />
+      <SliderRow label={`Tono de glúteos${delta(effective.gluteTone, shape.gluteTone)}`} value={shape.gluteTone} min={0} max={1} onChange={(v) => onChange({ gluteTone: v })} />
       <label className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
         <input type="checkbox" checked={shape.softPhysics} onChange={(e) => onChange({ softPhysics: e.target.checked })} />
         Física de tejido blando (rebote al moverse)
@@ -619,6 +686,8 @@ export default function HumanStudioWorkspace({
     return base;
   });
 
+  // HP2.3: composición corporal (peso + % de grasa) para las lecturas del panel Cuerpo.
+  const bodyCalibration = useMemo(() => solveBodyCompositionCalibration(profile), [profile]);
   const [undoStack, setUndoStack] = useState<HumanCharacterProfile[]>([]);
   const [redoStack, setRedoStack] = useState<HumanCharacterProfile[]>([]);
   const [activeTab, setActiveTab] = useState<StudioTabId>(
@@ -1289,9 +1358,12 @@ export default function HumanStudioWorkspace({
             <SliderRow label="Ancho cintura" value={profile.body.waistWidth} min={0.74} max={1.32} onChange={(v) => commitProfile((d) => { d.body.waistWidth = v; })} />
             <SliderRow label="Ancho caderas" value={profile.body.hipWidth} min={0.78} max={1.32} onChange={(v) => commitProfile((d) => { d.body.hipWidth = v; })} />
             <BodyShapeControls
-              shape={resolveBodyShape(profile)}
+              shape={resolveBodyShapeBase(profile)}
+              effective={resolveBodyShape(profile)}
+              calibration={bodyCalibration}
               onPreset={(id) => commitProfile((d) => { d.body.shape = applyBodyShapePreset(d, id); })}
-              onChange={(patch) => commitProfile((d) => { d.body.shape = { ...resolveBodyShape(d), ...patch }; })}
+              onChange={(patch) => commitProfile((d) => { d.body.shape = { ...resolveBodyShapeBase(d), ...patch }; })}
+              onWeightMode={(on) => commitProfile((d) => { d.body.shape = on ? enableBodyComposition(d) : disableBodyComposition(d); })}
             />
             {experienceMode === 'pro' && (
               <>

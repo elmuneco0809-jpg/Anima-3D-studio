@@ -515,6 +515,13 @@ export interface HumanBodyShapeConfig {
   gluteTone: number;
   /** Física secundaria del tejido blando (busto, vientre, glúteos) al moverse. */
   softPhysics: boolean;
+  /**
+   * HP2.3: composición corporal real. Con `weightKg` definido, el peso y el % de grasa (con la estatura, el sexo y la
+   * edad) deciden músculo y grasa (humanBodyComposition) y `bodyFat` se deriva de ellos.
+   */
+  weightKg?: number;
+  /** % de grasa corporal (3–60). Sin él se usa el de referencia para el sexo y la edad. */
+  bodyFatPercent?: number;
 }
 
 export interface HumanFaceSculptConfig {

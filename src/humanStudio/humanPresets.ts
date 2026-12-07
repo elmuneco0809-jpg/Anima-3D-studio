@@ -1,4 +1,6 @@
-import { bodyShapeMeasureMuls, resolveBodyShape } from './humanBodyShape';
+import { bodyShapeMeasureMuls, resolveBodyShape, resolveBodyShapeBase } from './humanBodyShape';
+import type { BodyComposition } from './humanBodyComposition';
+import { compositionMuscleMuls, compositionSubjectFor, computeBodyComposition, estimateBodyVolumeL } from './humanBodyComposition';
 import type { CharacterConfig } from '../../assets/characters/characterConfig';
 import { HEAD_EYE_SOCKET_U } from './humanGeometry';
 import { ageAdjustedFace, ageBodyRatios, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
@@ -1319,8 +1321,58 @@ export function createHumanProfileFromLegacyCharacterConfig(
  * Pure parametric proportion solver for Stylized Low Poly Humans.
  * Guarantees grounded feet at y = 0, child-accurate head/limb ratios, and feminine/masculine silhouettes.
  */
-export function computeStylizedHumanProportions(
-  profile: HumanCharacterProfile
+export function computeStylizedHumanProportions(profile: HumanCharacterProfile): HumanComputedProportions {
+  const cal = solveBodyCompositionCalibration(profile);
+  if (!cal) return solveStylizedHumanProportions(profile, null, 1);
+  return solveStylizedHumanProportions(profile, cal.comp, cal.girthK);
+}
+
+/** Resultado de calibrar la geometría al volumen real (modo peso + % de grasa). */
+export interface BodyCompositionCalibration {
+  comp: BodyComposition;
+  /** Factor de contorno aplicado (anchos/profundidades del tronco y radios de extremidades). */
+  girthK: number;
+  /** Volumen real / volumen real de la referencia (misma estatura, sexo y edad). */
+  targetVolumeRatio: number;
+  /** Mismo cociente medido en la geometría generada, antes y después de calibrar. */
+  modelVolumeRatioRaw: number;
+  modelVolumeRatio: number;
+}
+
+const withComposition = (profile: HumanCharacterProfile, weightKg: number, bodyFatPercent: number): HumanCharacterProfile => ({
+  ...profile,
+  body: { ...profile.body, shape: { ...resolveBodyShapeBase(profile), weightKg, bodyFatPercent } },
+});
+
+/**
+ * HP2.3: con peso + % de grasa, ajusta los contornos para que el volumen de la geometría respecto a la persona de
+ * referencia de la MISMA estatura sea el real (V = peso / densidad de Siri). El modelo de forma decide DÓNDE va la
+ * grasa y el músculo; esta calibración garantiza CUÁNTO (acotada 0.8–1.25 para no deformar).
+ */
+export function solveBodyCompositionCalibration(profile: HumanCharacterProfile): BodyCompositionCalibration | null {
+  const comp = computeBodyComposition(profile);
+  if (!comp) return null;
+  const subj = compositionSubjectFor(profile);
+  const refProfile = withComposition(profile, comp.reference.weightKg, comp.reference.bodyFatPercent);
+  const refComp = computeBodyComposition(refProfile) as BodyComposition;
+  const opts = (c: BodyComposition) => ({ feminine: subj.feminine, childness: subj.childness, seniority: subj.seniority, tone: c.tone });
+  const shape = resolveBodyShape(profile);
+  const vRef = estimateBodyVolumeL(solveStylizedHumanProportions(refProfile, refComp, 1), resolveBodyShape(refProfile), opts(refComp));
+  const ratio = (k: number) => estimateBodyVolumeL(solveStylizedHumanProportions(profile, comp, k), shape, opts(comp)) / vRef;
+  const want = comp.volumeL / comp.reference.volumeL;
+  const raw = ratio(1);
+  // Dos pasos (la cabeza y los lóbulos no escalan exactamente con k²)
+  let k = Math.min(1.25, Math.max(0.8, Math.sqrt(want / raw)));
+  let got = ratio(k);
+  k = Math.min(1.25, Math.max(0.8, k * Math.sqrt(want / got)));
+  got = ratio(k);
+  return { comp, girthK: k, targetVolumeRatio: want, modelVolumeRatioRaw: raw, modelVolumeRatio: got };
+}
+
+function solveStylizedHumanProportions(
+  profile: HumanCharacterProfile,
+  comp: BodyComposition | null,
+  girthK: number
 ): HumanComputedProportions {
   const b = profile.body;
   const baseMeta = HUMAN_BASE_MESHES.find((m) => m.id === b.baseMesh) ?? HUMAN_BASE_MESHES[0];
@@ -1332,7 +1384,15 @@ export function computeStylizedHumanProportions(
   let wMul = 1.0;
   let dMul = 1.0;
   let limbMul = 1.0;
-  switch (b.complexion) {
+  let pelvisMul: number | null = null;
+  // HP2.3: con composición (peso + % de grasa) el músculo sustituye a la complexión.
+  const muscleMuls = comp ? compositionMuscleMuls(comp) : null;
+  if (muscleMuls) {
+    wMul = muscleMuls.wMul;
+    dMul = muscleMuls.dMul;
+    limbMul = muscleMuls.limbMul;
+    pelvisMul = muscleMuls.pelvisMul;
+  } else switch (b.complexion) {
     case 'delgada':
       wMul = 0.94;
       dMul = 0.93;
@@ -1381,10 +1441,11 @@ export function computeStylizedHumanProportions(
   const headD = headH * ageR.headDepthRatio * profile.face.headDepth;
 
   const neckH = headH * 0.27 * b.neckLength * ageR.neckLenMul;
-  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth * ageR.neckRMul * bodyShapeMeasureMuls(resolveBodyShape(profile), b.complexion).neckR;
-
-  // HP2.3: forma corporal (grasa y distribución, torso↔piernas). Sin `body.shape` se deriva de la complexión.
-  const shapeMul = bodyShapeMeasureMuls(resolveBodyShape(profile), b.complexion);
+  // HP2.3: forma corporal (grasa y distribución, torso↔piernas). Sin `body.shape` se deriva de la complexión; con
+  // composición la grasa se mide desde la referencia («promedio») y `girthK` calibra el volumen al peso real.
+  const shapeMul = bodyShapeMeasureMuls(resolveBodyShape(profile), comp ? 'promedio' : b.complexion);
+  const gk = Math.min(1.25, Math.max(0.8, girthK || 1));
+  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth * ageR.neckRMul * shapeMul.neckR * Math.sqrt(gk);
   const remaining = Math.max(0.42, totalHeight - headH * 0.92 - neckH * 0.68 - footHeight);
   const baseLegFrac = isChildScale ? 0.49 : genderHint === 'feminine' ? 0.555 : 0.535;
   const legFrac = Math.min(0.62, Math.max(0.42, baseLegFrac * (0.76 + 0.24 * b.legLength) * shapeMul.legFrac));
@@ -1399,12 +1460,12 @@ export function computeStylizedHumanProportions(
   const baseTorsoW = totalHeight * (genderHint === 'feminine' ? 0.172 : 0.19);
   const chestW0 = baseTorsoW * wMul * b.chestWidth * (genderHint === 'feminine' ? 0.97 : 1.0);
   const chestD0 = totalHeight * (genderHint === 'feminine' ? 0.114 : 0.126) * dMul * b.backWidth;
-  const chestW = chestW0 * shapeMul.chestW;
-  const chestD = chestD0 * shapeMul.chestD;
-  const waistW = chestW0 * (genderHint === 'feminine' ? 0.86 : 0.88) * b.waistWidth * shapeMul.waistW;
-  const waistD = chestD0 * (genderHint === 'feminine' ? 0.77 : 0.88) * shapeMul.waistD;
-  const pelvisW = baseTorsoW * (genderHint === 'feminine' ? 1.08 : 0.94) * wMul * b.hipWidth * shapeMul.pelvisW;
-  const pelvisD = chestD0 * (genderHint === 'feminine' ? 1.04 : 0.96) * shapeMul.pelvisD;
+  const chestW = chestW0 * shapeMul.chestW * gk;
+  const chestD = chestD0 * shapeMul.chestD * gk;
+  const waistW = chestW0 * (genderHint === 'feminine' ? 0.86 : 0.88) * b.waistWidth * shapeMul.waistW * gk;
+  const waistD = chestD0 * (genderHint === 'feminine' ? 0.77 : 0.88) * shapeMul.waistD * gk;
+  const pelvisW = baseTorsoW * (genderHint === 'feminine' ? 1.08 : 0.94) * (pelvisMul ?? wMul) * b.hipWidth * shapeMul.pelvisW * gk;
+  const pelvisD = chestD0 * (genderHint === 'feminine' ? 1.04 : 0.96) * shapeMul.pelvisD * gk;
 
   const shoulderHalfW = Math.max(
     chestW * 0.60,
@@ -1419,13 +1480,13 @@ export function computeStylizedHumanProportions(
   const eyeY = headCenterY + headH * 0.5 * (HEAD_EYE_SOCKET_U.y + faceAgeLayout(ageAdjustedFace(profile.face, facialAge)).eyeLineU) + ((profile.eyes.eyeHeight ?? 1) - 1) * 0.02;
 
   const legColX = Math.min(0.145, Math.max(0.052, pelvisW * 0.27));
-  const thighR = Math.min(0.16, Math.max(0.038, totalHeight * (genderHint === 'feminine' ? 0.045 : 0.0465) * limbMul * b.thighThickness * shapeMul.thighR));
+  const thighR = Math.min(0.16, Math.max(0.038, totalHeight * (genderHint === 'feminine' ? 0.045 : 0.0465) * limbMul * b.thighThickness * shapeMul.thighR * gk));
   const calfR = Math.min(0.1, Math.max(0.03, thighR * 0.76 * b.calfThickness * (shapeMul.calfR / Math.max(1e-3, shapeMul.thighR))));
 
   const totalArmLen = Math.min(0.92, Math.max(0.28, (torsoH * 0.92 + legLength * 0.18) * b.armLength));
   const upperArmLen = totalArmLen * 0.495;
   const forearmLen = totalArmLen * 0.475;
-  const upperArmR = Math.min(0.1, Math.max(0.025, totalHeight * (genderHint === 'feminine' ? 0.0255 : 0.0305) * limbMul * b.armThickness * shapeMul.upperArmR));
+  const upperArmR = Math.min(0.1, Math.max(0.025, totalHeight * (genderHint === 'feminine' ? 0.0255 : 0.0305) * limbMul * b.armThickness * shapeMul.upperArmR * gk));
   const forearmR = Math.min(0.07, Math.max(0.021, upperArmR * 0.85 * b.forearmThickness * (shapeMul.forearmR / Math.max(1e-3, shapeMul.upperArmR))));
   const handScale = Math.min(1.45, Math.max(0.58, (totalHeight / 1.74) * 1.06 * b.handSize));
 

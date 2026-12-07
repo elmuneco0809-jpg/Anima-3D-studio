@@ -50,7 +50,12 @@ interface Lobe {
 
 export interface SoftTissueField {
   bust: (Lobe & { outward: number; sag: number; minBridge: number; fullBelow: number }) | null;
-  belly: (Lobe & { sag: number }) | null;
+  /**
+   * `creaseY`/`creaseR`: pliegue del vientre sobre la pretina (espacio de pelvis). Bajo `creaseY` el vientre no empuja
+   * (la prenda inferior queda bajo la panza) y encima se redondea en `creaseR`: la panza descansa SOBRE la pretina en
+   * vez de arrastrar la tela hacia fuera (antes, en cuerpos obesos el bóxer formaba una «rampa» bajo el abdomen).
+   */
+  belly: (Lobe & { sag: number; creaseY: number; creaseR: number }) | null;
   glute: (Lobe & { lift: number }) | null;
 }
 
@@ -169,18 +174,28 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           fullBelow: inp.feminine ? 0.6 : 0.2,
         }
       : null;
-  const distK = shape.fatDistribution === 'manzana' ? 1 : shape.fatDistribution === 'uniforme' ? 0.75 : 0.45;
+  // Con obesidad todo el mundo gana abdomen (también la distribución «pera», aunque menos)
+  const distK = shape.fatDistribution === 'manzana' ? 1 : shape.fatDistribution === 'uniforme' ? 0.75 : 0.45 + 0.25 * clamp01((fat - 0.5) / 0.4);
   const bellyAmt = clamp01((fat - 0.28) / 0.65) * distK + (inp.feminine ? 0 : 0.06 * fat);
+  // Proyección del vientre referida al PECHO (la cintura ya crece con la grasa: referirla a la cintura sumaba la
+  // panza dos veces y en obesidad extrema salía un «estante» de 20 cm).
+  const bellyDepth = Math.min(P.waistD * (0.05 + 0.34 * bellyAmt), P.chestD * (0.04 + 0.3 * bellyAmt));
+  const creaseY = pelvisTopY + 0.004;
+  // Redondeo del polo inferior sobre la pretina ≈ la proyección del vientre (cuarto de círculo)
+  const creaseR = Math.min(0.12, Math.max(0.02, bellyDepth * 0.75 + 0.01));
   const belly =
     bellyAmt > 0.02
       ? {
           cx: 0,
-          cy: T(0.1 - 0.07 * bellyAmt),
+          // El domo descansa sobre el pliegue (su máximo nunca queda bajo la pretina)
+          cy: Math.max(T(0.1 - 0.07 * bellyAmt), creaseY + creaseR * 0.85),
           rx: P.waistW * (0.4 + 0.14 * bellyAmt),
-          up: P.torsoH * 0.32,
+          up: P.torsoH * (0.32 + 0.06 * bellyAmt),
           down: P.torsoH * (0.15 + 0.05 * bellyAmt),
-          depth: P.waistD * (0.05 + 0.34 * bellyAmt),
+          depth: bellyDepth,
           sag: 0.25 * bellyAmt,
+          creaseY,
+          creaseR,
         }
       : null;
   const g = shape.glutes * (1 - 0.4 * child);
@@ -264,9 +279,22 @@ export interface SoftLayerOptions {
   scale?: number;
   /** 0..1: sujeción (sostén deportivo) — comprime el busto. */
   support?: number;
+  /**
+   * 0..1: cuánto respeta el pliegue del vientre sobre la pretina (1 = piel y prendas metidas/ceñidas; una prenda suelta
+   * por fuera cae sobre la panza: 1 − caída). Por defecto 1.
+   */
+  crease?: number;
 }
 
-const lobeWeight = (lobe: Lobe, ax: number, y: number, bridge: number, drape: number, fullBelow = 0) => {
+/** Perfil redondo del vientre sobre la pretina: 0 bajo el pliegue, 1 a `R` por encima (cuarto de círculo). */
+const creaseProfile = (y: number, yc: number, R: number) => {
+  if (y <= yc) return 0;
+  if (y >= yc + R) return 1;
+  const t = (yc + R - y) / R;
+  return Math.sqrt(1 - t * t);
+};
+
+const lobeWeight = (lobe: Lobe, ax: number, y: number, bridge: number, drape: number, fullBelow = 0, round = 2) => {
   let lx = ax - lobe.cx;
   if (lx < 0) lx *= 1 - bridge;
   const v = y - lobe.cy;
@@ -274,7 +302,7 @@ const lobeWeight = (lobe: Lobe, ax: number, y: number, bridge: number, drape: nu
   const r2 = (lx / lobe.rx) ** 2 + vy * vy;
   if (r2 >= 1) return 0;
   // Polo inferior más lleno (redondo hasta el pliegue) y polo superior en pendiente suave hacia el pecho.
-  const k = v < 0 ? 2 - fullBelow * (1 - 0.8 * drape) : 2;
+  const k = v < 0 ? round - fullBelow * (1 - 0.8 * drape) : round;
   return Math.pow(1 - r2, k);
 };
 
@@ -323,11 +351,17 @@ export function softDisplacementAt(
   }
   if (belly && front > 0) {
     // La tela suelta cae desde el abdomen (no se mete por debajo de él)
-    const w = lobeWeight(belly, Math.abs(x), y, 1, o.drape * 0.8) * front;
+    const cs = clamp01(o.crease ?? 1);
+    const cf = 1 - cs + cs * creaseProfile(y, belly.creaseY, belly.creaseR);
+    // Exponente 1.3: domo redondo (con 2 el perfil lateral era un cono con «pico» sobre la pretina)
+    const w = lobeWeight(belly, Math.abs(x), y, 1, o.drape * 0.8, 0, 1.3) * front * cf;
     if (w > 0) {
       const d = w * belly.depth * k;
       dz += d;
-      dy -= d * belly.sag;
+      // La caída no lleva vértices por debajo del pliegue (sin pliegues invertidos)
+      let sagD = d * belly.sag;
+      if (cs > 0 && y > belly.creaseY) sagD = Math.min(sagD, 0.7 * (y - belly.creaseY));
+      dy -= sagD;
       wbe = w;
     }
   }

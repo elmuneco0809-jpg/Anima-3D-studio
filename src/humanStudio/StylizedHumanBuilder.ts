@@ -12,6 +12,7 @@ import {
 import * as THREE from 'three';
 import { gaitRunness } from './humanPlantedGait';
 import { resolveBodyShape } from './humanBodyShape';
+import { computeBodyComposition } from './humanBodyComposition';
 import {
   buildTorsoAnatomy,
   densifyRings,
@@ -371,11 +372,15 @@ export function buildStylizedHumanRig(
   // distribución, busto, glúteos, vientre). La piel visible y TODAS las prendas del tronco se generan desde ella con
   // su holgura (humanGarmentLayers); lo que una prenda tapa no se genera (máscara de vestuario → rendimiento móvil).
   const facialAge = resolveFacialAge(profile);
-  const limbTone = limbToneFor(profile.body.complexion, {
-    feminine: isFem,
-    childness: facialAge.childness,
-    seniority: facialAge.seniority,
-  });
+  // Con peso + % de grasa (humanBodyComposition) el tono sale del músculo y la grasa reales, no de la complexión.
+  const bodyComp = computeBodyComposition(profile);
+  const limbTone = bodyComp
+    ? { tone: bodyComp.tone, softness: bodyComp.softness }
+    : limbToneFor(profile.body.complexion, {
+        feminine: isFem,
+        childness: facialAge.childness,
+        seniority: facialAge.seniority,
+      });
   const bodyShape = resolveBodyShape(profile);
   const anat = buildTorsoAnatomy({
     props,
@@ -561,7 +566,12 @@ export function buildStylizedHumanRig(
   // HP2.3: capa superior generada desde el cuerpo (holgura, caída, puente sobre el busto) — humanGarmentLayers.
   // La piel bajo una prenda con sujeción (sostén, top) está recogida igual que la prenda: si no, asoma por la tela.
   const skinSoft: SoftLayerOptions = { bridge: 0, drape: 0, gluteBridge: 0.3, support: upperLayer?.soft.support ?? 0 };
-  const upperSoft: SoftLayerOptions = upperLayer?.soft ?? skinSoft;
+  // Prenda suelta por fuera: cae sobre la panza (no se mete en el pliegue del vientre); metida o ceñida, lo sigue.
+  const upperSoft: SoftLayerOptions = upperLayer
+    ? untuckedHem
+      ? { ...upperLayer.soft, crease: 1 - upperLayer.soft.drape }
+      : upperLayer.soft
+    : skinSoft;
   const neckTopY = anat.rings[anat.rings.length - 1]!.y; // espacio de pelvis
   const torsoY0 = untuckedHem ? -0.05 : -0.022; // espacio de la columna
   const torsoY1 = neckTopY - spineY;
@@ -723,7 +733,7 @@ export function buildStylizedHumanRig(
       const widest = outerShellRings.reduce((m, r) => (r.rx > m.rx ? r : m), outerShellRings[0]!);
       outerShellRings.unshift({ ...widest, y: jacketBottom, rx: widest.rx * 1.04, rz: widest.rz * 1.06, torsoContour: 0 });
     }
-    const jacketSoft: SoftLayerOptions = { bridge: 1, drape: 0.9, gluteBridge: 1, scale: 0.95 };
+    const jacketSoft: SoftLayerOptions = { bridge: 1, drape: 0.9, gluteBridge: 1, scale: 0.95, crease: 0 };
     const openJacketGeo = trackGeo(
       createOpenJacketLoftGeometry(densifyRings(outerShellRings, bodyStep * 1.3), openAngle, lod === 2 ? 16 : lod === 1 ? 28 : 40, 0.012)
     );
