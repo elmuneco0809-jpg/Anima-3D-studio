@@ -379,3 +379,11 @@ Tareas #13–#18. Sustituye la regla «low poly» de HP2.1.
   bundle minificado (14 MB) no es revisable.
 - Usuario hizo público Anima-3D-studio; push vacío a gh-pages → Pages activado solo; despliegue GitHub = success:
   https://elmuneco0809-jpg.github.io/Anima-3D-studio/ (estado vía API de deployments; github.io no accesible desde aquí).
+- Aligerado: ZIP `vizualisador 3D - app.zip` (11 MB, sin docs; tsc + vite build OK sin docs). GitHub: rama
+  `claude/vizualisador-3d-hp22` reemplazada (force-with-lease 5ad2f8a → 177f79e, 1 commit, 471 archivos, sin docs).
+  gh-pages (6af89af) y main intactas. Los docs/videos siguen en el ZIP completo (91 MB) y en /home/user/work_src/docs.
+
+## INFRASTRUCTURE 3.0 (dic-07) — misión de mantenimiento estructural
+Encargo completo en el mensaje del usuario (22 puntos). Tareas: #20 auditoría, #21 exportación/audio, #22 navegación,
+#23 ANIMA, #24 centro de exportación/Filmoteca/móvil/rutas, #25 pruebas/informe/ZIP.
+Tamaños: App.tsx 7647 l., PedroViewport.tsx 10653 l. (no releer completos: grep + rangos).

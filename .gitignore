@@ -6,3 +6,12 @@ coverage/
 *.log
 .env*
 !.env.example
+# Rama ligera: medios pesados de docs y entregables ZIP fuera de git (van en el ZIP de entrega)
+*.zip
+docs/**/*.webm
+docs/**/*.mp4
+docs/**/*.wav
+docs/**/*.mp3
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg

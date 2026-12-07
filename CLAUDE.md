@@ -1,13 +1,13 @@
 # CLAUDE.md — vizualisador 3D (Pedro Unified Studio)
 
 ## Misión actual
-HUMAN PRESENCE 2.2 — SEMIRREALISTA (decisión del usuario, dic 2026): Elena y Daniel «más realistas» en estilo
-**semirrealista animado** (película animada moderna: proporciones humanas, piel suave sin facetas, ojos/cejas de
-tamaño natural, pelo con mechones, manos y cuello creíbles). **Calidad alta en PC/export + LOD ligero automático en
-iPhone.** Animaciones prioritarias: caminar con peso, cuerpo en conversación, cara al hablar, manos y dedos
-(**en un agarre cada dedo cumple su función**: cierra hasta tocar el objeto). Fotorrealismo NO (no viable procedural).
-Misión previa completada: HP2.1 (rostro integrado, capa corporal, «Plática antes de entrar»). Antes: Voice Engine 2.0.
-Referencias visuales del usuario: `docs/human_presence_2_1/referencias/`.
+INFRASTRUCTURE 3.0 (dic 2026): mantenimiento estructural — Universal Export Manager (trabajos centrales sobre
+Universal Export Engine 2.0), exportación independiente de la navegación, audio obligatorio real, segmentos
+recuperables (si viable), memoria, ANIMA por producción (descriptor reutilizable), Centro de Exportación,
+Filmoteca 2.0, navegación coherente, móvil (iPhone 11 Safari), rutas compatibles con GitHub Pages (BASE_URL).
+NO crear películas, NO rediseñar personajes/voces/música/animación, NO sacrificar funciones. 5 áreas: Inicio,
+Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabilidad/recuperación, 3 navegación,
+4 móvil, 5 pruebas/optimización. Previas: HP2.2 (semirrealista), HP2.1, Voice Engine 2.0.
 Progreso, hallazgos y pendientes: **DEVELOPMENT_PROGRESS.md** (leer primero tras compactación).
 
 ## Reglas del proyecto
