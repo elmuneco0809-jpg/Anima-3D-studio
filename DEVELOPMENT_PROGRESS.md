@@ -6,6 +6,16 @@
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de
   peinados), `humanPlantedGait.ts` (carrera con fase de vuelo), producción nueva en `src/cinema/audioStudioDemo/`.
   Punto de recuperación: commit previo a HP2.3 (H-10, 01d3066 en gh-pages).
+  - **Hecho (verificado):** (a) edad facial `humanFaceAge.ts` (childness/seniority desde edad narrativa o malla base;
+    escultor, ojos, boca, orejas y proporciones leen el mismo morfo); arquetipos de rostro `FACE_ARCHETYPES` + looks
+    por malla base `BASE_MESH_LOOKS` (piel, iris, peinado, ropa). (b) Biblioteca de peinados: `humanGroomBuilder.ts`
+    construye los 31 estilos (cuero con línea de nacimiento + mechones + melena que cae con envolvente de
+    hombros/torso + fleco + rizos + coleta(s) + chongo + trenza(s)); el constructor antiguo de picos se ELIMINÓ de
+    `humanHairBuilder.ts` (respaldo en scratchpad). Referencia del cuerpo pasada desde `StylizedHumanBuilder.ts`.
+    QA visual: `scripts/castQa` (`hairs=all`, `cast=...`). Pruebas: 424/424 (nuevas: `humanHairLibrary.test.ts` 5,
+    `humanFaceAge.test.ts` 3). Pendiente visual: manchas en mejillas de pieles oscuras; rizados algo ruidosos.
+  - **Siguiente:** cuerpos (lofts anatómicos de brazos/piernas, rodilla/codo), ropa atlética, carrera con fase de
+    vuelo, video Elena atlética.
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
 - **Avance estimado INF3.0:** ~88 %
 - **Completado:** Memory 1.0; #20; 21a; 21b gestor; 22a controlador; 23 descriptores + ANIMA; 24a BASE_URL +

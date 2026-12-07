@@ -1,5 +1,7 @@
 import type { CharacterConfig } from '../../assets/characters/characterConfig';
 import { HEAD_EYE_SOCKET_U } from './humanGeometry';
+import { ageAdjustedFace, ageBodyRatios, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
+import { applyFaceArchetype } from './humanFaceFeaturePresets';
 import {
   HUMAN_OUTFIT_FORMAT,
   HUMAN_OUTFIT_SCHEMA_VERSION,
@@ -92,6 +94,9 @@ export const HUMAN_HAIR_STYLES: readonly {
   { id: 'chongo', label: 'Chongo alto', group: 'largo' },
   { id: 'recogido', label: 'Recogido', group: 'largo' },
   { id: 'fleco_largo', label: 'Fleco largo', group: 'largo' },
+  { id: 'afro', label: 'Afro', group: 'medio' },
+  { id: 'coletas', label: 'Dos coletas', group: 'largo' },
+  { id: 'cola_alta', label: 'Cola alta', group: 'largo' },
   { id: 'calvo', label: 'Sin cabello', group: 'corto' },
 ];
 
@@ -1145,19 +1150,67 @@ export function createHumanProfileFromBaseMesh(
   profile.body.baseMesh = baseMesh;
   profile.body.heightMeters = meta.defaultHeight;
   profile.body.complexion = isChild ? 'delgada' : 'promedio';
-  profile.body.headScale = isChild ? 1.14 : isTeen ? 1.06 : 1.02;
+  // HP2.3: la edad facial ya da la cabeza infantil (ageBodyRatios); agrandarla además la volvía de adulto.
+  profile.body.headScale = 1.0;
+  void isTeen;
   profile.body.basePosture = isSenior ? -0.18 : 0.14;
   profile.skin.wrinkles = isSenior ? 0.65 : 0;
   profile.skin.freckles = isChild ? 0.28 : meta.genderHint === 'feminine' ? 0.15 : 0;
-  if (isSenior) {
-    profile.hair.color = '#b8b4ae';
-    profile.hair.highlightColor = '#d6d3cd';
-    profile.eyes.browColor = '#8c8882';
-    profile.hair.style = meta.genderHint === 'feminine' ? 'chongo' : 'corto_formal';
-  } else if (isChild) {
-    profile.hair.style = meta.genderHint === 'feminine' ? 'doble_trenza' : 'corto_despeinado';
-  }
+  applyBaseMeshLook(profile, baseMesh);
   return profile;
+}
+
+/**
+ * HP2.3 — Aspecto por defecto de cada malla base: arquetipo de rostro, piel, ojos, peinado y ropa PROPIOS. Antes toda
+ * malla base clonaba la cara, el peinado y la ropa de Elena o Daniel (el elenco eran gemelos con distinta estatura).
+ */
+export const BASE_MESH_LOOKS: Readonly<
+  Record<
+    HumanBaseMeshId,
+    {
+      archetype: string;
+      skin: string;
+      iris: string;
+      hair: { style: HumanHairStyleId; color: string; highlight: string };
+      outfit: Pick<HumanOutfitEntry, 'theme' | 'topStyle' | 'topColor' | 'innerShirtColor' | 'bottomStyle' | 'bottomColor' | 'bottomCuffed' | 'footwearStyle' | 'footwearColor' | 'soleColor'>;
+    }
+  >
+> = {
+  nino: { archetype: 'redondo_dulce', skin: '#e2b48f', iris: '#5a3b22', hair: { style: 'corto_clasico', color: '#4a3020', highlight: '#7a5434' }, outfit: { theme: 'casual', topStyle: 'playera', topColor: '#e8892f', innerShirtColor: '#f4f1ea', bottomStyle: 'jeans', bottomColor: '#3c5a8a', bottomCuffed: false, footwearStyle: 'tenis', footwearColor: '#d9443a', soleColor: '#f2f2f2' } },
+  nina: { archetype: 'corazon_vivo', skin: '#c99772', iris: '#3d2a1a', hair: { style: 'doble_trenza', color: '#2b1c14', highlight: '#5a3d2b' }, outfit: { theme: 'casual', topStyle: 'playera', topColor: '#f2c94c', innerShirtColor: '#ffffff', bottomStyle: 'falda', bottomColor: '#4f7fbf', bottomCuffed: false, footwearStyle: 'tenis', footwearColor: '#ffffff', soleColor: '#e7e2da' } },
+  adolescente_m: { archetype: 'diamante_marcado', skin: '#a8754f', iris: '#2f2117', hair: { style: 'medio_despeinado', color: '#1d1511', highlight: '#3e2c22' }, outfit: { theme: 'casual', topStyle: 'sudadera', topColor: '#3b4252', innerShirtColor: '#e5e7eb', bottomStyle: 'jeans', bottomColor: '#2e3f5e', bottomCuffed: false, footwearStyle: 'tenis', footwearColor: '#f4f4f4', soleColor: '#ffffff' } },
+  adolescente_f: { archetype: 'ovalado_suave', skin: '#efc6a6', iris: '#4f6b3a', hair: { style: 'largo_lacio', color: '#8a5a33', highlight: '#b9834f' }, outfit: { theme: 'casual', topStyle: 'camiseta', topColor: '#6c9bd2', innerShirtColor: '#ffffff', bottomStyle: 'jeans', bottomColor: '#30405e', bottomCuffed: true, footwearStyle: 'tenis', footwearColor: '#ffffff', soleColor: '#f0ede8' } },
+  hombre_joven: { archetype: 'cuadrado_firme', skin: '#b98260', iris: '#3a2618', hair: { style: 'corto_volumen', color: '#231812', highlight: '#4a3426' }, outfit: { theme: 'casual', topStyle: 'polo', topColor: '#24585e', innerShirtColor: '#ffffff', bottomStyle: 'pantalon_recto', bottomColor: '#bfae8e', bottomCuffed: false, footwearStyle: 'tenis', footwearColor: '#2c2f36', soleColor: '#f2f2f2' } },
+  mujer_joven: { archetype: 'fino_elegante', skin: '#d7a47e', iris: '#3b2618', hair: { style: 'medio_ondulado', color: '#3a2417', highlight: '#6d4630' }, outfit: { theme: 'casual', topStyle: 'blusa', topColor: '#c0504d', innerShirtColor: '#ffffff', bottomStyle: 'jeans', bottomColor: '#28354f', bottomCuffed: false, footwearStyle: 'zapatos', footwearColor: '#4a3428', soleColor: '#2b221d' } },
+  hombre_adulto: { archetype: 'alargado_sereno', skin: '#8d5a3c', iris: '#24170f', hair: { style: 'corto_formal', color: '#17110e', highlight: '#33261f' }, outfit: { theme: 'profesional', topStyle: 'camisa', topColor: '#dfe7ef', innerShirtColor: '#ffffff', bottomStyle: 'pantalon_recto', bottomColor: '#2f3540', bottomCuffed: false, footwearStyle: 'zapatos', footwearColor: '#2a1d16', soleColor: '#1b1411' } },
+  mujer_adulta: { archetype: 'ovalado_suave', skin: '#a26b48', iris: '#2b1b12', hair: { style: 'rizado_corto', color: '#1a120e', highlight: '#3b2a20' }, outfit: { theme: 'profesional', topStyle: 'blusa', topColor: '#2f6f6a', innerShirtColor: '#ffffff', bottomStyle: 'pantalon_recto', bottomColor: '#25282e', bottomCuffed: false, footwearStyle: 'zapatos', footwearColor: '#1f1a17', soleColor: '#151210' } },
+  adulto_mayor_m: { archetype: 'chato_amable', skin: '#c89474', iris: '#4a5a66', hair: { style: 'corto_clasico', color: '#b8b4ae', highlight: '#dcd9d3' }, outfit: { theme: 'casual', topStyle: 'chaleco', topColor: '#6b5a45', innerShirtColor: '#e9e4d8', bottomStyle: 'pantalon_recto', bottomColor: '#4a4f57', bottomCuffed: false, footwearStyle: 'zapatos', footwearColor: '#3a2a20', soleColor: '#221a15' } },
+  adulto_mayor_f: { archetype: 'redondo_dulce', skin: '#e6c0a2', iris: '#5b4636', hair: { style: 'chongo', color: '#c9c6c1', highlight: '#e8e6e2' }, outfit: { theme: 'casual', topStyle: 'blusa', topColor: '#8e6ba8', innerShirtColor: '#f5f0f7', bottomStyle: 'falda', bottomColor: '#3f3a4a', bottomCuffed: false, footwearStyle: 'zapatos', footwearColor: '#2f2622', soleColor: '#1d1815' } },
+};
+
+export function applyBaseMeshLook(profile: HumanCharacterProfile, baseMesh: HumanBaseMeshId): void {
+  const look = BASE_MESH_LOOKS[baseMesh];
+  if (!look) return;
+  applyFaceArchetype(profile, look.archetype);
+  profile.skin.skinColor = look.skin;
+  profile.eyes.irisColor = look.iris;
+  profile.hair.style = look.hair.style;
+  profile.hair.color = look.hair.color;
+  profile.hair.highlightColor = look.hair.highlight;
+  profile.eyes.browColor = look.hair.color;
+  const o = profile.outfits[0];
+  if (o) {
+    Object.assign(o, look.outfit);
+    o.id = `outfit-${baseMesh}`;
+    o.name = 'Ropa por defecto';
+    o.accessories = createDefaultAccessories();
+  }
+  profile.outfits = o ? [o] : profile.outfits;
+  profile.activeOutfitId = o?.id ?? profile.activeOutfitId;
+  // Sin barba de Daniel en niños, adolescentes y mujeres.
+  if (profile.facialHair && baseMesh !== 'hombre_adulto' && baseMesh !== 'adulto_mayor_m' && baseMesh !== 'hombre_joven') {
+    profile.facialHair.style = 'ninguna';
+  }
 }
 
 export function createHumanProfileFromLegacyCharacterConfig(
@@ -1318,14 +1371,16 @@ export function computeStylizedHumanProportions(
   // HP2.2 semirrealista: ~6.8 cabezas de alto en adultos (real 7–7.5; caricatura previa 5.7), ~6.2 en
   // adolescentes y ~5.1 en niños. Cabeza con ancho humano (≈0.75·alto; antes 0.85–0.88 → «globo») y cuello
   // proporcionado a la nueva cabeza (Elena Ø≈10.5 cm, Daniel Ø≈13.5 cm).
-  const isTeenScale = b.baseMesh === 'adolescente_m' || b.baseMesh === 'adolescente_f';
-  const baseHeadRatio = isChildScale ? 0.192 : isTeenScale ? 0.16 : 0.148;
-  const headH = Math.min(0.34, Math.max(0.18, totalHeight * baseHeadRatio * b.headScale * profile.face.headHeight));
-  const headW = headH * (genderHint === 'feminine' ? 0.74 : 0.76) * profile.face.headWidth;
-  const headD = headH * 0.86 * profile.face.headDepth;
+  // HP2.3: proporciones por EDAD continua (humanFaceAge): un niño de 8 años mide ~5.7 cabezas, cabeza más redonda y
+  // cuello corto. Antes: 0.192 × headScale 1.14 → cabeza de adulto (27 cm) sobre un cuerpo de 1.22 m y cuello largo.
+  const facialAge = resolveFacialAge(profile);
+  const ageR = ageBodyRatios(facialAge);
+  const headH = Math.min(0.34, Math.max(0.16, totalHeight * ageR.headRatio * b.headScale * profile.face.headHeight));
+  const headW = headH * ((genderHint === 'feminine' ? 0.74 : 0.76) + (ageR.headWidthRatio - 0.75)) * profile.face.headWidth;
+  const headD = headH * ageR.headDepthRatio * profile.face.headDepth;
 
-  const neckH = headH * 0.27 * b.neckLength;
-  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth;
+  const neckH = headH * 0.27 * b.neckLength * ageR.neckLenMul;
+  const neckR = headW * (genderHint === 'feminine' ? 0.30 : 0.33) * b.neckWidth * ageR.neckRMul;
 
   const remaining = Math.max(0.42, totalHeight - headH * 0.92 - neckH * 0.68 - footHeight);
   const baseLegFrac = isChildScale ? 0.49 : genderHint === 'feminine' ? 0.555 : 0.535;
@@ -1356,7 +1411,7 @@ export function computeStylizedHumanProportions(
   // cabeza neckH·0.88 + headH·0.44; ojos en la cuenca). `headY` es una estimación histórica (≈4–5 cm baja) que
   // conservan los objetivos de gesto ya calibrados; encuadres de cámara y miradas deben usar estas.
   const headCenterY = hipY + Math.max(0.11, torsoH * 0.28) * 0.45 + torsoH * 0.94 + neckH * 0.88 + headH * 0.44;
-  const eyeY = headCenterY + headH * 0.5 * HEAD_EYE_SOCKET_U.y + ((profile.eyes.eyeHeight ?? 1) - 1) * 0.02;
+  const eyeY = headCenterY + headH * 0.5 * (HEAD_EYE_SOCKET_U.y + faceAgeLayout(ageAdjustedFace(profile.face, facialAge)).eyeLineU) + ((profile.eyes.eyeHeight ?? 1) - 1) * 0.02;
 
   const legColX = Math.min(0.145, Math.max(0.052, pelvisW * 0.27));
   const thighR = Math.min(0.115, Math.max(0.038, totalHeight * (genderHint === 'feminine' ? 0.045 : 0.0465) * limbMul * b.thighThickness));

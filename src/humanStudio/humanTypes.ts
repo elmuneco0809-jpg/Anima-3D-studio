@@ -137,6 +137,9 @@ export type HumanHairStyleId =
   | 'chongo'
   | 'recogido'
   | 'fleco_largo'
+  | 'afro'
+  | 'coletas'
+  | 'cola_alta'
   | 'calvo';
 
 export type HumanFacialHairStyleId =
@@ -510,6 +513,10 @@ export interface HumanFaceSculptConfig {
   earSize: number;
   earHeight: number;
   earProtrusion: number;
+  /** HP2.3: morfo de edad infantil 0..1 (si falta, se deriva de la edad narrativa; ver humanFaceAge.ts). */
+  childness?: number;
+  /** HP2.3: morfo de vejez 0..1 (si falta, se deriva de la edad narrativa). */
+  seniority?: number;
 }
 
 export interface HumanEyeBrowConfig {
@@ -925,6 +932,9 @@ export function humanProfileToLegacyCharacterConfig(
     chongo: 'mono',
     recogido: 'mono',
     fleco_largo: 'largo_lacio',
+    afro: 'rizado',
+    coletas: 'coleta',
+    cola_alta: 'coleta',
     calvo: 'calvo',
   };
   const topMap: Record<HumanTopStyleId, TorsoClothingId> = {

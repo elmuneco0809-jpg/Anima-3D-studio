@@ -277,3 +277,37 @@ export function randomizeFaceFeature(draft: HumanCharacterProfile, featureId: Fa
     setFaceParam(draft, s.key, Math.min(mid + half, Math.max(mid - half, base + (rand() * 2 - 1) * half)));
   }
 }
+
+// ── HP2.3: arquetipos de rostro (combinaciones de tipos de rasgo) ─────────────────────────────────────────────────
+/**
+ * Arquetipo = un tipo por rasgo. Sirve para que el elenco NO sea una copia de Elena/Daniel (antes toda malla base
+ * clonaba su cara) y como punto de partida rápido en el editor. Se combina con la edad facial (humanFaceAge): el mismo
+ * arquetipo da un niño, un adulto o una persona mayor coherentes.
+ */
+export interface FaceArchetype {
+  id: string;
+  label: string;
+  picks: Partial<Record<FaceFeatureId, string>>;
+}
+
+export const FACE_ARCHETYPES: readonly FaceArchetype[] = [
+  { id: 'ovalado_suave', label: 'Ovalado suave', picks: { forma: 'ovalado', frente_pomulos: 'equilibrado', nariz: 'recta', ojos: 'almendrados', cejas: 'suave', boca: 'equilibrada', mandibula: 'suave' } },
+  { id: 'redondo_dulce', label: 'Redondo dulce', picks: { forma: 'redondo', frente_pomulos: 'plano', nariz: 'respingada', ojos: 'grandes', cejas: 'arqueada', boca: 'pequena', mandibula: 'redonda' } },
+  { id: 'cuadrado_firme', label: 'Cuadrado firme', picks: { forma: 'cuadrado', frente_pomulos: 'pomulos_marcados', nariz: 'ancha', ojos: 'rasgados', cejas: 'gruesa', boca: 'finos', mandibula: 'marcada' } },
+  { id: 'corazon_vivo', label: 'Corazón expresivo', picks: { forma: 'corazon', frente_pomulos: 'pomulos_altos', nariz: 'fina', ojos: 'grandes', cejas: 'arqueada', boca: 'carnosos', mandibula: 'en_v' } },
+  { id: 'alargado_sereno', label: 'Alargado sereno', picks: { forma: 'alargado', frente_pomulos: 'frente_alta', nariz: 'aguilena', ojos: 'caidos', cejas: 'recta', boca: 'seria', mandibula: 'menton_prominente' } },
+  { id: 'diamante_marcado', label: 'Diamante marcado', picks: { forma: 'diamante', frente_pomulos: 'pomulos_marcados', nariz: 'recta', ojos: 'rasgados', cejas: 'fina', boca: 'ancha', mandibula: 'marcada' } },
+  { id: 'chato_amable', label: 'Amable chato', picks: { forma: 'redondo', frente_pomulos: 'frente_baja', nariz: 'chata', ojos: 'separados', cejas: 'suave', boca: 'sonriente', mandibula: 'suave' } },
+  { id: 'fino_elegante', label: 'Fino elegante', picks: { forma: 'ovalado', frente_pomulos: 'pomulos_altos', nariz: 'fina', ojos: 'almendrados', cejas: 'fina', boca: 'finos', mandibula: 'menton_retraido' } },
+];
+
+/** Aplica un arquetipo completo (cada rasgo con su tipo). Los rasgos que el arquetipo no nombra no se tocan. */
+export function applyFaceArchetype(draft: HumanCharacterProfile, archetypeId: string): void {
+  const a = FACE_ARCHETYPES.find((x) => x.id === archetypeId);
+  if (!a) throw new Error(`arquetipo desconocido: ${archetypeId}`);
+  for (const [feature, preset] of Object.entries(a.picks) as [FaceFeatureId, string][]) {
+    if (FACE_FEATURES.some((f) => f.id === feature && f.presets.some((p) => p.id === preset))) {
+      applyFaceFeaturePreset(draft, feature, preset);
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { ageAdjustedEyes, ageAdjustedFace, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
 import * as THREE from 'three';
 import {
   actionAt,
@@ -37,7 +38,6 @@ import {
   createRealisticIrisTexture,
   createStylizedEarGeometry,
   createStylizedFaceSkinTexture,
-  createFrontSurfaceSampler,
   HEAD_EYE_SOCKET_U,
   HEAD_FACE_LAYOUT,
   headNeckColumn,
@@ -747,6 +747,12 @@ export function buildStylizedHumanRig(
   head.position.set(0, props.neckH * 0.88 + props.headH * 0.44, props.headD * HEAD_FACE_LAYOUT.forwardOfNeck);
   neck.add(head);
 
+  // HP2.3: edad facial (niño/adulto/mayor) aplicada UNA vez; escultor, boca, ojos y orejas leen los mismos rasgos.
+  const facialAge = resolveFacialAge(profile);
+  const faceCfg = ageAdjustedFace(profile.face, facialAge);
+  const eyesCfg = ageAdjustedEyes(profile.eyes, facialAge);
+  const ageLayout = faceAgeLayout(faceCfg);
+
   // HUMAN PRESENCE 2.1: cabeza integrada (boca real, labios esculpidos en la piel, saco bucal y morphs).
   const lipColor = isFem
     ? '#c47566'
@@ -755,12 +761,12 @@ export function buildStylizedHumanRig(
     headW: props.headW,
     headH: props.headH,
     headD: props.headD,
-    face: profile.face,
+    face: faceCfg,
     isFeminine: isFem,
     lod,
     skinColor: profile.skin.skinColor,
     lipColor,
-    eyeSocket: eyeSocketUnitFor(profile.eyes, props.headH),
+    eyeSocket: eyeSocketUnitFor(eyesCfg, props.headH, faceCfg),
     neck: headNeckColumn(props.neckR, props.headD),
   });
   const headGeo = trackGeo(faceBuild.geometry);
@@ -778,13 +784,13 @@ export function buildStylizedHumanRig(
   // Ya no es una pieza aparte pegada sobre la cara.
 
   // Sculpted 3D Ears
-  const earSize = props.headH * 0.22 * profile.face.earSize;
+  const earSize = props.headH * 0.22 * faceCfg.earSize;
   const earGeo = trackGeo(createStylizedEarGeometry(earSize, lod));
   for (const s of [-1, 1]) {
     const ear = new THREE.Mesh(earGeo, skinMat);
     ear.position.set(
       s * props.headW * (0.5 + (profile.face.earProtrusion - 1) * 0.06),
-      props.headH * HEAD_FACE_LAYOUT.earY + (profile.face.earHeight - 1) * 0.03,
+      props.headH * ageLayout.earY + (profile.face.earHeight - 1) * 0.03,
       props.headD * HEAD_FACE_LAYOUT.earZ
     );
     ear.rotation.set(0, s * 0.22, -s * 0.14);
@@ -805,7 +811,7 @@ export function buildStylizedHumanRig(
   }
 
   // ── EXPRESSIVE PIXAR-STYLIZED BIG EYES, WINGED LASHES, SMOOTH BROWS & HAPPY ARCS ──
-  const irisTex = createRealisticIrisTexture(profile.eyes.irisColor, profile.eyes.pupilDiameter);
+  const irisTex = createRealisticIrisTexture(profile.eyes.irisColor, eyesCfg.pupilDiameter);
   if (irisTex) disposableTexs.push(irisTex);
   const scleraMat = makeMat({
     color: '#eee7df',
@@ -836,9 +842,9 @@ export function buildStylizedHumanRig(
   // iris ≈0.52·R y asentado DENTRO de la cuenca esculpida: su frente queda ~2 mm sobre el fondo de la cuenca y los
   // párpados cubren el resto (la piel de la cara oculta lo demás por profundidad real).
   const clampedEyeScale = THREE.MathUtils.clamp(profile.eyes.eyeSize, 0.9, 1.15);
-  const eyeRadius = props.headW * 0.088 * clampedEyeScale;
+  const eyeRadius = props.headW * 0.088 * clampedEyeScale * ageLayout.eyeScale;
   // Misma cuenca que la esculpida en la cabeza (eyeSocketUnitFor): ojos y cuencas se mueven juntos en el editor
-  const eyeSock = eyeSocketUnitFor(profile.eyes, props.headH);
+  const eyeSock = eyeSocketUnitFor(eyesCfg, props.headH, faceCfg);
   const eyeX = props.headW * 0.5 * eyeSock.x;
   const eyeY = props.headH * 0.5 * eyeSock.y;
   const eyeZ = faceBuild.frontSurfaceZ(eyeX, eyeY) - eyeRadius * 0.3;
@@ -954,7 +960,7 @@ export function buildStylizedHumanRig(
     // HP2.2: ceja natural = tira cónica (cabeza medial gruesa → arco a 2/3 → cola fina) con relieve de 1–2 mm,
     // proyectada sobre la frente esculpida. Antes: barra lofteada gruesa («ceja-bloque»).
     const browW = eyeRadius * 2.75;
-    const browH = eyeRadius * (0.36 + profile.eyes.browThickness * 0.2);
+    const browH = eyeRadius * (0.36 + eyesCfg.browThickness * 0.2);
     const isArched = profile.eyes.browShape === 'arqueada';
     browGroup.position.y = eyeY + eyeRadius * 1.42;
     browGroup.position.x = s * (eyeX + eyeRadius * 0.12);
@@ -1037,8 +1043,21 @@ export function buildStylizedHumanRig(
     headD: props.headD,
     castShadow,
     lod,
-    headSurfaceZ: createFrontSurfaceSampler(faceBuild.sculpt, props.headW * 0.5, props.headH * 0.5),
     headSculpt: faceBuild.sculpt,
+    // HP2.3: cuerpo en el espacio de la cabeza (cabeza en cuello (0, neckH·0.88+headH·0.44, headD·0.07); cuello en
+    // columna (0, torsoH·0.94, 0); hombros en (±shoulderHalfW·0.88, torsoH·0.852, 0)) → melena/trenzas sobre hombros.
+    body: (() => {
+      const headY = props.torsoH * 0.94 + props.neckH * 0.88 + props.headH * 0.44;
+      const neckZ = -props.headD * 0.07;
+      return {
+        shoulderTopY: props.torsoH * 0.852 - headY + props.upperArmR * 0.95,
+        shoulderHalfW: props.shoulderHalfW * 0.88 + props.upperArmR,
+        neckZ,
+        neckR: props.neckR,
+        chestFrontZ: neckZ + props.chestD * 0.56,
+        backZ: neckZ - props.chestD * 0.56,
+      };
+    })(),
   });
   head.add(hairRig.group);
 
@@ -1670,7 +1689,7 @@ export function buildStylizedHumanRig(
       universal: activeUniversalFace,
       overrides: activePerf.facialOverrides,
       channels,
-      restSmile: profile.face.mouthCorners,
+      restSmile: faceCfg.mouthCorners,
       neutralOpenness: profile.face.neutralOpenness,
     });
 
@@ -1718,7 +1737,7 @@ export function buildStylizedHumanRig(
       const eyeOpen = i === 0 ? solved.eyeOpenR : solved.eyeOpenL;
       const lowerLid = i === 0 ? solved.lowerLidR : solved.lowerLidL;
       // Apertura 1 (reposo) → el borde del párpado roza el iris (≈0.74 del recorrido); >1 → ojos muy abiertos.
-      const lidOpen = Math.max(0, eyeOpen * profile.eyes.eyelidOpenness - pitchCouple * 0.2);
+      const lidOpen = Math.max(0, eyeOpen * eyesCfg.eyelidOpenness - pitchCouple * 0.2);
       const openVal = THREE.MathUtils.clamp(
         lidOpen <= 1 ? lidOpen * 0.74 : 0.74 + (lidOpen - 1) * 0.87,
         0,

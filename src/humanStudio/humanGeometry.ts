@@ -1,3 +1,4 @@
+import { faceAgeLayout } from './humanFaceAge';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {
@@ -390,8 +391,9 @@ export const HEAD_FACE_LAYOUT = {
 } as const;
 
 /** HP2.2 r2: altura de la boca (m, relativa al centro de la cabeza). */
-export function headMouthY(face: { mouthHeight: number }, headH: number): number {
-  return -headH * HEAD_FACE_LAYOUT.mouthDrop + (face.mouthHeight - 1) * 0.02;
+export function headMouthY(face: { mouthHeight: number; childness?: number; seniority?: number }, headH: number): number {
+  // HP2.3: la edad facial baja/sube la boca junto con el resto del tercio inferior.
+  return -headH * faceAgeLayout(face).mouthDrop + (face.mouthHeight - 1) * 0.02;
 }
 
 /** HP2.2 r2: columna del cuello vista desde la cabeza (para `HeadSculptOptions.neck`). */
@@ -403,8 +405,17 @@ export function headNeckColumn(neckR: number, headD: number): { rx: number; rz: 
 export const HEAD_EYE_SOCKET_U = { x: 0.43, y: 0.0 } as const;
 
 /** Cuenca ocular para una separación/altura de ojos dadas (altura: ±2 cm por unidad, como antes en el constructor). */
-export function eyeSocketUnitFor(eyes: { eyeSpacing: number; eyeHeight: number }, headH: number): { x: number; y: number } {
-  return { x: HEAD_EYE_SOCKET_U.x * eyes.eyeSpacing, y: HEAD_EYE_SOCKET_U.y + ((eyes.eyeHeight - 1) * 0.02) / (headH * 0.5) };
+export function eyeSocketUnitFor(
+  eyes: { eyeSpacing: number; eyeHeight: number },
+  headH: number,
+  face?: { childness?: number; seniority?: number }
+): { x: number; y: number } {
+  // HP2.3: en un niño el cráneo domina y los ojos quedan por debajo de la mitad de la cabeza (eyeLineU < 0).
+  const lineU = face ? faceAgeLayout(face).eyeLineU : 0;
+  return {
+    x: HEAD_EYE_SOCKET_U.x * eyes.eyeSpacing * (1 + 0.04 * (face?.childness ?? 0)),
+    y: HEAD_EYE_SOCKET_U.y + lineU + ((eyes.eyeHeight - 1) * 0.02) / (headH * 0.5),
+  };
 }
 
 /**
@@ -422,7 +433,8 @@ export function makeHeadSculptor(
   options: HeadSculptOptions = {}
 ): HeadSculptFn {
   const sculptNose = options.sculptNose ?? true;
-  const sock = options.eyeSocket ?? HEAD_EYE_SOCKET_U;
+  const age = faceAgeLayout(face);
+  const sock = options.eyeSocket ?? { x: HEAD_EYE_SOCKET_U.x, y: HEAD_EYE_SOCKET_U.y + age.eyeLineU };
   const neck = options.neck;
   const shapeJawMul =
     face.faceShape === 'cuadrado'
@@ -452,7 +464,7 @@ export function makeHeadSculptor(
   const tilt = face.noseTilt ?? 0.08;
   // HP2.2 r2: subnasal a 1/3 del rostro bajo la ceja (antes −0.205: nariz corta y alta); nasion a la altura de los ojos.
   // Proyección de la punta moderada (antes 0.29–0.32·rz: perfil «Pinocho»).
-  const tS = sock.y + HEAD_FACE_LAYOUT.subnasalFromEye + Math.max(0, nYS);
+  const tS = sock.y + age.subnasalFromEye + Math.max(0, nYS);
   const tN = tS + 0.4 * nL;
   const tT = tS + 0.075 + tilt * 0.06;
   const hTip = rz * (isFeminine ? 0.25 : 0.27) * nT;
@@ -526,7 +538,7 @@ export function makeHeadSculptor(
     if (uz > 0.45 && uy > sock.y + 0.015 && uy < sock.y + 0.375) {
       const by = Math.exp(-(((uy - (sock.y + 0.18)) / 0.075) ** 2));
       const bx = Math.max(0, 1 - (absX / 0.68) ** 2);
-      z += by * bx * rz * (isFeminine ? 0.03 : 0.045);
+      z += by * bx * rz * (isFeminine ? 0.03 : 0.045) * age.browRidge;
     }
 
     // 5. Cuencas oculares reales: el globo queda dentro de la cara, bajo el arco (no pegado encima).
@@ -544,6 +556,24 @@ export function makeHeadSculptor(
       const amt = (isFeminine ? 0.05 : 0.04) * face.cheekVolume;
       x += sx * ci * ci * rx * amt * 0.7;
       z += ci * ci * rz * amt;
+    }
+
+    // 6b. HP2.3 — Grasa infantil de las mejillas (bolsa de Bichat): volumen redondo bajo el pómulo, a la altura de la
+    // nariz-boca. Es lo que hace que una cara se lea como de niño (junto con los ojos bajos y la nariz pequeña).
+    if (age.cheekFat > 0 && uz > 0.05) {
+      const fd = Math.hypot((absX - 0.58) / 0.36, (uy - (tc + 0.2)) / 0.3);
+      const fi = Math.max(0, 1 - fd * fd);
+      x += sx * fi * fi * rx * 0.06 * age.cheekFat;
+      z += fi * fi * rz * 0.05 * age.cheekFat;
+    }
+    // 6c. HP2.3 — Vejez: la mejilla baja hacia la línea mandibular (pliegue nasolabial suave + «jowls» laterales).
+    if (age.sag > 0 && uz > 0.0 && uy < tc + 0.1 && uy > tc - 0.45) {
+      const jd = Math.hypot((absX - 0.62) / 0.28, (uy - (tc - 0.2)) / 0.22);
+      const ji = Math.max(0, 1 - jd * jd);
+      y -= ji * ji * ry * 0.03 * age.sag;
+      x += sx * ji * ji * rx * 0.025 * age.sag;
+      const nd = Math.hypot((absX - 0.36) / 0.08, (uy - (tc + 0.12)) / 0.2);
+      if (nd < 1) z -= (1 - nd * nd) * rz * 0.018 * age.sag;
     }
 
     // 7. Soporte del hocico para los labios.
