@@ -46,8 +46,8 @@ Regla: el cuerpo base NUNCA va desnudo — capa mínima obligatoria de ropa inte
 playera+short en niños), cuerpo liso tipo maniquí sin detalles íntimos; normalmente oculto bajo la ropa.
 **Peso + % de grasa (pedido del usuario, hecho en #34):** `humanBodyComposition.ts` — con `body.shape.weightKg` el
 músculo (masa magra/estatura²) y la grasa (masa grasa/estatura²) deciden la forma; la geometría se calibra al
-volumen real. Sin peso, la forma sigue derivándose de la complexión (sin cambios para perfiles existentes). Pedro clásico del
-visor: NO migrar todavía (el usuario dijo «aún no»).
+volumen real. Sin peso, la forma sigue derivándose de la complexión (sin cambios para perfiles existentes).
+Pedro clásico del visor: NO migrar todavía (el usuario dijo «aún no»).
 
 ### Misión anterior
 INFRASTRUCTURE 3.0 (dic 2026): mantenimiento estructural — Universal Export Manager (trabajos centrales sobre
