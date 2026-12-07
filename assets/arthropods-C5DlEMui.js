@@ -1,1 +1,0 @@
-import"./ArthropodBuilder-C9E0xiyz.js";
