@@ -50,10 +50,10 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HP3-09 | Al activar «Peso y % de grasa» con complexión ≠ Promedio el cuerpo cambia algo (cintura hasta −20 %): el modelo físico no ensancha cintura/pelvis con el músculo como hacía la complexión | ⚪ | DOCUMENTADO | aviso en el panel |
 | HP3-04 | «Carrera en la banqueta»: Daniel gira el cuerpo en el sitio (sin pasos) al seguir a Elena; giro limitado a ±0.9 rad y el resto lo hace la cabeza | ⚪ | DOCUMENTADO | sin marcha de giro en el sitio |
 | HP3-05 | Plática conserva su evaluador de actor propio (no usa aún `sceneActorPerformance`) | ⚪ | PENDIENTE | migrar sin cambiar su resultado |
-| HBD-01 | Línea tenue de sombreado a la altura del trocánter (frente/costados) y banda en la cadera masculina | ⚪ | ABIERTO | anillos del tronco cerca de la entrepierna |
+| HBD-01 | Línea tenue de sombreado a la altura del trocánter (frente/costados) y banda en la cadera masculina | ⚪ | MITIGADO (r4 `trochRx`, r5 anillos de la entrepierna con el volumen del muslo: surco ≤ 0.9 cm en 8 cm, antes 1.3–2.3 cm) | anillos del tronco cerca de la entrepierna |
 | HBD-02 | Unión sin costura (`humanCrotchJunction`) solo en el maniquí; ropa interior/pantalón siguen con pernera que entra en la pelvis (línea fina de sombreado) | ⚪ | ABIERTO | extender la unión a prendas |
 | HBD-03 | Pezones = calcomanía conformada (no geometría de la piel): no en LOD 2; su sombra propia no cambia con el rebote; con camiseta no se marcan | ⚪ | DOCUMENTADO | `humanNipples.ts` |
-| HBD-04 | Cuerpos obesos: el delantal del vientre aún cuelga con borde marcado en vista lateral; pliegue suave en el maniquí (crease 0.3) | ⚪ | ABIERTO | `softDisplacementAt` (vientre) |
+| HBD-04 | Cuerpos obesos: el delantal del vientre aún cuelga con borde marcado en vista lateral; pliegue suave en el maniquí (crease 0.3) | ⚪ | MITIGADO (r5: la grasa llega a la pelvis — almohadilla suprapúbica + delantal hasta el pliegue natural). Queda: el delantal no se mete bajo la pretina de la ropa (descansa sobre ella) | `softDisplacementAt` (vientre, `pubic`) |
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

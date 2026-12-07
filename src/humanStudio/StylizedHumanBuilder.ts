@@ -726,7 +726,7 @@ export function buildStylizedHumanRig(
     // borde inferior (humanCrotchJunction).
     const geo = trackGeo(bodyLoft(torsoSlice(anat, anat.crotchY, neckTopY, spineY), false, true));
     mannequinJunction = junctionFromLoft(geo, bodyRadial, spineY);
-    mannequinSoft = { ...skinSoft, crease: 0.3 };
+    mannequinSoft = { ...skinSoft, crease: 0.3, waistband: false };
     mannequinTorsoGeo = geo;
     displaceSoftTissue(geo, anat, spineY, mannequinSoft);
     const torsoChain: LimbSkinChain = {

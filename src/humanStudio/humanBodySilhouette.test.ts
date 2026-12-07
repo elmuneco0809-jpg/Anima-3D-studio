@@ -197,3 +197,77 @@ test('vientre (r3): el borde inferior sube hacia los costados (sonrisa), no una 
   assert.ok(side > center + 0.015, `borde inferior: centro ${(center * 100).toFixed(1)} cm, costado ${(side * 100).toFixed(1)} cm`);
   rig.dispose();
 });
+
+test('vientre (r5): con obesidad la grasa llega a la pelvis (no «flota»): delantal sin pretina + almohadilla del pubis', () => {
+  const rig = buildStylizedHumanRig(person('hombre_adulto', 'hombre_obeso'), { lod: 2, castShadow: false });
+  const A = rig.torsoAnatomy;
+  const be = A.soft.belly!;
+  const pub = A.soft.pubic!;
+  assert.ok(pub && A.amounts.pubic > 0.3, 'almohadilla suprapúbica presente en obesidad');
+  const lowest = (waistband: boolean) => {
+    let yLow = be.cy;
+    for (let y = be.cy; y > A.crotchY; y -= 0.002) {
+      if (softDisplacementAt(A, 0, y, 0.2, { bridge: 0, drape: 0, gluteBridge: 0.3, crease: 0.3, waistband }).w[1] > 0.05) yLow = y;
+    }
+    return yLow;
+  };
+  // Sin pretina (maniquí) el delantal baja ≥ 3 cm más que sobre la pretina
+  const drop = lowest(true) - lowest(false);
+  assert.ok(drop > 0.03, `el delantal baja ${(drop * 100).toFixed(1)} cm sin pretina`);
+  // A la altura del pubis la piel sale ≥ 2 cm hacia delante (antes: bajo vientre plano)
+  const dz = softDisplacementAt(A, 0, pub.cy, 0.15, { bridge: 0, drape: 0, gluteBridge: 0.3 }).d[2];
+  assert.ok(dz > 0.02, `pubis +${(dz * 100).toFixed(1)} cm`);
+  // Con pretina, la almohadilla termina bajo el pliegue (la panza sigue descansando sobre la pretina)
+  assert.ok(pub.cy + pub.up <= be.creaseY);
+  rig.dispose();
+  // Cuerpo delgado: sin almohadilla
+  const lean = buildStylizedHumanRig(person('hombre_adulto'), { lod: 2, castShadow: false });
+  assert.equal(lean.torsoAnatomy.soft.pubic, null);
+  lean.dispose();
+});
+
+test('entrepierna (r5): sin surco horizontal entre el muslo lleno y el borde inferior del tronco (maniquí obeso)', () => {
+  const rig = buildStylizedHumanRig(person('hombre_adulto', 'hombre_obeso'), { lod: 1, castShadow: false, mannequin: true });
+  rig.root.updateMatrixWorld(true);
+  const pelvisH = Math.max(0.11, rig.proportions.torsoH * 0.28);
+  const crotch = rig.joints.pelvis.getWorldPosition(new THREE.Vector3()).y - pelvisH * 0.5;
+  const tris: number[] = [];
+  for (const m of skinned(rig.root)) {
+    m.skeleton.update();
+    const idx = m.geometry.index!;
+    for (let t = 0; t < idx.count; t++) {
+      const v = posedWorld(m, idx.getX(t));
+      tris.push(v.x, v.y, v.z);
+    }
+  }
+  // z delantera máx. de la piel en la columna x = X a la altura y
+  const zAt = (X: number, y: number) => {
+    let best = -1;
+    for (let t = 0; t < tris.length; t += 9) {
+      const pts: [number, number][] = [];
+      for (let e = 0; e < 3; e++) {
+        const a = t + e * 3;
+        const b = t + ((e + 1) % 3) * 3;
+        if ((tris[a]! - X) * (tris[b]! - X) < 0) {
+          const s = (X - tris[a]!) / (tris[b]! - tris[a]!);
+          pts.push([tris[a + 1]! + s * (tris[b + 1]! - tris[a + 1]!), tris[a + 2]! + s * (tris[b + 2]! - tris[a + 2]!)]);
+        }
+      }
+      if (pts.length !== 2) continue;
+      const [p0, p1] = pts as [[number, number], [number, number]];
+      if ((p0[0] - y) * (p1[0] - y) > 0 || p0[0] === p1[0]) continue;
+      const z = p0[1] + ((y - p0[0]) / (p1[0] - p0[0])) * (p1[1] - p0[1]);
+      if (z > best) best = z;
+    }
+    return best;
+  };
+  for (const X of [0.06, 0.1]) {
+    const thigh = zAt(X, crotch - 0.06);
+    for (const dy of [0, 0.01, 0.02]) {
+      const z = zAt(X, crotch + dy);
+      // Antes: 1.3–2.3 cm de surco justo sobre la entrepierna (línea horizontal de sombra)
+      assert.ok(z > thigh - 0.011, `x=${X}: muslo ${(thigh * 100).toFixed(1)} → ${(z * 100).toFixed(1)} cm a +${dy * 100} cm`);
+    }
+  }
+  rig.dispose();
+});

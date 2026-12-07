@@ -71,6 +71,26 @@
     rayos a la piel real; hereda normal y `softW` → sigue el rebote), solo adultos con el pecho al aire; NUEVO
     `isAdultBody` (humanFaceAge): ARREGLA que el maniquí se aplicara a adolescentes (antes solo excluía `nino/nina`).
     Pruebas nuevas en `humanBodySilhouette.test.ts` (3). 457/457, tsc y build OK.
+  - **Etapa 6 (r4) — grasa uniforme y músculo por masa magra (pedido dic-07: «que se guarde también grasa en piernas,
+    pantorrillas, caderas… 1.80 m / 100 kg / 10 % debe verse marcado»):** recuperación 7997239. Grasa de
+    extremidades por lóbulos (`humanMuscleRelief.ts`: capa, cara interna/externa del muslo, bajo el glúteo, rodilla,
+    pantorrilla, tobillo; brazo posterior), relleno de muñeca/rodilla/tobillo por suavidad (`humanLimbAnatomy.ts`
+    `padK`), patrones de grasa con más pierna/brazo (`humanFatDistribution.ts`), `muscleAmp` con pendiente 1.6
+    (100 kg / 10 %: abdominales, pectorales, cuádriceps, deltoides visibles), relieve del tronco más fuerte, cadera
+    masculina sin «repisa» (`trochRx`). Medido (cinta, `girth.ts`): 100 kg / 35 % → muslo 59, rodilla 44, pantorrilla
+    43, tobillo 27 cm.
+  - **Etapa 7 (r5) — la panza llega a la pelvis (pedido dic-07 con captura: «en ciertos grados de obesidad la panza o
+    la grasa llegue completamente a la pelvis y no quede flotando»):** medido con `scripts/.tmp/front.ts` /
+    `crotchprof.ts` (perfil frontal): antes, en `hombre_obeso` (maniquí) el frente iba plano de la entrepierna a +14
+    cm (12.5→13.8) y la panza saltaba a 26.7 cm; además un surco horizontal de 1.3–2.3 cm justo sobre la entrepierna
+    (muslo lleno con relieve vs. borde inferior del tronco) = la línea de sombra de la captura. Cambios (módulo
+    compartido `humanTorsoAnatomy.ts`): (1) almohadilla suprapúbica `soft.pubic` (grasa del bajo vientre + pubis,
+    central, rodea hacia la cadera, sin peso de física, termina bajo el pliegue de la pretina) — `amounts.pubic`;
+    (2) pliegue suprapúbico natural `belly.naturalFoldY` + opción `waistband: false` (maniquí): sin pretina el delantal
+    baja (`hang`) hasta casi el pubis; con ropa interior/pantalón la panza sigue sobre la pretina; (3) anillos de la
+    entrepierna con el volumen alto del muslo (`limbReliefAt` en u de la entrepierna: frente, costado y sección más
+    cuadrada `thighBox`). Resultado: perfil continuo 12.6 → 16.1 (+8) → 21.0 (+14) → 26.7 cm; surco ≤ 0.9 cm repartido
+    en 8 cm. Pruebas nuevas (2): «vientre (r5)» y «entrepierna (r5)». 459/459, tsc OK.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

@@ -17,6 +17,7 @@ import { subdivideLoftRings } from './humanGeometry';
 import type { HumanBodyShapeConfig, HumanComputedProportions } from './humanTypes';
 import { sliceLoftRings } from './humanLimbAnatomy';
 import type { BodyDefinition } from './humanMuscleRelief';
+import { limbReliefAt } from './humanMuscleRelief';
 import { resolveBodyBase } from './humanBodyBases';
 import { regionalFat } from './humanFatDistribution';
 
@@ -83,7 +84,18 @@ export interface SoftTissueField {
    * sigue el ligamento inguinal); en los costados el pliegue se desvanece y la panza se funde con la cadera (antes un
    * pliegue horizontal que rodeaba hasta los costados: «llanta»/«hongo»).
    */
-  belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number; foldRise: number }) | null;
+  /**
+   * r5: `naturalFoldY` = pliegue suprapúbico ANATÓMICO (sin pretina que lo sostenga, p. ej. el maniquí): con obesidad el
+   * delantal cuelga hasta el pubis en vez de terminar sobre la cresta ilíaca; `hang` = cuánto baja la masa del vientre
+   * en ese caso. Con pretina (ropa interior, pantalón) la panza sigue descansando sobre ella (`creaseY`).
+   */
+  belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number; foldRise: number; naturalFoldY: number }) | null;
+  /**
+   * r5 (pedido del usuario: «que la grasa llegue completamente a la pelvis y no quede flotando»): almohadilla
+   * suprapúbica = grasa del bajo vientre y del monte del pubis. Central (no un anillo: los muslos no se hinchan por
+   * delante), desde poco más arriba de la entrepierna hasta bajo la pretina; con sobrepeso une la panza con la pelvis.
+   */
+  pubic: (Lobe & { angW: number }) | null;
   glute: (Lobe & { lift: number }) | null;
   /**
    * HBD 4.1 r2 — la grasa abdominal por ZONAS (no una bola pareja): pliegue a la altura del ombligo que separa el
@@ -113,7 +125,7 @@ export interface TorsoAnatomy {
   /** Relieve muscular (abdominales, pectorales, dorsales…); null sin definición corporal. */
   relief: TorsoRelief | null;
   /** Cantidades 0..1 de cada volumen (para la física de tejido blando). */
-  amounts: { bust: number; belly: number; glute: number };
+  amounts: { bust: number; belly: number; glute: number; pubic: number };
   /** Multiplicador de la parte trasera alta del muslo (el glúteo continúa bajo la entrepierna). */
   thighGluteBulge: number;
 }
@@ -161,24 +173,34 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   // trasera alta del muslo (≈1.06·r con su pliegue), sin el inflado previo que dejaba un escalón en la prenda.
   const gluteFoldBack = (P.thighR * 1.06) / ellipseAtThigh;
   const trochRx = Math.max(P.pelvisW * (0.505 + 0.6 * base.hipShelf), thighOuter(1.14));
+  // r5: volumen ALTO del muslo (músculo + grasa: el mismo relieve que recibe la pierna, humanMuscleRelief) a la altura
+  // de la entrepierna. La pierna lo desvanece hacia la unión con el tronco; si el borde inferior del tronco no lo lleva,
+  // el contorno se estrecha 1–2 cm justo ahí y queda un surco horizontal sobre la entrepierna (visible en obesidad).
+  const uCrotch = (pelvisH * 0.5) / Math.max(0.2, P.thighLength);
+  const thighRel = (phi: number) => (inp.body ? Math.max(0, limbReliefAt('thigh', inp.body, uCrotch, phi, P.thighLength, P.thighR).mass) : 0);
+  const relFront = P.thighR * (0.25 * thighRel(-0.8) + 0.4 * thighRel(0) + 0.35 * thighRel(0.8));
+  const relOut = P.thighR * thighRel(1.6);
+  const thighBox = Math.min(0.14, (1.5 * relFront) / crotchRz);
   const keys: LoftRing[] = [
     {
       y: crotchY,
-      rx: crotchRx,
+      rx: crotchRx + relOut,
       rz: crotchRz,
-      frontScale: Math.min(1, Math.max(0.72, (P.thighR * 1.04) / crotchRz)),
+      frontScale: Math.min(1, Math.max(0.72, (P.thighR * 1.04) / crotchRz)) + relFront / crotchRz,
       // Por detrás contiene la parte alta del muslo (con su pliegue glúteo): sin muslos asomando bajo el glúteo.
       backScale: Math.max(1, gluteFoldBack / crotchRz),
-      planarity: 0.9,
+      // r5: con muslos llenos la sección es más «cuadrada» por delante (dos muslos juntos, no una elipse): sin ella el
+      // borde delantero-externo quedaba ~1 cm por dentro del muslo.
+      planarity: 0.9 - thighBox,
     },
     {
       y: crotchY + pelvisH * 0.2,
-      rx: Math.max(P.pelvisW * 0.475, thighOuter(1.1)),
+      rx: Math.max(P.pelvisW * 0.475, thighOuter(1.1)) + 0.7 * relOut,
       rz: P.pelvisD * 0.48,
       // r4: la ingle sube gradual del muslo al bajo vientre (antes 2 cm de escalón en 4 cm: línea de «calzón»)
-      frontScale: 0.94,
+      frontScale: 0.94 + (0.7 * relFront) / (P.pelvisD * 0.48),
       backScale: Math.max(1, (gluteFoldBack * 0.98) / (P.pelvisD * 0.48)),
-      planarity: 0.9,
+      planarity: 0.9 - 0.6 * thighBox,
     },
     // Trocánter (cadera más ancha); en mujeres la cadera sigue ancha más arriba
     {
@@ -278,6 +300,10 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   // r2: con un radio menor que la proyección la panza terminaba en un «estante» de base plana sobre la pretina. El
   // vientre androide (alto, firme) se redondea hacia la pretina; el bajo (delantal) cuelga más sobre ella.
   const creaseR = Math.min(0.15, Math.max(0.02, bellyDepth * (1.15 - 0.35 * lowBias) + 0.012));
+  // r5: sin pretina el pliegue es el suprapúbico real: con obesidad el delantal baja casi hasta el pubis (≈ altura de la
+  // articulación de la cadera); con sobrepeso leve apenas se mueve.
+  const hangS = smoothstep(0.25, 1, bellyAmt) * (0.75 + 0.25 * lowBias);
+  const naturalFoldY = creaseY - Math.max(0, creaseY - pelvisH * 0.12) * hangS;
   const belly =
     bellyAmt > 0.02
       ? {
@@ -298,6 +324,28 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           // r3: la caída angular es ahora un coseno (frontal, se funde con los costados), así puede abarcar algo más.
           angW: 1.05 + 0.45 * bellyAmt,
           foldRise: Math.min(0.12, 0.8 * creaseR + 0.01),
+          naturalFoldY,
+        }
+      : null;
+  // r5: almohadilla suprapúbica. Sale sobre todo del abdomen BAJO (en mujeres domina: vientre bajo + monte de Venus) y
+  // algo del abdomen; nula en cuerpos delgados. Profundidad referida a la pelvis (≈5 cm en obesidad severa).
+  const pubAmt = clamp01((0.75 * lowA + 0.35 * abd - 0.3) / 0.9);
+  const pubCy = pelvisH * (0.1 + 0.03 * f);
+  // Termina bajo el pliegue de la pretina: con ropa interior/pantalón la panza sigue descansando SOBRE la pretina
+  // (la almohadilla queda dentro de la prenda inferior, sin rampa bajo la panza).
+  const pubTop = (belly ? belly.creaseY : pelvisTopY) - 0.012;
+  const pubic =
+    pubAmt > 0.02
+      ? {
+          cx: 0,
+          cy: pubCy,
+          rx: P.pelvisW * (0.3 + 0.08 * pubAmt),
+          up: Math.max(pelvisH * 0.2, Math.min(pelvisH * (0.4 + 0.12 * pubAmt), pubTop - pubCy)),
+          // Polo inferior largo y de arranque suave (exponente alto): sin línea de sombra sobre la entrepierna.
+          down: pelvisH * 0.44,
+          depth: P.pelvisD * (0.04 + 0.15 * pubAmt) * Math.min(1, pubAmt / 0.15),
+          // Rodea hacia las caderas (≈60–80°): la grasa del bajo vientre llega también a los costados de la pelvis.
+          angW: 1.05 + 0.4 * pubAmt,
         }
       : null;
   // Grasa por zonas: con poca grasa no hay pliegues; aparecen con el sobrepeso.
@@ -349,7 +397,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     crotchY,
     pelvisTopY,
     spineY,
-    soft: { bust, belly, glute, rolls },
+    soft: { bust, belly, pubic, glute, rolls },
     relief: inp.body
       ? {
           def: inp.body,
@@ -362,7 +410,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           rectHalf: waistRx * (f ? 0.46 : 0.52),
         }
       : null,
-    amounts: { bust: bust ? bustAmt : 0, belly: belly ? bellyAmt : 0, glute: glute ? g : 0 },
+    amounts: { bust: bust ? bustAmt : 0, belly: belly ? bellyAmt : 0, glute: glute ? g : 0, pubic: pubic ? pubAmt : 0 },
     thighGluteBulge: 1,
   };
 }
@@ -431,6 +479,11 @@ export interface SoftLayerOptions {
    * por fuera cae sobre la panza: 1 − caída). Por defecto 1.
    */
   crease?: number;
+  /**
+   * r5: false = no hay pretina que sostenga el vientre (maniquí): la panza cuelga hasta su pliegue suprapúbico natural
+   * (`belly.naturalFoldY`). Por defecto true (ropa interior/pantalón: la panza descansa sobre la pretina).
+   */
+  waistband?: boolean;
   /** Solo la PIEL lleva los surcos de definición (abdominales, línea alba, ombligo…); la ropa no se mete en ellos. */
   grooves?: boolean;
 }
@@ -539,15 +592,19 @@ export function softDisplacementAt(
     // rodea los costados con más grasa y descansa sobre la pretina (pliegue).
     // r3: perfil vertical elipsoidal × caída angular en coseno (máximo delante, se funde con los costados) y pliegue
     // inferior en «sonrisa» que sube hacia las caderas y se desvanece a los lados.
+    // r5: sin pretina (maniquí) la masa del vientre cuelga hasta el pliegue suprapúbico natural: baja el centro y
+    // alarga el polo inferior (el delantal se apoya en la almohadilla del pubis en vez de «flotar» sobre la pelvis).
+    const hang = o.waistband === false ? belly.creaseY - belly.naturalFoldY : 0;
+    const creaseY = belly.creaseY - hang;
     const a = Math.abs(Math.atan2(x, z)) / belly.angW;
     const cs = clamp01(o.crease ?? 1) * (1 - smoothstep(0.55, 1, a));
-    const foldY = belly.creaseY + belly.foldRise * Math.min(1, a) ** 1.3;
+    const foldY = creaseY + belly.foldRise * Math.min(1, a) ** 1.3;
     const cf = 1 - cs + cs * creaseProfile(y, foldY, belly.creaseR);
-    const v = y - belly.cy;
+    const v = y - (belly.cy - 0.35 * hang);
     // Borde inferior en «sonrisa»: delante la panza baja más (delantal) y hacia los costados termina más arriba; su
     // perfil es redondo con pliegue delante y se suaviza a los lados (antes un borde horizontal afilado: «llanta»).
     const am = Math.min(1, a);
-    const downA = belly.down * (1 - 0.4 * am * am);
+    const downA = (belly.down + 0.7 * hang) * (1 - 0.4 * am * am);
     const vy = v > 0 ? v / belly.up : (v / downA) * (1 - 0.64 * o.drape);
     const pLow = 0.5 + 0.8 * smoothstep(0.3, 0.9, a);
     // Polo superior con tangente nula en su borde (nace del pecho sin escalón).
@@ -562,9 +619,24 @@ export function softDisplacementAt(
       dz += (d * z) / len;
       // La caída no lleva vértices por debajo del pliegue (sin pliegues invertidos)
       let sagD = d * belly.sag;
-      if (cs > 0 && y > belly.creaseY) sagD = Math.min(sagD, 0.7 * (y - belly.creaseY));
+      if (cs > 0 && y > creaseY) sagD = Math.min(sagD, 0.7 * (y - creaseY));
       dy -= sagD;
       wbe = Math.min(1, w);
+    }
+  }
+  const pubic = anat.soft.pubic;
+  if (pubic) {
+    // r5: almohadilla suprapúbica — domo ancho, central, empujado en dirección radial (como el vientre), que se funde
+    // con los costados de la cadera y no llega a la entrepierna (las piernas nacen igual que antes).
+    const a = Math.abs(Math.atan2(x, z)) / pubic.angW;
+    const v = y - pubic.cy;
+    const vy = v > 0 ? v / pubic.up : v / pubic.down;
+    if (a < 1 && Math.abs(vy) < 1) {
+      const w = (1 - vy * vy) ** (v > 0 ? 1.6 : 2.4) * Math.cos((a * Math.PI) / 2) ** 1.5;
+      const d = w * pubic.depth * k;
+      dx += (d * x) / len;
+      dz += (d * z) / len;
+      // Sin peso de física: la grasa del pubis apenas rebota (va sujeta a la pelvis); el delantal se mueve sobre ella.
     }
   }
   if (glute && back > 0) {
@@ -666,7 +738,7 @@ export function displaceSoftTissue(
  */
 export function displaceLegSoftTissue(geo: THREE.BufferGeometry, anat: TorsoAnatomy, hipX: number, o: SoftLayerOptions): void {
   if (!anat.soft.glute) return;
-  const legOnly: TorsoAnatomy = { ...anat, soft: { bust: null, belly: null, glute: anat.soft.glute, rolls: null }, relief: null };
+  const legOnly: TorsoAnatomy = { ...anat, soft: { bust: null, belly: null, pubic: null, glute: anat.soft.glute, rolls: null }, relief: null };
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const tmp = { d: [0, 0, 0] as [number, number, number], w: [0, 0, 0] as [number, number, number] };
   const top = anat.soft.glute.cy + anat.soft.glute.up;
