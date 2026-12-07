@@ -1,5 +1,35 @@
 # CLAUDE.md — vizualisador 3D (Pedro Unified Studio)
 
+> Instrucciones permanentes. Responder siempre en español.
+
+## Procedimiento obligatorio de recuperación (nueva sesión o tras compactación)
+1. Leer este archivo (CLAUDE.md).
+2. Leer **SESSION_HANDOFF.md** (estado exacto, siguiente paso).
+3. Leer **DEVELOPMENT_PROGRESS.md** (bloque «Estado actual» al inicio; el historial debajo solo si hace falta).
+4. `git status` y `git log --oneline -5` en la raíz del proyecto.
+5. Leer **KNOWN_ISSUES.md**.
+6. Continuar desde el último punto registrado, verificando que la documentación coincide con el código
+   (grep de los símbolos citados). Si no coincide, manda el código y se corrige la documentación.
+Referencias: **ARCHITECTURE.md** (motores, archivos clave), **ROADMAP.md**, **CHANGELOG.md**.
+
+## Compact Instructions (prioridad al compactar)
+Conservar, en este orden: 1) misión actual y su alcance; 2) restricciones del usuario (abajo); 3) estado del
+desarrollo y % estimado; 4) archivos modificados en la etapa en curso; 5) errores críticos abiertos;
+6) decisiones de arquitectura; 7) resultados reales de pruebas (números, no impresiones); 8) siguiente tarea
+EXACTA (archivo, función, línea aproximada). Antes de compactar: actualizar SESSION_HANDOFF.md y el bloque de
+estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
+
+## Protocolo de memoria persistente (Persistent Development Memory 1.0)
+- Guardar progresivamente después de cada etapa (no al final).
+- Antes de un cambio importante: anotar objetivo + archivos afectados en DEVELOPMENT_PROGRESS.md y crear punto de
+  recuperación git (commit).
+- Después de cada cambio: registrarlo, correr pruebas, anotar resultados REALES, actualizar pendientes
+  (DEVELOPMENT_PROGRESS.md, KNOWN_ISSUES.md si aplica, CHANGELOG.md al cerrar una etapa).
+- Commits pequeños y descriptivos solo tras etapas verificadas (tsc + pruebas relevantes).
+- La documentación vive dentro del proyecto y viaja en el ZIP. El protocolo no crea UI ni toca motores.
+- Nunca guardar credenciales, contraseñas ni claves API en documentos ni en el repositorio.
+- No eliminar cambios pendientes del usuario. No sobrescribir versiones funcionales sin punto de recuperación.
+
 ## Misión actual
 INFRASTRUCTURE 3.0 (dic 2026): mantenimiento estructural — Universal Export Manager (trabajos centrales sobre
 Universal Export Engine 2.0), exportación independiente de la navegación, audio obligatorio real, segmentos
@@ -8,54 +38,56 @@ Filmoteca 2.0, navegación coherente, móvil (iPhone 11 Safari), rutas compatibl
 NO crear películas, NO rediseñar personajes/voces/música/animación, NO sacrificar funciones. 5 áreas: Inicio,
 Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabilidad/recuperación, 3 navegación,
 4 móvil, 5 pruebas/optimización. Previas: HP2.2 (semirrealista), HP2.1, Voice Engine 2.0.
-Progreso, hallazgos y pendientes: **DEVELOPMENT_PROGRESS.md** (leer primero tras compactación).
 
-## Reglas del proyecto
-- No rediseñar la app. No tocar sin necesidad: Music Studio, Creature Performance, escenarios,
-  Filmoteca, anatomía, biblioteca, exportador universal (HP2.1 SÍ modifica rostro, personajes y animación humana).
+## Filosofía
+- Corregir desde la arquitectura del sistema, no con trucos visuales temporales.
+- Toda mejora es reutilizable (sistemas compartidos), nunca un parche aislado para una sola producción.
+- Local, offline, sin servicios de pago obligatorios, apto iPhone Safari. Honestidad sobre limitaciones.
+
+## Reglas del proyecto / restricciones
+- No inventar resultados. No simular correcciones. No ocultar defectos graves. Documentar limitaciones.
+- No rediseñar la app. No tocar sin necesidad: Music Studio, Creature Performance, escenarios, Filmoteca
+  (salvo Filmoteca 2.0 de INF3.0), anatomía, biblioteca.
 - Conservar Voice Engine 1.0 (`formant_es_mx_v1`) y 1.1 (`formant_es_mx`) intactos (respaldo/histórico).
-- Voces de criaturas/robots/entidades conservan su carácter artificial (siguen en 1.1).
-- Conservar: Dialogue Engine/Scheduler (duración real, sin solapes), lip-sync (visemas),
-  subtítulos, Audio Mixer, Universal Export, WAV, persistencia de videos.
-- Sin servicios de pago ni dependencia de voces del navegador. Local, offline, apto iPhone Safari.
+  Voces de criaturas/robots/entidades conservan su carácter artificial (siguen en 1.1). No cambiar la calidad de
+  Voice Engine 2.0.
+- Conservar: Dialogue Engine/Scheduler (duración real, sin solapes), lip-sync (visemas), subtítulos, Audio Mixer,
+  Universal Export, WAV, persistencia de videos, validaciones estrictas del Hotfix 01.4.1.
+- Sin servicios de pago ni dependencia exclusiva de voces del navegador.
 - Audio a 24 kHz (`VOICE_SAMPLE_RATE`), síntesis síncrona (la cadena de diálogo es síncrona).
-- No inventar resultados de pruebas. Documentar limitaciones con honestidad.
+- Exportación: nunca falsear extensión/códec; nunca afirmar guardado en Fotos/Archivos; éxito = archivo existe.
 - Entrega final: ZIP con carpeta raíz `vizualisador 3D`.
-- HP2.2 sustituye la regla «low poly» de HP2.1: ahora semirrealista animado (no fotorrealismo), con LOD para móvil.
-  Conservar identidad (Elena: coleta alta, pecas, chaqueta morada; Daniel: pelo despeinado, camisa verde). Corregir de raíz (arquitectura), no con trucos visuales.
-  No centrarse en combate, criaturas ni física pesada. No simular correcciones ni ocultar defectos.
+- Estética humana: HP2.2 (decisión del usuario) = **semirrealista animado** (no fotorrealismo) con LOD para móvil.
+  ⚠ Conflicto registrado: Memory 1.0 lista como prioridad permanente «Estética humana estilizada low poly».
+  Mientras el usuario no lo aclare, se mantiene lo implementado (semirrealista estilizado, LOD 0–2 con LOD bajo
+  low poly) y NO se rediseña nada (INF3.0 lo prohíbe). Ver KNOWN_ISSUES.md (D-01).
+- Conservar identidad (Elena: coleta alta, pecas, chaqueta morada; Daniel: pelo despeinado, camisa verde).
+- No centrarse en combate, criaturas ni física pesada.
 
 ## Regla de reutilización (usuario, dic 2026)
+- «todos los ajustes deben quedar siempre para poder reutilizarse y para la fábrica de humanos locomoción etc.»
 - TODA mejora de humanos/animación vive en sistemas compartidos (fábrica de humanos, Human Studio, motor de
   locomoción, perfil/presets, escultor). Las producciones solo consumen helpers; la mejora es el camino POR DEFECTO.
 - Claves: `humanGeometry.ts` (`HEAD_FACE_LAYOUT`, `headMouthY`, `headNeckColumn`, `makeHeadSculptor`),
-  `humanPlantedGait.ts` (`plantedGaitFromRootPath/FromTime/SegmentFields`), `humanSpeechGestures.ts`,
-  `humanConversationBody.ts`, `humanFaceFeaturePresets.ts` + `HumanFaceFeatureEditor.tsx`,
+  `humanPlantedGait.ts` (`plantedGaitFromRootPath/FromTime/SegmentFields`, `blendGaitIntoPose`),
+  `humanSpeechGestures.ts`, `humanConversationBody.ts`, `humanFaceFeaturePresets.ts` + `HumanFaceFeatureEditor.tsx`,
   `HumanComputedProportions.eyeY/headCenterY` (encuadres/miradas).
+- Lo mismo aplica a exportación/navegación (INF3.0): un gestor central, un controlador, descriptores por producción.
 
-## Comandos
+## Comandos (desde la raíz del proyecto)
 - Instalar: `bun install`
-- TypeScript: `./node_modules/.bin/tsc --noEmit` (~3 s)
-- Tests: `./node_modules/.bin/tsx --test <archivos .test.ts>` (todos: `$(find src assets -name "*.test.ts")`)
-- Build: `./node_modules/.bin/vite build`
+- TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
+- Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
+- Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
 - Línea base: 381/381 tests OK (dic-06, HP2.2), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
-## Archivos clave (Human Presence 2.1)
-- Rostro: `src/humanStudio/humanFaceMesh.ts`, `humanFaceSolver.ts`, `humanFacePerformance.ts`, `humanHairBuilder.ts`.
-- Cuerpo: `src/humanStudio/humanConversationBody.ts` (acciones, IK exacta, `anchor` torso/root, `handTargets`).
-- Producción: `src/cinema/platicaEntrada/` (set + producción) · workspace `variant="platica_entrada"` (`VARIANT_META`).
-- QA visual: `scripts/faceQa/`, `scripts/bodyQa/` (vite dev → `/scripts/<qa>/index.html?char=...`).
-- Informe: `docs/human_presence_2_1/INFORME_HUMAN_PRESENCE_2_1.md`.
-
-## Archivos clave (Voice Engine 2.0)
-- Núcleo: `src/audio/voiceEngine2/` (lfGlottal, phonology, performance, planner, renderer, labContent, index).
-- Integración: `src/audio/voiceEngine.ts` (provider `formant_es_mx_v2`, `isVoiceV2HumanProfile`, emociones `acting`).
-- Diálogo: `dialogueEngine.ts` (`voiceEngine?`/`emotionIntensity?` por turno/guion), `dialogueScheduler.ts` (`cleanDialogueDisplayText`).
-- UI: `VoiceStudioWorkspace.tsx`, `VoiceLabABCPanel.tsx`, `DialogueStudioWorkspace.tsx`.
-- Demo: `src/cinema/vozViva/vozVivaProduction.ts` + `Frecuencia404Workspace` (`variant="voz_viva"`).
-- Informe: `docs/audio/VOICE_ENGINE_2_0_INFORME.md`.
+## Git
+- Repo: `elmuneco0809-jpg/Anima-3D-studio` (público). Rama de trabajo: `claude/vizualisador-3d-hp22` (ligera:
+  medios pesados de docs y ZIP ignorados en .gitignore). `gh-pages` = build publicado. `main` intacta.
+- Raíz git = este directorio (`/home/user/work_src` en la sesión cloud).
 
 ## Eficiencia de contexto
 - Leer solo secciones relevantes (grep -n + sed -n rangos). No releer archivos completos.
-- Limitar salidas (`| tail`, `| head`). Registrar hallazgos en DEVELOPMENT_PROGRESS.md.
+  App.tsx ≈7650 l., PedroViewport.tsx ≈10650 l.: siempre grep + rangos.
+- Limitar salidas (`| tail`, `| head`). Registrar hallazgos en DEVELOPMENT_PROGRESS.md / KNOWN_ISSUES.md.

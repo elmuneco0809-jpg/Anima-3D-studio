@@ -1,4 +1,23 @@
-# DEVELOPMENT_PROGRESS — Voice Engine 2.0
+# DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
+
+## Estado actual (actualizar en cada etapa)
+- **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
+- **Avance estimado INF3.0:** ~5 % (memoria persistente lista; auditoría #20 en curso)
+- **Completado:** Persistent Development Memory 1.0 (CLAUDE.md, SESSION_HANDOFF.md, ARCHITECTURE.md,
+  KNOWN_ISSUES.md, CHANGELOG.md, ROADMAP.md, este bloque); git en la raíz (punto de recuperación 4164a09);
+  hallazgos #1 y #10 confirmados; #12 confirmado parcial.
+- **Pendiente:** #20 verificar #2–#9, #11, #12 → #21 exportación/audio → #22 navegación → #23 ANIMA →
+  #24 Centro de Exportación/Filmoteca/móvil/rutas → #25 pruebas reales/informe/ZIP (detalle en ROADMAP.md).
+- **Archivos modificados en esta etapa:** solo documentación (.md de la raíz) y `.gitignore`. Código sin cambios.
+- **Errores abiertos:** ver KNOWN_ISSUES.md (críticos: #1, #2, #3 si se confirman).
+- **Última prueba:** 381/381 tests, tsc OK (dic-06, HP2.2 r2). Sin cambios de código desde entonces.
+- **Siguiente acción exacta:** verificar #2/#6 en `src/cinema/audioStudioDemo/Frecuencia404Workspace.tsx`
+  (l.250–280) y #3 en `src/video/videoRecorder.ts` (l.100–200); ver SESSION_HANDOFF.md.
+
+---
+# Historial (no borrar)
+
+## Voice Engine 2.0
 
 Proyecto extraído en `/home/user/work_src`. Scratch: `/tmp/claude-0/s/281829471803/scratchpad`.
 

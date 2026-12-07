@@ -1,0 +1,38 @@
+# CHANGELOG.md
+
+Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
+Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
+
+## [INF3.0 — en curso] Infrastructure 3.0 · 2026-12-07
+- Arquitectura: protocolo Persistent Development Memory 1.0 (CLAUDE.md con recuperación y Compact Instructions,
+  SESSION_HANDOFF.md, ARCHITECTURE.md, KNOWN_ISSUES.md, ROADMAP.md, este CHANGELOG).
+- Git: el directorio del proyecto pasa a ser repositorio enlazado a `claude/vizualisador-3d-hp22`
+  (punto de recuperación 4164a09; medios pesados de `docs/` y ZIP fuera de git).
+- Auditoría de los 12 hallazgos externos: ver KNOWN_ISSUES.md.
+
+## [HP2.2 r2] Human Presence 2.2 — «sin papada» + reutilización · 2026-12-06
+- Mejoras: escultor de cabeza compartido con canon Loomis (`HEAD_FACE_LAYOUT`, `headMouthY`, `headNeckColumn`);
+  mentón y línea mandibular reales, nuca hacia la columna del cuello; nariz y orejas reubicadas; presets de Elena y
+  Daniel; slider «Grosor cuello»; `eyeY`/`headCenterY` en proporciones (encuadres y miradas).
+- Animación: `blendGaitIntoPose` (marcha plantada mezclada por velocidad real); Salto al Mirador migrado
+  (patinaje Elena 45.4–49.4 0.695 → 0.103 m/s; Daniel 15.9–20.8 0.972 → 0.177 m/s).
+- Correcciones: primeros planos de Plática ya no cortan la cabeza (`eyeOf` usa `eyeY`).
+- Pruebas: `humanFaceFeaturePresets.test.ts` (3). Suite 381/381.
+- Entregas: video Plática re-exportado (51 s, VP9+Opus); GitHub (rama ligera) + GitHub Pages.
+
+## [HP2.2] Human Presence 2.2 — semirrealista · 2026-12
+- Rostro, piel, cuerpo, ropa y pelo semirrealistas; manos con dedos articulados; marcha plantada compartida
+  (`humanPlantedGait.ts`); editor de rostro tipo Sims (`humanFaceFeaturePresets.ts`). Último Tren sin patinaje.
+
+## [HP2.1] Human Presence 2.1 · 2026-12
+- Boca y labios integrados en la malla facial; visemas, ojos/miradas, microexpresiones; cuerpo y manos en
+  conversación; producción «Plática antes de entrar». Informe: `docs/human_presence_2_1/`.
+
+## [VE2.0] Voice Engine 2.0 · 2026-11/12
+- Fuente glotal LF, pistas continuas, prosodia, actuación, identidades; laboratorio A/B/C; demo Voz Viva.
+  1.0 y 1.1 conservados. Informe: `docs/audio/VOICE_ENGINE_2_0_INFORME.md`.
+
+## Etapas anteriores (ver `docs/`)
+- Hotfix 01.4.1 (validación estricta de exportación) · Production Patch 01.3 / 01.4 (`docs/export/`).
+- El Último Golpe producción/revisión 01 (`docs/cinema/`) · Urban Narrative · Micro World Vol.01 ·
+  Planet Studio · Human Studio · Unified Studio · ANIMA Subtitle Studio · Imperio Romano Jabón · Expansión Vol.01.
