@@ -1,0 +1,4024 @@
+{
+  "schema": "archivo-insolito-micro-prod/1.0.0",
+  "id": "archivo_insolito_micro_01_hormiga",
+  "title": "¿Qué Pasaría Si Fueras del Tamaño de una Hormiga?",
+  "series": "Archivo Insólito · Micro World Production 01",
+  "aspectRatio": "9:16",
+  "resolution": {
+    "width": 720,
+    "height": 1280,
+    "targetAlternative": "1080x1920"
+  },
+  "fps": 30,
+  "durationSec": 111.229,
+  "totalFrames": 3337,
+  "masterAudio": {
+    "narrator": "Alberto Rodríguez",
+    "url": "/assets/aistudio/ElevenLabs_2026-12-01T18_49_06_Alberto_Rodri_guez_-_Serious__Narrative_pvc_s50_sim75_v4_3201e9c2.mp3",
+    "untouchedSpeed": true,
+    "danielSpokenDialogue": false
+  },
+  "continuity": {
+    "protagonist": "daniel",
+    "heightMeters": 0.005,
+    "outlineDefault": false,
+    "antLengthMeters": 0.0085,
+    "spiderLengthMeters": 0.0155
+  },
+  "sceneCount": 10,
+  "shotCount": 44,
+  "shots": [
+    {
+      "shotNumber": 1,
+      "sceneNumber": 1,
+      "sceneTitle": "El Despertar",
+      "label": "PPP ojos de Daniel abriéndose",
+      "startSec": 0,
+      "endSec": 1.75,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        0.02,
+        1.48,
+        1.38
+      ],
+      "cameraTo": [
+        0,
+        1.48,
+        1.12
+      ],
+      "targetFrom": [
+        0,
+        1.46,
+        0
+      ],
+      "targetTo": [
+        0,
+        1.46,
+        0
+      ],
+      "fovFrom": 34,
+      "fovTo": 30,
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.004,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0,
+          0,
+          0
+        ],
+        "posTo": [
+          0,
+          0,
+          0
+        ],
+        "yawFrom": 0.05,
+        "yawTo": 0.02,
+        "action": "recuperar_postura",
+        "emotion": "confusion",
+        "eyeOpenFrom": 0.04,
+        "eyeOpenTo": 1,
+        "lookYaw": 0,
+        "lookPitch": 0.02
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.65,
+      "specialEffects": {
+        "fadeFromBlack": true
+      }
+    },
+    {
+      "shotNumber": 2,
+      "sceneNumber": 1,
+      "sceneTitle": "El Despertar",
+      "label": "Daniel se incorpora sobre tejido irregular",
+      "startSec": 1.75,
+      "endSec": 3.35,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        -0.95,
+        1.15,
+        2.05
+      ],
+      "cameraTo": [
+        -0.45,
+        1.32,
+        2.35
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0,
+          0,
+          0
+        ],
+        "posTo": [
+          0.05,
+          0,
+          0.05
+        ],
+        "yawFrom": 0.1,
+        "yawTo": -0.18,
+        "action": "despertar_diminuto",
+        "emotion": "confusion",
+        "lookYaw": -0.25,
+        "lookPitch": 0.08
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.7
+    },
+    {
+      "shotNumber": 3,
+      "sceneNumber": 1,
+      "sceneTitle": "El Despertar",
+      "label": "Observa desconcertado las fibras colosales",
+      "startSec": 3.35,
+      "endSec": 4.85,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        1.15,
+        1.48,
+        1.85
+      ],
+      "cameraTo": [
+        0.85,
+        1.38,
+        1.55
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.01,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.05,
+          0,
+          0.05
+        ],
+        "posTo": [
+          0.08,
+          0,
+          0.08
+        ],
+        "yawFrom": -0.2,
+        "yawTo": 0.35,
+        "action": "explorar_superficie",
+        "emotion": "asombro",
+        "lookYaw": 0.32,
+        "lookPitch": -0.22
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.85
+    },
+    {
+      "shotNumber": 4,
+      "sceneNumber": 1,
+      "sceneTitle": "El Despertar",
+      "label": "Retroceso de cámara revelando sábana gigantesca",
+      "startSec": 4.85,
+      "endSec": 6.25,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        0.3,
+        1.45,
+        2.4
+      ],
+      "cameraTo": [
+        2.4,
+        3.1,
+        7.6
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.008,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.08,
+          0,
+          0.08
+        ],
+        "posTo": [
+          0.1,
+          0,
+          0.1
+        ],
+        "yawFrom": 0.2,
+        "yawTo": 0,
+        "action": "equilibrio",
+        "emotion": "asombro",
+        "lookYaw": 0,
+        "lookPitch": -0.28
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.95
+    },
+    {
+      "shotNumber": 5,
+      "sceneNumber": 1,
+      "sceneTitle": "El Despertar",
+      "label": "Comparación visual Daniel (5 mm) junto a hormiga semejante",
+      "startSec": 6.25,
+      "endSec": 8.05,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        0.7,
+        1.25,
+        4.3
+      ],
+      "cameraTo": [
+        0.85,
+        1.35,
+        3.75
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.008,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.85,
+          0,
+          0.2
+        ],
+        "posTo": [
+          -0.85,
+          0,
+          0.2
+        ],
+        "yawFrom": 1.25,
+        "yawTo": 1.35,
+        "action": "equilibrio",
+        "emotion": "asombro",
+        "lookYaw": 0.3,
+        "lookPitch": 0.05
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0068,
+        "posFrom": [
+          1.55,
+          0,
+          0.15
+        ],
+        "posTo": [
+          1.15,
+          0,
+          0.18
+        ],
+        "yawFrom": -1.45,
+        "yawTo": -1.52,
+        "animation": "mover_antenas",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.75
+    },
+    {
+      "shotNumber": 6,
+      "sceneNumber": 2,
+      "sceneTitle": "Una Habitación Gigantesca",
+      "label": "Travelling rasante entre fibras textiles, costuras y cabellos",
+      "startSec": 8.05,
+      "endSec": 10.65,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        -2.8,
+        0.95,
+        2.2
+      ],
+      "cameraTo": [
+        1.1,
+        1.05,
+        1.9
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.015,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.4,
+          0,
+          -0.35
+        ],
+        "posTo": [
+          0.4,
+          0,
+          -0.25
+        ],
+        "yawFrom": 1.45,
+        "yawTo": 1.35,
+        "action": "caminar_irregular",
+        "emotion": "curiosidad",
+        "lookYaw": 0.15,
+        "lookPitch": -0.18
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "fibras",
+      "particleDensity": 0.95
+    },
+    {
+      "shotNumber": 7,
+      "sceneNumber": 2,
+      "sceneTitle": "Una Habitación Gigantesca",
+      "label": "Daniel sortea costura monumental mirando hacia la luz",
+      "startSec": 10.65,
+      "endSec": 12.75,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        1.85,
+        1.1,
+        2.15
+      ],
+      "cameraTo": [
+        1.45,
+        1.4,
+        1.65
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.014,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.4,
+          0,
+          -0.25
+        ],
+        "posTo": [
+          1.25,
+          0,
+          -0.1
+        ],
+        "yawFrom": 1.3,
+        "yawTo": 0.55,
+        "action": "explorar_superficie",
+        "emotion": "asombro",
+        "lookYaw": 0.1,
+        "lookPitch": -0.35
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1
+    },
+    {
+      "shotNumber": 8,
+      "sceneNumber": 2,
+      "sceneTitle": "Una Habitación Gigantesca",
+      "label": "Gran plano contrapicado: almohadas, muebles y ventana soleada",
+      "startSec": 12.75,
+      "endSec": 15.35,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        -0.95,
+        1.15,
+        5.1
+      ],
+      "cameraTo": [
+        0.55,
+        1.65,
+        5.4
+      ],
+      "targetFrom": [
+        0.1,
+        2.35,
+        -4.5
+      ],
+      "targetTo": [
+        0.3,
+        2.65,
+        -5.2
+      ],
+      "fovFrom": 56,
+      "fovTo": 58,
+      "easing": "smoothstep",
+      "handheldAmp": 0.008,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.25,
+          0,
+          0.95
+        ],
+        "posTo": [
+          0.35,
+          0,
+          0.55
+        ],
+        "yawFrom": 2.85,
+        "yawTo": 2.65,
+        "action": "caminar_irregular",
+        "emotion": "asombro",
+        "lookYaw": -0.2,
+        "lookPitch": -0.4
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1
+    },
+    {
+      "shotNumber": 9,
+      "sceneNumber": 2,
+      "sceneTitle": "Una Habitación Gigantesca",
+      "label": "Daniel avanza hasta el borde abismal de la cama",
+      "startSec": 15.35,
+      "endSec": 17.3,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        4.2,
+        1.45,
+        2.7
+      ],
+      "cameraTo": [
+        5.3,
+        1.55,
+        2.15
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          4.4,
+          0,
+          0.4
+        ],
+        "posTo": [
+          6.2,
+          0,
+          0.42
+        ],
+        "yawFrom": 1.55,
+        "yawTo": 1.55,
+        "action": "equilibrio",
+        "emotion": "inquietud",
+        "lookYaw": 0,
+        "lookPitch": 0.45
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 10,
+      "sceneNumber": 2,
+      "sceneTitle": "Una Habitación Gigantesca",
+      "label": "Picado vertiginoso desde el borde hacia el suelo lejano",
+      "startSec": 17.3,
+      "endSec": 19.35,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        5.4,
+        2.5,
+        1.3
+      ],
+      "cameraTo": [
+        6.25,
+        2.35,
+        0.9
+      ],
+      "targetFrom": [
+        8.4,
+        -3.5,
+        0.4
+      ],
+      "targetTo": [
+        10.8,
+        -8.5,
+        0.4
+      ],
+      "fovFrom": 46,
+      "fovTo": 54,
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.015,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          6.25,
+          0,
+          0.42
+        ],
+        "posTo": [
+          6.35,
+          0,
+          0.42
+        ],
+        "yawFrom": 1.55,
+        "yawTo": 1.55,
+        "action": "agacharse",
+        "emotion": "miedo",
+        "lookYaw": 0,
+        "lookPitch": 0.62
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 11,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Daniel desciende sujetándose a una fibra colgante",
+      "startSec": 19.35,
+      "endSec": 21.35,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        8.85,
+        -1.2,
+        2.8
+      ],
+      "cameraTo": [
+        8.4,
+        -2.5,
+        2.55
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.018,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          6.95,
+          0,
+          0.44
+        ],
+        "posTo": [
+          7,
+          0,
+          0.46
+        ],
+        "extraYFrom": -1.4,
+        "extraYTo": -2.8,
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "action": "trepar",
+        "emotion": "inquietud",
+        "lookYaw": 0,
+        "lookPitch": -0.25
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "fibras",
+      "particleDensity": 0.85
+    },
+    {
+      "shotNumber": 12,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Primer plano: pierde agarre y se suelta de la fibra",
+      "startSec": 21.35,
+      "endSec": 23.05,
+      "scenario": "cama_gigante",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        7.85,
+        -1.45,
+        1.55
+      ],
+      "cameraTo": [
+        8.1,
+        -2.1,
+        1.85
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.032,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          7.02,
+          0,
+          0.46
+        ],
+        "posTo": [
+          7.3,
+          0,
+          0.46
+        ],
+        "extraYFrom": -2.8,
+        "extraYTo": -3.55,
+        "yawFrom": -1.35,
+        "yawTo": -0.75,
+        "action": "caida_libre",
+        "emotion": "miedo",
+        "lookYaw": 0.15,
+        "lookPitch": -0.45
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1
+    },
+    {
+      "shotNumber": 13,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Cámara acompañando la caída bajo gravedad terrestre normal",
+      "startSec": 23.05,
+      "endSec": 25.65,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        2.4,
+        5.4,
+        3.8
+      ],
+      "cameraTo": [
+        1.9,
+        3.6,
+        3.3
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.025,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.1,
+          0,
+          0.2
+        ],
+        "posTo": [
+          0.15,
+          0,
+          0.2
+        ],
+        "extraYFrom": 4.8,
+        "extraYTo": 2.9,
+        "yawFrom": 0.2,
+        "yawTo": 0.45,
+        "action": "caida_libre",
+        "emotion": "asombro",
+        "lookYaw": 0,
+        "lookPitch": 0.35
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1,
+      "specialEffects": {
+        "showAirDragStreaks": true
+      }
+    },
+    {
+      "shotNumber": 14,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Comparación educativa Ley Cuadrado-Cubo (masa vs superficie)",
+      "startSec": 25.65,
+      "endSec": 28.45,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        -0.25,
+        4.1,
+        6.4
+      ],
+      "cameraTo": [
+        -0.2,
+        3.25,
+        5.9
+      ],
+      "targetFrom": [
+        -0.22,
+        3.85,
+        0
+      ],
+      "targetTo": [
+        -0.2,
+        3,
+        0
+      ],
+      "fovFrom": 54,
+      "fovTo": 54,
+      "easing": "smoothstep",
+      "handheldAmp": 0.005,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.42,
+          0,
+          0.15
+        ],
+        "posTo": [
+          0.42,
+          0,
+          0.15
+        ],
+        "extraYFrom": 3.1,
+        "extraYTo": 2.1,
+        "yawFrom": 0.1,
+        "yawTo": 0.1,
+        "action": "caida_libre",
+        "emotion": "curiosidad",
+        "lookYaw": -0.25,
+        "lookPitch": 0.15
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.75,
+      "specialEffects": {
+        "showFallComparisonRig": true,
+        "showSquareCubeVisual": true,
+        "showAirDragStreaks": true
+      }
+    },
+    {
+      "shotNumber": 15,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Visualización de la resistencia del aire frenando el descenso",
+      "startSec": 28.45,
+      "endSec": 32.25,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        -1.75,
+        2.8,
+        3.1
+      ],
+      "cameraTo": [
+        1.55,
+        1.9,
+        2.95
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.016,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.1,
+          0,
+          0.2
+        ],
+        "posTo": [
+          0.1,
+          0,
+          0.2
+        ],
+        "extraYFrom": 2.6,
+        "extraYTo": 1.45,
+        "yawFrom": -0.2,
+        "yawTo": 0.28,
+        "action": "caida_libre",
+        "emotion": "asombro",
+        "lookYaw": 0,
+        "lookPitch": 0.2
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1.15,
+      "specialEffects": {
+        "showAirDragStreaks": true
+      }
+    },
+    {
+      "shotNumber": 16,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Perspectiva subjetiva descendiendo hacia el suelo de madera",
+      "startSec": 32.25,
+      "endSec": 35.15,
+      "scenario": "suelo_dormitorio",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        0.1,
+        3.9,
+        0.6
+      ],
+      "cameraTo": [
+        0.1,
+        1.05,
+        0.55
+      ],
+      "targetFrom": [
+        0.1,
+        0,
+        0.25
+      ],
+      "targetTo": [
+        0.1,
+        0,
+        0.25
+      ],
+      "fovFrom": 56,
+      "fovTo": 60,
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.024,
+      "daniel": {
+        "visible": false,
+        "posFrom": [
+          0.1,
+          0,
+          0.2
+        ],
+        "posTo": [
+          0.1,
+          0,
+          0.2
+        ],
+        "yawFrom": 0,
+        "yawTo": 0,
+        "action": "caida_libre",
+        "emotion": "miedo"
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 1,
+      "specialEffects": {
+        "showAirDragStreaks": true
+      }
+    },
+    {
+      "shotNumber": 17,
+      "sceneNumber": 3,
+      "sceneTitle": "La Caída",
+      "label": "Aterrizaje en el suelo doméstico y recuperación cautelosa",
+      "startSec": 35.15,
+      "endSec": 38.8,
+      "scenario": "suelo_dormitorio",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        2.1,
+        1.15,
+        3.05
+      ],
+      "cameraTo": [
+        1.55,
+        1.25,
+        2.35
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.02,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.1,
+          0,
+          0.25
+        ],
+        "posTo": [
+          0.15,
+          0,
+          0.3
+        ],
+        "extraYFrom": 0.65,
+        "extraYTo": 0,
+        "yawFrom": 0.15,
+        "yawTo": 0.25,
+        "action": "aterrizaje",
+        "emotion": "agotamiento",
+        "lookYaw": 0.1,
+        "lookPitch": 0.2
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polvo",
+      "particleDensity": 0.95
+    },
+    {
+      "shotNumber": 18,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Plano general de Daniel frente a una gota de su mismo tamaño",
+      "startSec": 38.8,
+      "endSec": 42.1,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        0.25,
+        1.3,
+        4.9
+      ],
+      "cameraTo": [
+        0.55,
+        1.25,
+        4.2
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.008,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.45,
+          0,
+          0.55
+        ],
+        "posTo": [
+          -0.95,
+          0,
+          0.52
+        ],
+        "yawFrom": 1.48,
+        "yawTo": 1.52,
+        "action": "caminar_irregular",
+        "emotion": "curiosidad",
+        "lookYaw": 0.12,
+        "lookPitch": 0.02
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0.08,
+        "showVectors": false,
+        "anchorPos": [
+          0.85,
+          0.02,
+          0.5
+        ],
+        "radiusUnits": 1.12
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.65
+    },
+    {
+      "shotNumber": 19,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Primer plano cristalino: superficie, reflejos y menisco",
+      "startSec": 42.1,
+      "endSec": 44.55,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        0.95,
+        1.05,
+        2.75
+      ],
+      "cameraTo": [
+        0.45,
+        1.22,
+        2.5
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.006,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.92,
+          0,
+          0.52
+        ],
+        "posTo": [
+          -0.72,
+          0,
+          0.52
+        ],
+        "yawFrom": 1.52,
+        "yawTo": 1.55,
+        "action": "rodear_gota",
+        "emotion": "curiosidad",
+        "lookYaw": 0.05,
+        "lookPitch": 0.08
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0.08,
+        "contactPulseTo": 0.25,
+        "showVectors": false,
+        "anchorPos": [
+          0.85,
+          0.02,
+          0.5
+        ],
+        "radiusUnits": 1.12
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.7
+    },
+    {
+      "shotNumber": 20,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Contacto accidental: deformación y adhesión en su brazo",
+      "startSec": 44.55,
+      "endSec": 47.2,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        -0.15,
+        1.12,
+        2.45
+      ],
+      "cameraTo": [
+        -0.05,
+        1.08,
+        2.05
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.015,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.62,
+          0,
+          0.52
+        ],
+        "posTo": [
+          -0.52,
+          0,
+          0.52
+        ],
+        "yawFrom": 1.55,
+        "yawTo": 1.55,
+        "action": "rodear_gota",
+        "emotion": "miedo",
+        "lookYaw": 0,
+        "lookPitch": 0.14
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0.35,
+        "contactPulseTo": 0.95,
+        "showVectors": false,
+        "anchorPos": [
+          0.85,
+          0.02,
+          0.5
+        ],
+        "radiusUnits": 1.12
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.85
+    },
+    {
+      "shotNumber": 21,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Tensión superficial y fuerzas de adhesión a escala milimétrica",
+      "startSec": 47.2,
+      "endSec": 50.65,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        0.05,
+        1.38,
+        5.2
+      ],
+      "cameraTo": [
+        0.12,
+        1.32,
+        4.7
+      ],
+      "targetFrom": [
+        0.08,
+        1.02,
+        0.42
+      ],
+      "targetTo": [
+        0.1,
+        1.02,
+        0.42
+      ],
+      "fovFrom": 52,
+      "fovTo": 50,
+      "easing": "smoothstep",
+      "handheldAmp": 0.006,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.76,
+          0,
+          0.44
+        ],
+        "posTo": [
+          -0.72,
+          0,
+          0.44
+        ],
+        "yawFrom": 1.55,
+        "yawTo": 1.52,
+        "action": "empujar_objeto",
+        "emotion": "inquietud",
+        "lookYaw": 0.05,
+        "lookPitch": 0.08
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "surface_tension_edu",
+        "contactPulseFrom": 0.85,
+        "contactPulseTo": 0.72,
+        "showVectors": true,
+        "anchorPos": [
+          0.78,
+          0.02,
+          0.42
+        ],
+        "radiusUnits": 1.24
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 22,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Daniel tira con fuerza luchando contra la película superficial",
+      "startSec": 50.65,
+      "endSec": 53.15,
+      "scenario": "suelo_dormitorio",
+      "lighting": "documental_naturaleza",
+      "cameraFrom": [
+        -1.45,
+        1.48,
+        2.15
+      ],
+      "cameraTo": [
+        -1.55,
+        1.44,
+        1.92
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.022,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.6,
+          0,
+          0.52
+        ],
+        "posTo": [
+          -0.78,
+          0,
+          0.52
+        ],
+        "yawFrom": 1.48,
+        "yawTo": 1.4,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookYaw": 0.1,
+        "lookPitch": 0.15
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0.92,
+        "contactPulseTo": 0.45,
+        "showVectors": false,
+        "anchorPos": [
+          0.85,
+          0.02,
+          0.5
+        ],
+        "radiusUnits": 1.12
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.9
+    },
+    {
+      "shotNumber": 23,
+      "sceneNumber": 4,
+      "sceneTitle": "Una Simple Gota de Agua",
+      "label": "Logra liberarse y retrocede respirando agitado",
+      "startSec": 53.15,
+      "endSec": 55.55,
+      "scenario": "suelo_dormitorio",
+      "lighting": "dormitorio_amanecer",
+      "cameraFrom": [
+        -0.4,
+        1.25,
+        4.1
+      ],
+      "cameraTo": [
+        -0.85,
+        1.3,
+        4.35
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.95,
+          0,
+          0.55
+        ],
+        "posTo": [
+          -1.65,
+          0,
+          0.65
+        ],
+        "yawFrom": 1.4,
+        "yawTo": 1.15,
+        "action": "aterrizaje",
+        "emotion": "agotamiento",
+        "lookYaw": 0.15,
+        "lookPitch": 0.08
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0.35,
+        "contactPulseTo": 0.04,
+        "showVectors": false,
+        "anchorPos": [
+          0.85,
+          0.02,
+          0.5
+        ],
+        "radiusUnits": 1.12
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "gotas_diminutas",
+      "particleDensity": 0.65
+    },
+    {
+      "shotNumber": 24,
+      "sceneNumber": 5,
+      "sceneTitle": "El Bosque de Hierba",
+      "label": "Transición desde el umbral doméstico hacia el jardín macro",
+      "startSec": 55.55,
+      "endSec": 58.35,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_soleado",
+      "cameraFrom": [
+        -6.8,
+        1.45,
+        2.9
+      ],
+      "cameraTo": [
+        -4.2,
+        1.4,
+        3.1
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -6.4,
+          0,
+          0.4
+        ],
+        "posTo": [
+          -4.4,
+          0,
+          0.45
+        ],
+        "yawFrom": 1.5,
+        "yawTo": 1.42,
+        "action": "caminar_irregular",
+        "emotion": "asombro",
+        "lookYaw": 0.1,
+        "lookPitch": -0.22
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false,
+        "anchorPos": [
+          1.65,
+          0.25,
+          0.45
+        ],
+        "radiusUnits": 0.72
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.9
+    },
+    {
+      "shotNumber": 25,
+      "sceneNumber": 5,
+      "sceneTitle": "El Bosque de Hierba",
+      "label": "Selva monumental de tallos, raíces, piedras, hojas y rocío",
+      "startSec": 58.35,
+      "endSec": 61.15,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_soleado",
+      "cameraFrom": [
+        -0.55,
+        1.18,
+        5.3
+      ],
+      "cameraTo": [
+        0.35,
+        1.38,
+        4.7
+      ],
+      "targetFrom": [
+        -0.15,
+        1.28,
+        0.85
+      ],
+      "targetTo": [
+        0.15,
+        1.35,
+        0.8
+      ],
+      "fovFrom": 56,
+      "fovTo": 54,
+      "easing": "smoothstep",
+      "handheldAmp": 0.01,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.55,
+          0,
+          1.05
+        ],
+        "posTo": [
+          0.22,
+          0,
+          0.92
+        ],
+        "yawFrom": 1.15,
+        "yawTo": 0.72,
+        "action": "caminar_irregular",
+        "emotion": "asombro",
+        "lookYaw": -0.15,
+        "lookPitch": -0.34
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": true,
+        "mode": "droplet_leaf",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false,
+        "anchorPos": [
+          2.4,
+          0.16,
+          -2.15
+        ],
+        "radiusUnits": 0.75
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 1.05
+    },
+    {
+      "shotNumber": 26,
+      "sceneNumber": 5,
+      "sceneTitle": "El Bosque de Hierba",
+      "label": "Travelling entre tallos gigantes y hojas caídas",
+      "startSec": 61.15,
+      "endSec": 63.6,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_soleado",
+      "cameraFrom": [
+        -2.4,
+        1.1,
+        2.35
+      ],
+      "cameraTo": [
+        -0.6,
+        1.2,
+        2.85
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.016,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.8,
+          0,
+          0.3
+        ],
+        "posTo": [
+          0.35,
+          0,
+          0.2
+        ],
+        "yawFrom": 1.4,
+        "yawTo": 1.2,
+        "action": "explorar_superficie",
+        "emotion": "curiosidad",
+        "lookYaw": 0.2,
+        "lookPitch": -0.15
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "esporas",
+      "particleDensity": 0.9
+    },
+    {
+      "shotNumber": 27,
+      "sceneNumber": 5,
+      "sceneTitle": "El Bosque de Hierba",
+      "label": "Pequeño movimiento lejano entre las hojas alerta a Daniel",
+      "startSec": 63.6,
+      "endSec": 65.95,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_soleado",
+      "cameraFrom": [
+        -1.45,
+        1.35,
+        3.25
+      ],
+      "cameraTo": [
+        -1.1,
+        1.38,
+        2.95
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          0.1,
+          0,
+          0.35
+        ],
+        "posTo": [
+          0.1,
+          0,
+          0.35
+        ],
+        "yawFrom": 0.95,
+        "yawTo": 1.15,
+        "action": "equilibrio",
+        "emotion": "inquietud",
+        "lookYaw": 0.22,
+        "lookPitch": -0.05
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "escarabajo",
+        "physicalLengthMeters": 0.012,
+        "posFrom": [
+          4.8,
+          0,
+          -4.6
+        ],
+        "posTo": [
+          2.2,
+          0,
+          -5.2
+        ],
+        "yawFrom": -1.7,
+        "yawTo": -1.65,
+        "animation": "caminar",
+        "behavior": "busqueda_alimento"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.85
+    },
+    {
+      "shotNumber": 28,
+      "sceneNumber": 6,
+      "sceneTitle": "Cara a Cara",
+      "label": "Detalle macro: patas multipata de hormiga emergiendo entre hierba",
+      "startSec": 65.95,
+      "endSec": 67.65,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        2.75,
+        0.58,
+        2.15
+      ],
+      "cameraTo": [
+        2.15,
+        0.65,
+        1.95
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.014,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.5,
+          0,
+          0.4
+        ],
+        "posTo": [
+          -1.5,
+          0,
+          0.4
+        ],
+        "yawFrom": 1.5,
+        "yawTo": 1.5,
+        "action": "equilibrio",
+        "emotion": "inquietud"
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          3.2,
+          0,
+          0.25
+        ],
+        "posTo": [
+          2.15,
+          0,
+          0.3
+        ],
+        "yawFrom": -1.52,
+        "yawTo": -1.55,
+        "animation": "caminar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.7
+    },
+    {
+      "shotNumber": 29,
+      "sceneNumber": 6,
+      "sceneTitle": "Cara a Cara",
+      "label": "Primer plano de mandíbulas, ojos y antenas explorando",
+      "startSec": 67.65,
+      "endSec": 69.3,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        0.35,
+        0.92,
+        1.58
+      ],
+      "cameraTo": [
+        0.45,
+        0.96,
+        1.42
+      ],
+      "targetFrom": [
+        1.35,
+        0.68,
+        0.32
+      ],
+      "targetTo": [
+        1.15,
+        0.68,
+        0.34
+      ],
+      "fovFrom": 32,
+      "fovTo": 28,
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": false,
+        "posFrom": [
+          -1.5,
+          0,
+          0.4
+        ],
+        "posTo": [
+          -1.5,
+          0,
+          0.4
+        ],
+        "yawFrom": 1.5,
+        "yawTo": 1.5,
+        "action": "equilibrio",
+        "emotion": "miedo"
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          1.95,
+          0,
+          0.32
+        ],
+        "posTo": [
+          1.55,
+          0,
+          0.34
+        ],
+        "yawFrom": -1.55,
+        "yawTo": -1.52,
+        "animation": "mover_antenas",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.6
+    },
+    {
+      "shotNumber": 30,
+      "sceneNumber": 6,
+      "sceneTitle": "Cara a Cara",
+      "label": "Revelación completa: Daniel inmóvil cara a cara con la hormiga",
+      "startSec": 69.3,
+      "endSec": 71.75,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        0.06,
+        1.25,
+        5.55
+      ],
+      "cameraTo": [
+        0.1,
+        1.18,
+        4.95
+      ],
+      "targetFrom": [
+        0.08,
+        0.92,
+        0.95
+      ],
+      "targetTo": [
+        0.1,
+        0.92,
+        0.95
+      ],
+      "fovFrom": 54,
+      "fovTo": 52,
+      "easing": "smoothstep",
+      "handheldAmp": 0.01,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.9,
+          0,
+          1.02
+        ],
+        "posTo": [
+          -0.84,
+          0,
+          1.02
+        ],
+        "yawFrom": 1.5,
+        "yawTo": 1.48,
+        "action": "equilibrio",
+        "emotion": "miedo",
+        "lookYaw": 0.05,
+        "lookPitch": -0.05
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          1.15,
+          0,
+          0.92
+        ],
+        "posTo": [
+          0.85,
+          0,
+          0.96
+        ],
+        "yawFrom": -1.55,
+        "yawTo": -1.55,
+        "animation": "mover_antenas",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.65
+    },
+    {
+      "shotNumber": 31,
+      "sceneNumber": 6,
+      "sceneTitle": "Cara a Cara",
+      "label": "Primer plano del rostro tenso de Daniel mientras lo exploran las antenas",
+      "startSec": 71.75,
+      "endSec": 74.15,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        -0.28,
+        1.48,
+        1.25
+      ],
+      "cameraTo": [
+        -0.36,
+        1.48,
+        1.08
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.012,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.05,
+          0,
+          0.38
+        ],
+        "posTo": [
+          -1.05,
+          0,
+          0.38
+        ],
+        "yawFrom": 1.38,
+        "yawTo": 1.32,
+        "action": "equilibrio",
+        "emotion": "miedo",
+        "lookYaw": 0.08,
+        "lookPitch": 0
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          0.92,
+          0,
+          0.36
+        ],
+        "posTo": [
+          0.85,
+          0,
+          0.36
+        ],
+        "yawFrom": -1.55,
+        "yawTo": -1.52,
+        "animation": "mover_antenas",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.55
+    },
+    {
+      "shotNumber": 32,
+      "sceneNumber": 6,
+      "sceneTitle": "Cara a Cara",
+      "label": "Contraplano de la hormiga inclinando antenas y tensión congelada",
+      "startSec": 74.15,
+      "endSec": 77,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        -0.45,
+        1.15,
+        2.55
+      ],
+      "cameraTo": [
+        0.25,
+        1.1,
+        2.75
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.01,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.05,
+          0,
+          0.38
+        ],
+        "posTo": [
+          -1.18,
+          0,
+          0.38
+        ],
+        "yawFrom": 1.52,
+        "yawTo": 1.52,
+        "action": "agacharse",
+        "emotion": "inquietud",
+        "lookYaw": 0,
+        "lookPitch": -0.04
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          0.85,
+          0,
+          0.36
+        ],
+        "posTo": [
+          0.92,
+          0,
+          0.34
+        ],
+        "yawFrom": -1.52,
+        "yawTo": -1.4,
+        "animation": "explorar",
+        "behavior": "alerta"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.6
+    },
+    {
+      "shotNumber": 33,
+      "sceneNumber": 7,
+      "sceneTitle": "Retirada",
+      "label": "Daniel retrocede lentamente sin apartar la mirada de la hormiga",
+      "startSec": 77,
+      "endSec": 78.6,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_post_lluvia",
+      "cameraFrom": [
+        -0.3,
+        1.18,
+        2.75
+      ],
+      "cameraTo": [
+        -1.05,
+        1.22,
+        2.85
+      ],
+      "easing": "linear",
+      "handheldAmp": 0.014,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.25,
+          0,
+          0.38
+        ],
+        "posTo": [
+          -2.15,
+          0,
+          0.25
+        ],
+        "yawFrom": 1.5,
+        "yawTo": 1.45,
+        "action": "equilibrio",
+        "emotion": "inquietud",
+        "lookYaw": 0.05,
+        "lookPitch": -0.02
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0085,
+        "posFrom": [
+          1.15,
+          0,
+          0.34
+        ],
+        "posTo": [
+          1.55,
+          0,
+          0.2
+        ],
+        "yawFrom": -1.45,
+        "yawTo": -1.8,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "esporas",
+      "particleDensity": 0.65
+    },
+    {
+      "shotNumber": 34,
+      "sceneNumber": 7,
+      "sceneTitle": "Retirada",
+      "label": "Seguimiento trasero internándose entre hojas y sombras",
+      "startSec": 78.6,
+      "endSec": 80.2,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -3.65,
+        1.45,
+        1.35
+      ],
+      "cameraTo": [
+        -2.7,
+        1.35,
+        1.65
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.018,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -2.15,
+          0,
+          0.25
+        ],
+        "posTo": [
+          -1.15,
+          0,
+          0.12
+        ],
+        "yawFrom": 1.35,
+        "yawTo": 1.25,
+        "action": "caminar_irregular",
+        "emotion": "miedo",
+        "lookYaw": -0.35,
+        "lookPitch": 0.02
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 0.06,
+        "vibrationTo": 0.1,
+        "anchorPos": [
+          1.15,
+          1.85,
+          -0.55
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.7
+    },
+    {
+      "shotNumber": 35,
+      "sceneNumber": 8,
+      "sceneTitle": "La Trampa",
+      "label": "Daniel tropieza con un hilo casi transparente en la penumbra",
+      "startSec": 80.2,
+      "endSec": 83.15,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -1.85,
+        1.25,
+        3.15
+      ],
+      "cameraTo": [
+        -0.95,
+        1.28,
+        2.65
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.018,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -1.05,
+          0,
+          0.35
+        ],
+        "posTo": [
+          -0.45,
+          0,
+          0.22
+        ],
+        "yawFrom": 1.1,
+        "yawTo": 0.85,
+        "action": "rodear_gota",
+        "emotion": "confusion",
+        "lookYaw": 0.15,
+        "lookPitch": -0.05,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 0.15,
+        "vibrationTo": 0.72,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 36,
+      "sceneNumber": 8,
+      "sceneTitle": "La Trampa",
+      "label": "Plano detalle: extremidad adherida al hilo de seda tensado",
+      "startSec": 83.15,
+      "endSec": 85.9,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -0.08,
+        1.38,
+        3.85
+      ],
+      "cameraTo": [
+        -0.14,
+        1.36,
+        3.45
+      ],
+      "targetFrom": [
+        -0.08,
+        1.24,
+        0.35
+      ],
+      "targetTo": [
+        -0.12,
+        1.24,
+        0.35
+      ],
+      "fovFrom": 52,
+      "fovTo": 50,
+      "easing": "smoothstep",
+      "handheldAmp": 0.018,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.58,
+          0,
+          0.54
+        ],
+        "posTo": [
+          -0.66,
+          0,
+          0.58
+        ],
+        "yawFrom": 0.92,
+        "yawTo": 0.98,
+        "action": "rodear_gota",
+        "emotion": "miedo",
+        "lookYaw": 0.2,
+        "lookPitch": 0.04,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 0.75,
+        "vibrationTo": 1.35,
+        "anchorPos": [
+          0.85,
+          1.68,
+          -0.35
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 37,
+      "sceneNumber": 8,
+      "sceneTitle": "La Trampa",
+      "label": "Rostro angustiado y plano general de la telaraña vibrando",
+      "startSec": 85.9,
+      "endSec": 88.6,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -0.55,
+        1.45,
+        3.85
+      ],
+      "cameraTo": [
+        0.35,
+        1.75,
+        4.35
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.02,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.62,
+          0,
+          0.25
+        ],
+        "posTo": [
+          -0.68,
+          0,
+          0.26
+        ],
+        "yawFrom": 0.92,
+        "yawTo": 0.78,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookYaw": 0.25,
+        "lookPitch": -0.22,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.3,
+        "vibrationTo": 1.65,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.85
+    },
+    {
+      "shotNumber": 38,
+      "sceneNumber": 8,
+      "sceneTitle": "La Trampa",
+      "label": "Cámara recorriendo la vibración a lo largo de la red de seda",
+      "startSec": 88.6,
+      "endSec": 91.3,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        0.15,
+        1.42,
+        1.9
+      ],
+      "cameraTo": [
+        1.55,
+        2.55,
+        1.55
+      ],
+      "targetFrom": [
+        0.35,
+        1.48,
+        -0.25
+      ],
+      "targetTo": [
+        1.25,
+        2.35,
+        -0.4
+      ],
+      "fovFrom": 36,
+      "fovTo": 32,
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.022,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.65,
+          0,
+          0.25
+        ],
+        "posTo": [
+          -0.65,
+          0,
+          0.25
+        ],
+        "yawFrom": 0.85,
+        "yawTo": 0.85,
+        "action": "rodear_gota",
+        "emotion": "miedo",
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.55,
+        "vibrationTo": 1.75,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.9
+    },
+    {
+      "shotNumber": 39,
+      "sceneNumber": 9,
+      "sceneTitle": "Algo Ha Detectado Tu Presencia",
+      "label": "Silueta de la araña en la red reaccionando a las vibraciones",
+      "startSec": 91.3,
+      "endSec": 94.45,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        1.55,
+        2.75,
+        2.65
+      ],
+      "cameraTo": [
+        1.35,
+        2.62,
+        2.05
+      ],
+      "targetFrom": [
+        1.65,
+        2.8,
+        -0.35
+      ],
+      "targetTo": [
+        1.35,
+        2.55,
+        -0.32
+      ],
+      "fovFrom": 34,
+      "fovTo": 30,
+      "easing": "smoothstep",
+      "handheldAmp": 0.015,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.75,
+          0,
+          0.3
+        ],
+        "posTo": [
+          -0.75,
+          0,
+          0.3
+        ],
+        "yawFrom": 0.85,
+        "yawTo": 0.85,
+        "action": "rodear_gota",
+        "emotion": "miedo",
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "arana_domestica",
+        "physicalLengthMeters": 0.0155,
+        "posFrom": [
+          1.75,
+          2.95,
+          -0.35
+        ],
+        "posTo": [
+          1.45,
+          2.68,
+          -0.32
+        ],
+        "yawFrom": -0.4,
+        "yawTo": -0.68,
+        "pitchRad": 1.25,
+        "animation": "desplazarse_telarana",
+        "behavior": "alerta",
+        "onWeb": true
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.45,
+        "vibrationTo": 1.15,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.75
+    },
+    {
+      "shotNumber": 40,
+      "sceneNumber": 9,
+      "sceneTitle": "Algo Ha Detectado Tu Presencia",
+      "label": "Detalle de patas sobre la seda y ojos de la araña descendiendo",
+      "startSec": 94.45,
+      "endSec": 97.1,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        0.55,
+        2.22,
+        1.52
+      ],
+      "cameraTo": [
+        0.42,
+        2.02,
+        1.38
+      ],
+      "targetFrom": [
+        1.25,
+        2.48,
+        -0.28
+      ],
+      "targetTo": [
+        0.95,
+        2.12,
+        -0.2
+      ],
+      "fovFrom": 32,
+      "fovTo": 28,
+      "easing": "linear",
+      "handheldAmp": 0.016,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.78,
+          0,
+          0.32
+        ],
+        "posTo": [
+          -0.78,
+          0,
+          0.32
+        ],
+        "yawFrom": 0.85,
+        "yawTo": 0.85,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookPitch": -0.42,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "arana_domestica",
+        "physicalLengthMeters": 0.0155,
+        "posFrom": [
+          1.42,
+          2.62,
+          -0.3
+        ],
+        "posTo": [
+          1.02,
+          2.22,
+          -0.22
+        ],
+        "yawFrom": -0.72,
+        "yawTo": -0.82,
+        "pitchRad": 1.15,
+        "animation": "desplazarse_telarana",
+        "behavior": "alerta",
+        "onWeb": true
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.2,
+        "vibrationTo": 1,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.75
+    },
+    {
+      "shotNumber": 41,
+      "sceneNumber": 9,
+      "sceneTitle": "Algo Ha Detectado Tu Presencia",
+      "label": "Contrapicado desde Daniel viendo a la araña aproximarse",
+      "startSec": 97.1,
+      "endSec": 99.2,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -0.95,
+        0.88,
+        2.45
+      ],
+      "cameraTo": [
+        -0.75,
+        0.96,
+        2.1
+      ],
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.02,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.78,
+          0,
+          0.32
+        ],
+        "posTo": [
+          -0.82,
+          0,
+          0.34
+        ],
+        "yawFrom": 0.82,
+        "yawTo": 0.78,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookYaw": 0.15,
+        "lookPitch": -0.48,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "arana_domestica",
+        "physicalLengthMeters": 0.0155,
+        "posFrom": [
+          1.02,
+          2.22,
+          -0.22
+        ],
+        "posTo": [
+          0.68,
+          1.92,
+          -0.14
+        ],
+        "yawFrom": -0.82,
+        "yawTo": -0.88,
+        "pitchRad": 1.05,
+        "animation": "desplazarse_telarana",
+        "behavior": "alerta",
+        "onWeb": true
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.15,
+        "vibrationTo": 1.35,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.75
+    },
+    {
+      "shotNumber": 42,
+      "sceneNumber": 10,
+      "sceneTitle": "Has Dejado de Ser Grande",
+      "label": "Daniel lucha atrapado mientras la araña se acerca despacio",
+      "startSec": 99.2,
+      "endSec": 102.85,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -0.55,
+        1.38,
+        2.95
+      ],
+      "cameraTo": [
+        -0.25,
+        1.32,
+        2.55
+      ],
+      "easing": "smoothstep",
+      "handheldAmp": 0.018,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.82,
+          0,
+          0.34
+        ],
+        "posTo": [
+          -0.85,
+          0,
+          0.35
+        ],
+        "yawFrom": 0.85,
+        "yawTo": 0.78,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookYaw": 0.2,
+        "lookPitch": -0.45,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "arana_domestica",
+        "physicalLengthMeters": 0.0155,
+        "posFrom": [
+          0.68,
+          1.92,
+          -0.14
+        ],
+        "posTo": [
+          0.35,
+          1.68,
+          -0.05
+        ],
+        "yawFrom": -0.88,
+        "yawTo": -0.92,
+        "pitchRad": 0.95,
+        "animation": "desplazarse_telarana",
+        "behavior": "alerta",
+        "onWeb": true
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.35,
+        "vibrationTo": 1.45,
+        "anchorPos": [
+          0.95,
+          1.75,
+          -0.42
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.8
+    },
+    {
+      "shotNumber": 43,
+      "sceneNumber": 10,
+      "sceneTitle": "Has Dejado de Ser Grande",
+      "label": "Perspectiva humana normal del jardín: la escena resulta invisible",
+      "startSec": 102.85,
+      "endSec": 106.2,
+      "scenario": "jardin_macro",
+      "lighting": "jardin_soleado",
+      "cameraFrom": [
+        0,
+        9.2,
+        16.5
+      ],
+      "cameraTo": [
+        0.8,
+        10.6,
+        18.2
+      ],
+      "targetFrom": [
+        0,
+        1,
+        0
+      ],
+      "targetTo": [
+        0,
+        0.8,
+        -0.5
+      ],
+      "fovFrom": 48,
+      "fovTo": 52,
+      "easing": "smoothstep",
+      "handheldAmp": 0.004,
+      "daniel": {
+        "visible": false,
+        "posFrom": [
+          0,
+          0,
+          0
+        ],
+        "posTo": [
+          0,
+          0,
+          0
+        ],
+        "yawFrom": 0,
+        "yawTo": 0,
+        "action": "equilibrio",
+        "emotion": "miedo"
+      },
+      "arthropod": {
+        "visible": false,
+        "species": "hormiga",
+        "physicalLengthMeters": 0.0072,
+        "posFrom": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "posTo": [
+          3.2,
+          0,
+          -1.2
+        ],
+        "yawFrom": -1.5,
+        "yawTo": -1.5,
+        "animation": "explorar",
+        "behavior": "exploracion"
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": false,
+        "mode": "none",
+        "vibrationFrom": 0,
+        "vibrationTo": 0
+      },
+      "particles": "polen",
+      "particleDensity": 0.35,
+      "specialEffects": {
+        "humanScaleGardenCutaway": true
+      }
+    },
+    {
+      "shotNumber": 44,
+      "sceneNumber": 10,
+      "sceneTitle": "Has Dejado de Ser Grande",
+      "label": "Plano final: la araña domina el encuadre sobre Daniel atrapado -> corte a negro",
+      "startSec": 106.2,
+      "endSec": 111.229,
+      "scenario": "jardin_macro",
+      "lighting": "territorio_aranas",
+      "cameraFrom": [
+        -0.1,
+        1.5,
+        5.55
+      ],
+      "cameraTo": [
+        -0.05,
+        1.44,
+        4.55
+      ],
+      "targetFrom": [
+        -0.04,
+        1.48,
+        0.22
+      ],
+      "targetTo": [
+        -0.03,
+        1.42,
+        0.28
+      ],
+      "fovFrom": 56,
+      "fovTo": 54,
+      "easing": "easeOutCubic",
+      "handheldAmp": 0.014,
+      "daniel": {
+        "visible": true,
+        "posFrom": [
+          -0.74,
+          0,
+          0.58
+        ],
+        "posTo": [
+          -0.78,
+          0,
+          0.6
+        ],
+        "yawFrom": 0.82,
+        "yawTo": 0.75,
+        "action": "rodear_gota",
+        "emotion": "desesperacion",
+        "lookYaw": 0.18,
+        "lookPitch": -0.52,
+        "handStuckToSilk": true
+      },
+      "arthropod": {
+        "visible": true,
+        "species": "arana_domestica",
+        "physicalLengthMeters": 0.0155,
+        "posFrom": [
+          0.68,
+          2.25,
+          0.05
+        ],
+        "posTo": [
+          0.3,
+          1.68,
+          0.24
+        ],
+        "yawFrom": -1.05,
+        "yawTo": -1.15,
+        "pitchRad": 0.75,
+        "animation": "desplazarse_telarana",
+        "behavior": "alerta",
+        "onWeb": true
+      },
+      "water": {
+        "visible": false,
+        "mode": "none",
+        "contactPulseFrom": 0,
+        "contactPulseTo": 0,
+        "showVectors": false
+      },
+      "silk": {
+        "visible": true,
+        "mode": "orb_weaver",
+        "vibrationFrom": 1.4,
+        "vibrationTo": 1.65,
+        "anchorPos": [
+          0.85,
+          1.68,
+          -0.35
+        ]
+      },
+      "particles": "esporas",
+      "particleDensity": 0.8,
+      "specialEffects": {
+        "cutToBlackAfterSec": 111.06
+      }
+    }
+  ],
+  "narrationCues": [
+    {
+      "index": 1,
+      "sceneNumber": 1,
+      "startSec": 0.05,
+      "endSec": 2.85,
+      "text": "Imagina despertar una mañana y descubrir",
+      "lines": [
+        "Imagina despertar una mañana",
+        "y descubrir"
+      ],
+      "section": "intro",
+      "highlightPhrases": []
+    },
+    {
+      "index": 2,
+      "sceneNumber": 1,
+      "startSec": 2.86,
+      "endSec": 5.46,
+      "text": "que tu cuerpo mide apenas cinco milímetros.",
+      "lines": [
+        "que tu cuerpo mide apenas",
+        "CINCO MILÍMETROS."
+      ],
+      "section": "intro",
+      "highlightPhrases": [
+        "CINCO MILÍMETROS"
+      ]
+    },
+    {
+      "index": 3,
+      "sceneNumber": 1,
+      "startSec": 5.82,
+      "endSec": 7.71,
+      "text": "No eres más grande que una hormiga.",
+      "lines": [
+        "No eres más grande",
+        "que una hormiga."
+      ],
+      "section": "intro",
+      "highlightPhrases": [
+        "hormiga"
+      ]
+    },
+    {
+      "index": 4,
+      "sceneNumber": 2,
+      "startSec": 8.21,
+      "endSec": 11.36,
+      "text": "Las fibras de tu sábana parecen enormes cuerdas.",
+      "lines": [
+        "Las fibras de tu sábana",
+        "parecen enormes cuerdas."
+      ],
+      "section": "exploration",
+      "highlightPhrases": []
+    },
+    {
+      "index": 5,
+      "sceneNumber": 2,
+      "startSec": 11.74,
+      "endSec": 15.22,
+      "text": "Los muebles se han convertido en gigantescas estructuras,",
+      "lines": [
+        "Los muebles se han convertido",
+        "en gigantescas estructuras,"
+      ],
+      "section": "exploration",
+      "highlightPhrases": []
+    },
+    {
+      "index": 6,
+      "sceneNumber": 2,
+      "startSec": 15.6,
+      "endSec": 19.03,
+      "text": "y llegar al suelo representa tu primer desafío.",
+      "lines": [
+        "y llegar al suelo representa",
+        "tu primer desafío."
+      ],
+      "section": "exploration",
+      "highlightPhrases": []
+    },
+    {
+      "index": 7,
+      "sceneNumber": 3,
+      "startSec": 19.62,
+      "endSec": 22.65,
+      "text": "Sin embargo, descubres algo sorprendente:",
+      "lines": [
+        "Sin embargo, descubres",
+        "algo sorprendente:"
+      ],
+      "section": "science",
+      "highlightPhrases": []
+    },
+    {
+      "index": 8,
+      "sceneNumber": 3,
+      "startSec": 23.13,
+      "endSec": 28,
+      "text": "al reducir tu tamaño, tu masa disminuye mucho más rápidamente que tu superficie.",
+      "lines": [
+        "tu MASA disminuye mucho más",
+        "rápido que tu SUPERFICIE."
+      ],
+      "section": "science",
+      "highlightPhrases": [
+        "MASA",
+        "SUPERFICIE"
+      ]
+    },
+    {
+      "index": 9,
+      "sceneNumber": 3,
+      "startSec": 28.58,
+      "endSec": 33.52,
+      "text": "Esto significa que la resistencia del aire tendría una mayor influencia sobre tu cuerpo,",
+      "lines": [
+        "La RESISTENCIA DEL AIRE",
+        "tendría mayor influencia,"
+      ],
+      "section": "science",
+      "highlightPhrases": [
+        "RESISTENCIA DEL AIRE"
+      ]
+    },
+    {
+      "index": 10,
+      "sceneNumber": 3,
+      "startSec": 33.85,
+      "endSec": 38.25,
+      "text": "haciendo que una caída fuera potencialmente menos peligrosa.",
+      "lines": [
+        "haciendo que una caída fuera",
+        "potencialmente menos peligrosa."
+      ],
+      "section": "science",
+      "highlightPhrases": [
+        "caída"
+      ]
+    },
+    {
+      "index": 11,
+      "sceneNumber": 4,
+      "startSec": 39.12,
+      "endSec": 42.02,
+      "text": "Pero no todo serían ventajas.",
+      "lines": [
+        "Pero no todo serían ventajas."
+      ],
+      "section": "science",
+      "highlightPhrases": []
+    },
+    {
+      "index": 12,
+      "sceneNumber": 4,
+      "startSec": 42.54,
+      "endSec": 45.65,
+      "text": "Una simple gota de agua podría atraparte.",
+      "lines": [
+        "Una simple gota de agua",
+        "podría atraparte."
+      ],
+      "section": "science",
+      "highlightPhrases": [
+        "gota de agua"
+      ]
+    },
+    {
+      "index": 13,
+      "sceneNumber": 4,
+      "startSec": 46.17,
+      "endSec": 50.6,
+      "text": "A esta escala, la tensión superficial y la adhesión del agua",
+      "lines": [
+        "La TENSIÓN SUPERFICIAL",
+        "y la ADHESIÓN del agua"
+      ],
+      "section": "science",
+      "highlightPhrases": [
+        "TENSIÓN SUPERFICIAL",
+        "ADHESIÓN"
+      ]
+    },
+    {
+      "index": 14,
+      "sceneNumber": 4,
+      "startSec": 50.61,
+      "endSec": 54.97,
+      "text": "se vuelven fuerzas considerablemente más importantes en relación con tu peso.",
+      "lines": [
+        "se vuelven fuerzas mucho más",
+        "importantes que tu peso."
+      ],
+      "section": "science",
+      "highlightPhrases": []
+    },
+    {
+      "index": 15,
+      "sceneNumber": 5,
+      "startSec": 55.94,
+      "endSec": 59.34,
+      "text": "Después de atravesar tu habitación, consigues llegar al jardín.",
+      "lines": [
+        "Tras atravesar tu habitación,",
+        "consigues llegar al jardín."
+      ],
+      "section": "exploration",
+      "highlightPhrases": []
+    },
+    {
+      "index": 16,
+      "sceneNumber": 5,
+      "startSec": 59.64,
+      "endSec": 65.5,
+      "text": "Lo que antes era un pequeño espacio de césped, ahora parece una selva interminable.",
+      "lines": [
+        "Lo que antes era césped",
+        "ahora parece una selva interminable."
+      ],
+      "section": "exploration",
+      "highlightPhrases": []
+    },
+    {
+      "index": 17,
+      "sceneNumber": 6,
+      "startSec": 66.19,
+      "endSec": 68.57,
+      "text": "De repente, una hormiga se aproxima.",
+      "lines": [
+        "De repente,",
+        "una hormiga se aproxima."
+      ],
+      "section": "ant_encounter",
+      "highlightPhrases": []
+    },
+    {
+      "index": 18,
+      "sceneNumber": 6,
+      "startSec": 69,
+      "endSec": 71.78,
+      "text": "Sus antenas comienzan a explorar tu cuerpo.",
+      "lines": [
+        "Sus antenas comienzan",
+        "a explorar tu cuerpo."
+      ],
+      "section": "ant_encounter",
+      "highlightPhrases": []
+    },
+    {
+      "index": 19,
+      "sceneNumber": 6,
+      "startSec": 72.12,
+      "endSec": 76.52,
+      "text": "No sabe qué eres, pero tú tampoco sabes cómo reaccionará.",
+      "lines": [
+        "No sabe qué eres, pero tú tampoco",
+        "sabes cómo reaccionará."
+      ],
+      "section": "ant_encounter",
+      "highlightPhrases": []
+    },
+    {
+      "index": 20,
+      "sceneNumber": 7,
+      "startSec": 77.3,
+      "endSec": 79.83,
+      "text": "Decides alejarte lentamente.",
+      "lines": [
+        "Decides alejarte lentamente."
+      ],
+      "section": "ant_encounter",
+      "highlightPhrases": []
+    },
+    {
+      "index": 21,
+      "sceneNumber": 8,
+      "startSec": 80.38,
+      "endSec": 84.23,
+      "text": "Entonces, tropiezas con un extraño hilo transparente.",
+      "lines": [
+        "Entonces, tropiezas con un",
+        "extraño hilo transparente."
+      ],
+      "section": "spider_trap",
+      "highlightPhrases": [
+        "hilo transparente"
+      ]
+    },
+    {
+      "index": 22,
+      "sceneNumber": 8,
+      "startSec": 84.75,
+      "endSec": 90.87,
+      "text": "Intentas liberarte, pero cada movimiento hace vibrar la estructura a la que has quedado adherido.",
+      "lines": [
+        "Cada movimiento hace VIBRAR",
+        "la estructura a la que estás adherido."
+      ],
+      "section": "spider_trap",
+      "highlightPhrases": [
+        "VIBRAR"
+      ]
+    },
+    {
+      "index": 23,
+      "sceneNumber": 9,
+      "startSec": 91.54,
+      "endSec": 96.47,
+      "text": "A unos centímetros de distancia, una araña detecta esas vibraciones.",
+      "lines": [
+        "A unos centímetros, una ARAÑA",
+        "detecta esas vibraciones."
+      ],
+      "section": "spider_trap",
+      "highlightPhrases": [
+        "ARAÑA"
+      ]
+    },
+    {
+      "index": 24,
+      "sceneNumber": 9,
+      "startSec": 97.11,
+      "endSec": 98.98,
+      "text": "Y comienza a acercarse.",
+      "lines": [
+        "Y comienza a acercarse."
+      ],
+      "section": "spider_trap",
+      "highlightPhrases": [
+        "acercarse"
+      ]
+    },
+    {
+      "index": 25,
+      "sceneNumber": 10,
+      "startSec": 99.3,
+      "endSec": 105.75,
+      "text": "En ese momento comprendes algo. El mundo no se ha vuelto más peligroso.",
+      "lines": [
+        "El mundo no se ha vuelto",
+        "MÁS PELIGROSO."
+      ],
+      "section": "finale",
+      "highlightPhrases": [
+        "MÁS PELIGROSO"
+      ]
+    },
+    {
+      "index": 26,
+      "sceneNumber": 10,
+      "startSec": 106.21,
+      "endSec": 111.02,
+      "text": "Simplemente has dejado de ser uno de sus habitantes más grandes.",
+      "lines": [
+        "Simplemente has dejado de ser",
+        "uno de sus habitantes MÁS GRANDES."
+      ],
+      "section": "finale",
+      "highlightPhrases": [
+        "MÁS GRANDES"
+      ]
+    }
+  ],
+  "deliverables": {
+    "masterMp4WithSubtitles": "/renders/Archivo_Insolito_Del_Tamano_De_Una_Hormiga_FINAL.mp4",
+    "cleanMp4NoSubtitles": "/renders/Archivo_Insolito_Del_Tamano_De_Una_Hormiga_Clean.mp4",
+    "srt": "/renders/Archivo_Insolito_Del_Tamano_De_Una_Hormiga.srt",
+    "subtitleProjectJson": "/renders/Archivo_Insolito_Del_Tamano_De_Una_Hormiga.subtitles.json"
+  }
+}
