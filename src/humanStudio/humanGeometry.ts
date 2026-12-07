@@ -613,11 +613,29 @@ export function makeHeadSculptor(
 
     // 6b. HP2.3 — Grasa infantil de las mejillas (bolsa de Bichat): volumen redondo bajo el pómulo, a la altura de la
     // nariz-boca. Es lo que hace que una cara se lea como de niño (junto con los ojos bajos y la nariz pequeña).
-    if (age.cheekFat > 0 && uz > 0.05) {
+    // r6: la grasa corporal también llena esta bolsa (cara redonda con sobrepeso).
+    const bodyFatF = Math.max(-0.3, Math.min(1.2, face.bodyFat ?? 0));
+    const cheekFatAll = age.cheekFat + 0.75 * Math.max(0, bodyFatF);
+    if (cheekFatAll > 0 && uz > 0.05) {
       const fd = Math.hypot((absX - 0.58) / 0.36, (uy - (tc + 0.2)) / 0.3);
       const fi = Math.max(0, 1 - fd * fd);
-      x += sx * fi * fi * rx * 0.06 * age.cheekFat;
-      z += fi * fi * rz * 0.05 * age.cheekFat;
+      x += sx * fi * fi * rx * 0.06 * cheekFatAll;
+      z += fi * fi * rz * 0.05 * cheekFatAll;
+    }
+    // 6d. r6 — composición corporal: carrillos (grasa sobre la mandíbula, la cara se ensancha abajo) con sobrepeso;
+    // muy magro, mejilla hundida bajo el pómulo (el pómulo y la mandíbula se marcan).
+    if (bodyFatF > 0 && uz > -0.1 && uy < tc + 0.05 && uy > tc - 0.55) {
+      const jd = Math.hypot((absX - 0.66) / 0.3, (uy - (tc - 0.24)) / 0.26);
+      const ji = Math.max(0, 1 - jd * jd);
+      x += sx * ji * ji * rx * 0.07 * bodyFatF;
+      z += ji * ji * rz * 0.02 * bodyFatF;
+    } else if (bodyFatF < 0 && uz > 0.15) {
+      const hd = Math.hypot((absX - 0.56) / 0.2, (uy - (tc + 0.06)) / 0.2);
+      if (hd < 1) {
+        const hi = 1 - hd * hd;
+        z -= hi * hi * rz * 0.035 * Math.min(1, -bodyFatF / 0.3);
+        x -= sx * hi * hi * rx * 0.012 * Math.min(1, -bodyFatF / 0.3);
+      }
     }
     // 6c. HP2.3 — Vejez: la mejilla baja hacia la línea mandibular (pliegue nasolabial suave + «jowls» laterales).
     if (age.sag > 0 && uz > 0.0 && uy < tc + 0.1 && uy > tc - 0.45) {
@@ -686,6 +704,16 @@ export function makeHeadSculptor(
         const b = d * (1 - 0.93 * wPlane);
         const kF = ry * 0.05;
         y = yFloor + (d + b + Math.sqrt((d - b) * (d - b) + kF * kF) - kF) * 0.5;
+      }
+      // 9c. r6 — papada (grasa submentoniana): con sobrepeso el suelo entre el mentón y la garganta baja y se redondea
+      // hacia delante (la línea mandibular se borra por delante; detrás sigue uniéndose al cuello).
+      if (bodyFatF > 0.05) {
+        const midZ = smoothstepGeo(zThroat - rz * 0.05, zThroat + (zChin - zThroat) * 0.55, z) * (1 - 0.7 * smoothstepGeo(zChin * 0.8, zChin * 1.02, z));
+        const latW = Math.max(0, 1 - (Math.abs(x) / Math.max(1e-4, xBorder * 1.05)) ** 2);
+        const nearFloor = 1 - smoothstepGeo(0, ry * 0.16, y - yFloor);
+        const wDc = midZ * latW * nearFloor * Math.min(1, bodyFatF);
+        y -= wDc * ry * 0.075;
+        z += wDc * rz * 0.05;
       }
     }
 

@@ -16,6 +16,7 @@ import { applyLimbRelief, applyLimbReliefChain, type LimbKind, type LimbReliefSe
 import { chainWeightsAt, extendRingsTo, joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
 import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, type CrotchJunction } from './humanCrotchJunction';
 import { buildNippleDecal, nippleSpecFor } from './humanNipples';
+import { filletAgainst, loftRingsSdf, unionSdf } from './humanSkinFillet';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
@@ -23,6 +24,7 @@ import {
   densifyRings,
   displaceLegSoftTissue,
   displaceSoftTissue,
+  averageCoincidentNormals,
   dressRings,
   overlapRings,
   ringSurfacePoint,
@@ -615,6 +617,32 @@ export function buildStylizedHumanRig(
       : upperLayer.soft
     : skinSoft;
   const neckTopY = anat.rings[anat.rings.length - 1]!.y; // espacio de pelvis
+  // HBD 4.1 r6 — UNIÓN SUAVE entre piezas de piel (humanSkinFillet; pedido del usuario: «los hombros parecen piezas
+  // independientes… cuello-hombros-clavículas artificial»): tronco↔deltoides y tronco↔cuello se redondean uno contra
+  // otro en vez de cortarse en arista. Solo con la piel del tronco a la vista (con ropa la costura de la prenda manda).
+  const torsoSkinVisible = mannequin || wardrobeMask.bareTorso || !upperLayer;
+  const neckRings: LoftRing[] = [
+    { y: -0.02, rx: props.neckR * 1.15, rz: props.neckR * 1.08 },
+    { y: props.neckH * 0.55, rx: props.neckR * 0.96, rz: props.neckR * 0.94 },
+    { y: props.neckH * 1.12, rx: props.neckR * 1.02, rz: props.neckR * 0.98 },
+    // HP2.2 r2: el cuello sube DENTRO del cráneo (la cabeza se ajusta a su columna: nuca y garganta). Sin hueco al
+    // asentir o mirar arriba.
+    { y: props.neckH * 0.88 + props.headH * 0.2, rx: props.neckR * 0.9, rz: props.neckR * 0.86 },
+  ];
+  const neckBaseY = props.torsoH * 0.94; // espacio de la columna
+  const shoulderPos = (side: number): [number, number, number] => [side * props.shoulderHalfW * 0.88, props.torsoH * 0.852, 0];
+  const armRingsAt = (side: 1 | -1) => upperArmRings({ side, ...limbTone }, props.upperArmR, props.forearmR, props.upperArmLen);
+  const shouldersSdf = unionSdf(loftRingsSdf(armRingsAt(1), ...shoulderPos(1)), loftRingsSdf(armRingsAt(-1), ...shoulderPos(-1)));
+  const neckSdf = loftRingsSdf(neckRings, 0, neckBaseY, 0);
+  const torsoSdf = loftRingsSdf(anat.rings, 0, -spineY, 0); // consultas en espacio de la columna
+  const filletK = Math.max(0.022, props.upperArmR * 0.6);
+  const filletTorsoSkin = (geo: THREE.BufferGeometry) => {
+    if (!torsoSkinVisible || lod >= 2) return;
+    // Solo sobre la axila (en la pose de enlace el brazo cuelga recto y roza el costado: ahí no se redondea)
+    filletAgainst(geo, shouldersSdf, { k: filletK, mask: (_x, y) => THREE.MathUtils.smoothstep(y / props.torsoH, 0.8, 0.86) });
+    filletAgainst(geo, neckSdf, { k: filletK * 0.9, mask: (_x, y) => THREE.MathUtils.smoothstep(y / props.torsoH, 0.86, 0.92) });
+    averageCoincidentNormals(geo);
+  };
   // Maniquí: unión tronco↔piernas (borde inferior del tronco sin deformar) para que las piernas nazcan de él
   let mannequinJunction: CrotchJunction | null = null;
   let mannequinSoft: SoftLayerOptions | null = null;
@@ -729,6 +757,7 @@ export function buildStylizedHumanRig(
     mannequinSoft = { ...skinSoft, crease: 0.3, waistband: false };
     mannequinTorsoGeo = geo;
     displaceSoftTissue(geo, anat, spineY, mannequinSoft);
+    filletTorsoSkin(geo);
     const torsoChain: LimbSkinChain = {
       root: spine,
       joints: [{ bone: pelvis, y: anat.pelvisTopY - spineY - 0.01, blend: props.torsoH * 0.09 }],
@@ -744,6 +773,7 @@ export function buildStylizedHumanRig(
   for (const [a, b, capA, capB] of mannequin ? [] : skinSpans) {
     const skinGeo = trackGeo(bodyLoft(sliceLoftRings(skinTorso, a, b), capA, capB));
     displaceSoftTissue(skinGeo, anat, spineY, skinSoft);
+    if (b >= torsoY1 - 1e-6) filletTorsoSkin(skinGeo);
     bareTorsoGeos.push(skinGeo);
     const bare = new THREE.Mesh(skinGeo, skinMat);
     bare.castShadow = castShadow;
@@ -991,22 +1021,15 @@ export function buildStylizedHumanRig(
   // ── 3. NECK & SCULPTED STYLIZED HEAD ───────────────────────────────────────
   const neck = new THREE.Group();
   neck.name = 'Neck';
-  neck.position.set(0, props.torsoH * 0.94, 0);
+  neck.position.set(0, neckBaseY, 0);
   spine.add(neck);
 
-  const neckGeo = trackGeo(
-    loft(
-      [
-        { y: -0.02, rx: props.neckR * 1.15, rz: props.neckR * 1.08 },
-        { y: props.neckH * 0.55, rx: props.neckR * 0.96, rz: props.neckR * 0.94 },
-        { y: props.neckH * 1.12, rx: props.neckR * 1.02, rz: props.neckR * 0.98 },
-        // HP2.2 r2: el cuello sube DENTRO del cráneo (la cabeza se ajusta a su columna: nuca y garganta). Sin hueco al
-        // asentir o mirar arriba.
-        { y: props.neckH * 0.88 + props.headH * 0.2, rx: props.neckR * 0.9, rz: props.neckR * 0.86 },
-      ],
-      10
-    )
-  );
+  const neckGeo = trackGeo(loft(neckRings, torsoSkinVisible && lod < 2 ? 16 : 10));
+  if (torsoSkinVisible && lod < 2) {
+    // El cuello se abre hacia el trapecio y las clavículas (unión suave con el tronco)
+    filletAgainst(neckGeo, torsoSdf, { k: filletK * 0.9, offset: [0, neckBaseY, 0], mask: (_x, y) => 1 - THREE.MathUtils.smoothstep(y, 0.2 * props.neckH, 0.6 * props.neckH) });
+    averageCoincidentNormals(neckGeo);
+  }
   const neckMesh = new THREE.Mesh(neckGeo, skinMat);
   neckMesh.castShadow = castShadow;
   tagRegion(neckMesh, 'face');
@@ -1453,7 +1476,8 @@ export function buildStylizedHumanRig(
       root: shoulder,
       parent: { bone: spine, y: 0.012, blend: props.upperArmR * 1.3, max: 0.35 },
       joints: [
-        { bone: elbow, y: -uLen, blend: props.forearmR * 1.25 },
+        // r6: franja de flexión más ancha (el pliegue del codo se reparte; antes se marcaba como bisagra)
+        { bone: elbow, y: -uLen, blend: props.forearmR * 1.7 },
         { bone: wrist, y: -uLen - fLen, blend: props.forearmR * 0.55 },
       ],
     };
@@ -1491,10 +1515,12 @@ export function buildStylizedHumanRig(
       { y: -uLen * shortRatio, rx: props.upperArmR * 1.08, rz: props.upperArmR * 1.06, planarity: 0.88 },
       { y: -uLen * 0.48, rx: props.upperArmR * 1.12, rz: props.upperArmR * 1.1, planarity: 0.86 },
       { y: -uLen * 0.16, rx: props.upperArmR * 1.15, rz: props.upperArmR * 1.12, planarity: 0.86 },
-      { y: 0.012, rx: props.upperArmR * 0.98, rz: props.upperArmR * 0.95, planarity: 0.88 },
-      { y: 0.03, rx: props.upperArmR * 0.78, rz: props.upperArmR * 0.76, planarity: 0.92 },
-      { y: 0.042, rx: props.upperArmR * 0.4, rz: props.upperArmR * 0.38, planarity: 0.96 },
-      { y: 0.047, rx: props.upperArmR * 0.12, rz: props.upperArmR * 0.12, planarity: 1 },
+      // r6: misma cúpula que la piel del deltoides (arco lateral, tope bajo y metido bajo el hombro del tronco) + holgura
+      { y: -0.012, rx: props.upperArmR * 1.1, rz: props.upperArmR * 1.06, offsetX: side * props.upperArmR * 0.02, planarity: 0.88 },
+      { y: 0.009, rx: props.upperArmR * 0.99, rz: props.upperArmR * 0.98, offsetX: -side * props.upperArmR * 0.08, planarity: 0.9 },
+      { y: 0.02, rx: props.upperArmR * 0.83, rz: props.upperArmR * 0.83, offsetX: -side * props.upperArmR * 0.2, planarity: 0.93 },
+      { y: 0.028, rx: props.upperArmR * 0.56, rz: props.upperArmR * 0.56, offsetX: -side * props.upperArmR * 0.32, planarity: 0.96 },
+      { y: 0.033, rx: props.upperArmR * 0.18, rz: props.upperArmR * 0.18, offsetX: -side * props.upperArmR * 0.38, planarity: 1 },
     ];
 
     if (sleeveLength === 'long') {
@@ -1537,6 +1563,11 @@ export function buildStylizedHumanRig(
       const bareTop = shortRatio <= 0.05 ? armSkin[armSkin.length - 1]!.y : -uLen * shortRatio + 0.02;
       const g = trackGeo(loft(sliceLoftRings(armSkin, armSkin[0]!.y, bareTop), limbRadial));
       limbReliefChain(g, side, armSegs('skin'));
+      if (torsoSkinVisible && lod < 2 && shortRatio <= 0.05) {
+        // El deltoides se funde con el hombro del tronco (unión suave), solo en su cúpula
+        filletAgainst(g, torsoSdf, { k: filletK, offset: shoulderPos(side), mask: (_x, y) => THREE.MathUtils.smoothstep(y, -0.06, -0.015) });
+        averageCoincidentNormals(g);
+      }
       armPart(g, skinMat, 'hands');
     }
 

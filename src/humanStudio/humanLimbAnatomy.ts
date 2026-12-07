@@ -60,23 +60,29 @@ export function upperArmRings(p: LimbAnatomyParams, r: number, fr: number, len: 
   const s = p.side;
   return [
     // Codo: epicóndilos (más ancho a los lados que de frente), olécranon atrás.
-    { y: -len, rx: fr * 1.08, rz: fr * 0.9, offsetZ: -fr * 0.06, planarity: 0.9 },
-    // Encima del codo: el brazo se estrecha (tendones).
-    { y: -len * 0.88, rx: r * 0.84, rz: r * 0.84, frontScale: bump(p, 0.03), planarity: 0.9 },
+    // r6 (usuario: «las articulaciones de los codos son demasiado visibles»): menos «cintura» sobre el codo (0.84 → 0.9 del
+    // radio) y relleno con la suavidad/grasa; el codo pasa del brazo al antebrazo sin estrangularse.
+    { y: -len, rx: fr * (1.08 + 0.04 * padK(p)), rz: fr * (0.92 + 0.06 * padK(p)), offsetZ: -fr * 0.05, planarity: 0.9 },
+    // Encima del codo: el brazo se estrecha algo (tendones).
+    { y: -len * 0.88, rx: r * (0.9 + 0.05 * padK(p)), rz: r * (0.88 + 0.06 * padK(p)), frontScale: bump(p, 0.03), planarity: 0.9 },
     // Vientre del bíceps (delante) — más bajo que el del tríceps.
     { y: -len * 0.6, rx: r * 0.95, rz: r * 0.96, frontScale: bump(p, 0.18), backScale: bump(p, 0.05), planarity: 0.9 },
     // Tríceps (detrás) y transición al deltoides (lado).
     { y: -len * 0.38, rx: r * 1.0, rz: r * 0.98, frontScale: bump(p, 0.08), backScale: bump(p, 0.16), offsetX: s * r * 0.03, planarity: 0.9 },
     // Inserción del deltoides (lateral).
     { y: -len * 0.2, rx: r * 1.06, rz: r * 1.0, offsetX: s * r * 0.08 * bump(p, 0.3), planarity: 0.9 },
-    // Vientre del deltoides: el hombro redondo.
-    { y: -0.01, rx: r * 1.14, rz: r * 1.06, offsetX: s * r * 0.1 * bump(p, 0.3), frontScale: bump(p, 0.04), planarity: 0.92 },
-    { y: 0.03, rx: r * 1.0, rz: r * 0.98, offsetX: s * r * 0.05, planarity: 0.94 },
-    // Cúpula del deltoides sobre la articulación: se cierra gradual (antes un disco plano de 0.6·r dejaba una arista
-    // visible, la «muesca» del hombro de maniquí) sin subir más que antes por encima del acromion.
-    { y: 0.042, rx: r * 0.86, rz: r * 0.85, offsetX: s * r * 0.03, planarity: 0.95 },
-    { y: 0.052, rx: r * 0.58, rz: r * 0.58, planarity: 0.97 },
-    { y: 0.058, rx: r * 0.18, rz: r * 0.18, planarity: 1 },
+    // Vientre del deltoides: el hombro redondo. r6: su punto más ancho ~5 cm bajo la articulación (como el real), el
+    // contorno lateral sube en arco y el tope queda ~3 cm sobre la articulación (acromion), algo METIDO hacia el tronco
+    // (medido antes: 6 cm, a la altura de la base del cuello → «hombrera» / pieza aparte).
+    // Alturas proporcionales al brazo: con −6 cm fijos el vientre quedaba pegado al anillo de inserción (−0.2·len) en
+    // brazos cortos y la superficie se plegaba en una línea («costura» alrededor del brazo).
+    { y: -len * 0.14, rx: r * 1.14, rz: r * 1.06, offsetX: s * r * 0.1 * bump(p, 0.3), frontScale: bump(p, 0.04), planarity: 0.92 },
+    { y: -len * 0.075, rx: r * 1.1, rz: r * 1.04, offsetX: s * r * 0.06, planarity: 0.93 },
+    { y: -0.008, rx: r * 1.0, rz: r * 0.98, offsetX: -s * r * 0.02, planarity: 0.94 },
+    { y: 0.01, rx: r * 0.86, rz: r * 0.86, offsetX: -s * r * 0.12, planarity: 0.95 },
+    { y: 0.021, rx: r * 0.64, rz: r * 0.65, offsetX: -s * r * 0.24, planarity: 0.96 },
+    { y: 0.028, rx: r * 0.36, rz: r * 0.37, offsetX: -s * r * 0.33, planarity: 0.98 },
+    { y: 0.032, rx: r * 0.12, rz: r * 0.12, offsetX: -s * r * 0.38, planarity: 1 },
   ];
 }
 

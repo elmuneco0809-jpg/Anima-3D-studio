@@ -249,6 +249,8 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     // Hombros redondeados (superelipse menos cuadrada): con 0.84 la esquina del tronco quedaba como una «hombrera»
     // por encima del deltoides.
     { y: T(0.86), rx: P.shoulderHalfW * 0.95, rz: P.chestD * 0.465, planarity: 0.9, torsoContour: 0.25 },
+    // r6 (usuario: «la transición cuello-hombros-clavículas resulta artificial»): trapecio algo menos inclinado (medido
+    // 39° → ≈32°); el deltoides (brazo) baja a la altura del acromion y se une al tronco con humanSkinFillet.
     { y: T(0.935), rx: P.neckR * 1.46 + (P.shoulderHalfW * 0.95 - P.neckR * 1.46) * 0.42, rz: P.chestD * 0.4, planarity: 0.9 },
     { y: T(0.985), rx: P.neckR * 1.46, rz: P.neckR * 1.24, planarity: 0.92 },
   ];
@@ -309,7 +311,8 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       ? {
           cx: 0,
           // El domo descansa sobre el pliegue (su máximo nunca queda bajo la pretina)
-          cy: Math.max(T(0.1 - 0.07 * bellyAmt - 0.04 * lowBias), creaseY + creaseR * 0.85),
+          // r6: la masa se centra más abajo (más con vientre bajo dominante): la grasa «baja» hacia la pelvis.
+          cy: Math.max(T(0.09 - 0.08 * bellyAmt - 0.07 * lowBias), creaseY + creaseR * 0.85),
           rx: P.waistW * (0.4 + 0.14 * bellyAmt),
           up: P.torsoH * (0.32 + 0.06 * bellyAmt) * (1 - 0.25 * lowBias),
           down: P.torsoH * (0.15 + 0.05 * bellyAmt),
@@ -905,6 +908,21 @@ export function torsoReliefAt(R: TorsoRelief, x: number, y: number, z: number, l
       const r2 = ((ax - cx) / (R.neckR * 1.6)) ** 2 + vy * vy;
       const up = 1 - smoothstep(0.3, 0.8, nz);
       if (r2 < 1 && up > 0) mass += up * ma * 0.017 * (D.feminine ? 0.5 : 1) * sizeK * (1 - r2) ** 1.5;
+    }
+  }
+  // r6 (usuario: «la transición entre cuello, hombros y clavículas resulta artificial»): clavículas (hueso bajo la
+  // piel, del esternón al acromion), hoyo supraclavicular y escotadura yugular. Se ven en cuerpos magros; la grasa las
+  // borra. La clavícula es «masa» (también se marca un poco bajo una playera); los hoyos solo en la piel.
+  if (front > 0 && uy > 0.83) {
+    const lean = clamp01((1.6 - D.fatRatio) / 0.8) * (D.feminine ? 0.9 : 1);
+    if (lean > 0.01) {
+      const x0 = R.neckR * 0.85;
+      const x1 = R.chestRx * 1.02;
+      const dc = segDist(ax, y, x0, T(0.936), x1, T(0.905));
+      mass += front * lean * 0.0032 * sizeK * gauss(dc, 0.0075);
+      const df = segDist(ax, y, x0 * 1.25, T(0.962), x1 * 0.85, T(0.93));
+      groove -= front * lean * 0.0028 * sizeK * gauss(df, 0.009) * smoothstep(0.88, 0.92, uy);
+      groove -= front * lean * 0.003 * sizeK * gauss(Math.hypot(x, y - T(0.958)), 0.0085);
     }
   }
   if (front > 0) {

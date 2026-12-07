@@ -53,14 +53,16 @@ export const FAT_FACTORS: Record<'m' | 'f', Record<HumanFatDistributionId, Regio
     // r2 (sonda de perímetros): brazos y pantorrillas del hombre obeso medían 49/49 cm (real ≈40/43)
     // r4 (usuario: «que se guarde grasa también en piernas, pantorrillas, caderas… de manera uniforme»): menos
     // concentración en el abdomen y más en caderas, glúteos y muslos (el relieve añade la capa de las extremidades).
-    manzana: R(1.4, 0.55, 0.95, 1.05, 0.55, 0.7, 0.55, 0.4, 0.8, 0.2, 0.32, 0.5, 0.55),
-    uniforme: R(1.1, 0.6, 0.85, 0.95, 0.5, 0.6, 0.7, 0.55, 0.9, 0.28, 0.38, 0.42, 0.5),
-    pera: R(0.85, 0.7, 0.8, 0.85, 0.35, 0.5, 0.9, 0.75, 1.0, 0.3, 0.36, 0.35, 0.45),
+    // r6 (usuario, con fotos de referencia: «haz que la grasa baje aún más abajo»): del abdomen ALTO al abdomen BAJO
+    // (bajo el ombligo, hasta el pubis) y algo más a caderas/glúteos/muslos; en mujeres el vientre bajo domina.
+    manzana: R(1.3, 0.75, 0.95, 1.05, 0.55, 0.7, 0.6, 0.45, 0.85, 0.2, 0.32, 0.5, 0.55),
+    uniforme: R(1.0, 0.85, 0.85, 0.95, 0.5, 0.6, 0.75, 0.6, 0.95, 0.28, 0.38, 0.42, 0.5),
+    pera: R(0.75, 0.95, 0.8, 0.85, 0.35, 0.5, 0.95, 0.8, 1.05, 0.3, 0.36, 0.35, 0.45),
   },
   f: {
-    manzana: R(1.25, 0.85, 1.0, 1.05, 0.6, 0.65, 0.7, 0.55, 0.55, 0.32, 0.65, 0.4, 0.5),
-    uniforme: R(0.95, 0.9, 0.85, 0.9, 0.6, 0.55, 0.85, 0.75, 0.7, 0.36, 0.7, 0.3, 0.45),
-    pera: R(0.7, 0.9, 0.75, 0.75, 0.7, 0.45, 1.05, 0.95, 0.85, 0.4, 0.72, 0.25, 0.45),
+    manzana: R(1.15, 1.15, 1.0, 1.1, 0.6, 0.7, 0.7, 0.6, 0.65, 0.32, 0.65, 0.4, 0.5),
+    uniforme: R(0.85, 1.2, 0.9, 1.0, 0.6, 0.6, 0.8, 0.8, 0.8, 0.36, 0.7, 0.3, 0.45),
+    pera: R(0.6, 1.15, 0.8, 0.8, 0.7, 0.5, 1.0, 1.0, 0.95, 0.4, 0.72, 0.25, 0.45),
   },
 };
 
@@ -120,18 +122,21 @@ export function regionalFat(
  * ancha y redonda y mentón menos marcado (papada incipiente); muy magro, rasgos algo más angulosos. Solo rasgos que
  * el escultor ya usa (no cambia el ancho de cabeza de las proporciones).
  */
-export function faceWithBodyFat<T extends Pick<HumanFaceSculptConfig, 'cheekVolume' | 'jawWidth' | 'jawRoundness' | 'chinWidth' | 'chinProjection'>>(
+export function faceWithBodyFat<T extends Pick<HumanFaceSculptConfig, 'cheekVolume' | 'jawWidth' | 'jawRoundness' | 'chinWidth' | 'chinProjection' | 'bodyFat'>>(
   face: T,
   faceFat: number
 ): T {
   const f = Math.max(-0.3, Math.min(1.2, faceFat));
   if (Math.abs(f) < 1e-3) return face;
+  // r6 (usuario: «el rostro debería admitir mayor variación de volumen según la composición corporal»): más fuerte y
+  // con volúmenes propios en el escultor (`bodyFat`: bolsa de Bichat, carrillos, papada; mejilla hundida si es magro).
   return {
     ...face,
-    cheekVolume: face.cheekVolume * (1 + 0.45 * f),
-    jawWidth: Math.min(1.3, face.jawWidth * (1 + 0.1 * f)),
-    jawRoundness: Math.max(0, Math.min(1.6, face.jawRoundness + 0.3 * f)),
-    chinWidth: face.chinWidth * (1 + 0.08 * f),
-    chinProjection: face.chinProjection * (1 - 0.15 * Math.max(0, f)),
+    bodyFat: f,
+    cheekVolume: face.cheekVolume * (1 + 0.6 * f),
+    jawWidth: Math.min(1.35, face.jawWidth * (1 + 0.14 * f)),
+    jawRoundness: Math.max(0, Math.min(1.7, face.jawRoundness + 0.4 * f)),
+    chinWidth: face.chinWidth * (1 + 0.12 * f),
+    chinProjection: face.chinProjection * (1 - 0.25 * Math.max(0, f)),
   };
 }

@@ -547,6 +547,11 @@ export interface HumanFaceSculptConfig {
   headWidth: number;
   headDepth: number;
   foreheadHeight: number;
+  /**
+   * HBD 4.1 r6: grasa facial por composición corporal (−0.3 muy magro … 1.2 obesidad), puesta por `faceWithBodyFat`:
+   * bolsa de Bichat, carrillos y papada con grasa; mejillas hundidas bajo el pómulo si es muy magro. Opcional.
+   */
+  bodyFat?: number;
   cheekVolume: number;
   cheekboneHeight: number;
   jawWidth: number;
