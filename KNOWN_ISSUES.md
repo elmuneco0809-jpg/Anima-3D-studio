@@ -42,6 +42,7 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | ID | Tema |
 |---|---|
 | D-01 | Estética: HP2.2 = «semirrealista animado» (decisión del usuario) vs. Memory 1.0 «estilizada low poly». Se mantiene lo implementado; no se rediseña en INF3.0 |
+| D-02 | Pedro en el visor principal (Taller → Humanos, Video Studio, locomoción, vestidor) sigue con el modelo clásico `src/character/PedroCharacter.ts` (`createPedroAsset`, ~52 usos en PedroViewport). La versión de la fábrica (`createPedroProfile`, HP2.2) solo se usa en Human Studio y El Último Golpe. Elena, Daniel, Leo, Rosa y los personajes personalizados ya usan la fábrica por defecto (`legacyStyle` solo en la comparación «clásico» de Human Studio). Migrar a Pedro es rediseño: requiere autorización (INF3.0 lo prohíbe) |
 
 ## Notas de corrección (etapa 21a)
 - #3: `src/export/exportAudioPolicy.ts` (`evaluateExportAudioPolicy`, `hasUsableMasterMix`, `audioDecodeFailedError`);
