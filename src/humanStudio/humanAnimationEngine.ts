@@ -229,7 +229,8 @@ export function evaluateBiomechanicalLocomotion(params: {
   // HP2.2: TODA marcha (`caminar*`) usa el pie plantado — Human Studio, fábrica de humanos y cualquier producción.
   // Con fase/velocidad del llamador (trayectoria real: plantedGaitFromRootPath / plantedGaitSegmentFields) el pie
   // queda fijo en el mundo; sin ellas, fase por tiempo a la velocidad nominal del modo (marcha en el sitio = cinta).
-  if (mode.startsWith('caminar')) {
+  // HP2.3: trotar/correr también usan el pie plantado (fase de vuelo, talón al glúteo, codos a 90°).
+  if (mode.startsWith('caminar') || mode === 'trotar' || mode === 'correr' || mode === 'correr_rapido') {
     const fields =
       params.phaseCycles !== undefined && params.groundSpeed !== undefined
         ? { locomotionPhase: params.phaseCycles, locomotionSpeed: params.groundSpeed }
@@ -295,7 +296,8 @@ export function evaluateBiomechanicalLocomotion(params: {
   const phase = timeSec * cadence * Math.PI * 2 + seedOffset * 0.2;
   const stride = meta.strideFactor * strideScale * wLoco;
   const absStride = Math.abs(stride);
-  const isRun = mode === 'correr' || mode === 'correr_rapido' || mode === 'trotar';
+  // HP2.3: trotar/correr/correr_rapido ya van por el pie plantado (arriba); aquí solo queda el arranque «acelerar».
+  const isRun = mode === 'acelerar';
 
   // Asymmetric biomechanical cycle: stance slightly slower & weighted, swing crisp with knee drive
   const legCycle = (p: number) => {

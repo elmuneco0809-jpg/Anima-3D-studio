@@ -41,7 +41,9 @@ conversación sencilla con Daniel y se va corriendo por la banqueta. Todo en la 
 atléticos, pechos femeninos de varios tamaños con física (rebote secundario). Hacerlo DESPUÉS de cerrar (1)–(5).
 Arquitectura acordada para esa fase (idea del usuario): **cuerpo base anatómico completo con ropa interior + prendas
 como capas** generadas desde la forma del cuerpo (holgura por prenda, máscaras que ocultan el cuerpo tapado para
-rendimiento móvil, cambio de ropa sin reconstruir el cuerpo). Precedente: `hugRings` (leggings) en humanLimbAnatomy. Pedro clásico del
+rendimiento móvil, cambio de ropa sin reconstruir el cuerpo). Precedente: `hugRings` (leggings) en humanLimbAnatomy.
+Regla: el cuerpo base NUNCA va desnudo — capa mínima obligatoria de ropa interior (short/bóxer + top en mujeres;
+playera+short en niños), cuerpo liso tipo maniquí sin detalles íntimos; normalmente oculto bajo la ropa. Pedro clásico del
 visor: NO migrar todavía (el usuario dijo «aún no»).
 
 ### Misión anterior

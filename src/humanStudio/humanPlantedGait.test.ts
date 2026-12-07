@@ -82,3 +82,85 @@ test('HP2.2 marcha: brazos opuestos a la pierna de su lado y pelvis más alta a 
   assert.ok(yMid - yDouble > 0.01, `péndulo invertido: ${((yMid - yDouble) * 100).toFixed(1)} cm`);
   assert.ok(Math.max(...ys) - Math.min(...ys) < 0.07, 'oscilación vertical humana (< 7 cm)');
 });
+
+// ── HP2.3: carrera en el mismo modelo ────────────────────────────────────────────────────────────────────────────
+import { gaitRunness } from './humanPlantedGait';
+
+const ikError = (g: ReturnType<typeof evaluatePlantedGait>) => {
+  let worst = 0;
+  const pelvis = new THREE.Object3D();
+  pelvis.position.set(...g.pelvisPos);
+  pelvis.rotation.set(...g.pelvisRot);
+  for (const [side, hipR, kneeR, target] of [
+    [1, g.hipL, g.kneeL, g.ankleTargets.L],
+    [-1, g.hipR, g.kneeR, g.ankleTargets.R],
+  ] as const) {
+    const hip = new THREE.Object3D();
+    hip.position.set(side * props.legColX, 0, 0);
+    hip.rotation.set(...hipR);
+    const knee = new THREE.Object3D();
+    knee.position.set(0, -props.thighLength, 0);
+    knee.rotation.set(...kneeR);
+    const ankle = new THREE.Object3D();
+    ankle.position.set(0, -props.shinLength, 0);
+    pelvis.add(hip);
+    hip.add(knee);
+    knee.add(ankle);
+    pelvis.updateMatrixWorld(true);
+    const p = new THREE.Vector3();
+    ankle.getWorldPosition(p);
+    worst = Math.max(worst, p.distanceTo(new THREE.Vector3(...target)));
+    pelvis.remove(hip);
+  }
+  return worst;
+};
+
+test('HP2.3 carrera: zancada y cadencia de corredor, fase de vuelo y transición continua', () => {
+  const vr = 3.2;
+  assert.equal(gaitRunness(1.3, props.legLength), 0);
+  assert.ok(gaitRunness(vr, props.legLength) > 0.99);
+  const Dr = gaitCycleLength(props, vr);
+  const cadence = (2 * vr) / Dr; // pasos/s
+  assert.ok(cadence > 2.4 && cadence < 3.2, `cadencia ${cadence.toFixed(2)} pasos/s`);
+  // Monótona (la fase por distancia no salta en la transición)
+  let prev = 0;
+  for (let s = 0.3; s <= 5; s += 0.05) {
+    const d = gaitCycleLength(props, s);
+    assert.ok(d >= prev - 1e-9, `zancada no monótona en ${s.toFixed(2)} m/s`);
+    prev = d;
+  }
+  let flight = 0;
+  const N = 200;
+  for (let i = 0; i < N; i++) {
+    const g = evaluatePlantedGait({ phase: i / N, speed: vr, props });
+    if (!g.stance.L && !g.stance.R) flight++;
+  }
+  assert.ok(flight / N > 0.2 && flight / N < 0.45, `fase de vuelo ${((flight / N) * 100).toFixed(0)} %`);
+});
+
+test('HP2.3 carrera: pie apoyado quieto, IK llega, talón alto en el balanceo, codos doblados', () => {
+  const vr = 3.2;
+  const Dr = gaitCycleLength(props, vr);
+  const beta = gaitStanceFraction(vr, props.legLength);
+  let worstSlide = 0;
+  let prev: number | null = null;
+  let worstIk = 0;
+  let maxHeel = 0;
+  for (let i = 0; i <= 200; i++) {
+    const c = i / 200;
+    const g = evaluatePlantedGait({ phase: c, speed: vr, props });
+    worstIk = Math.max(worstIk, ikError(g));
+    const u = c / beta;
+    if (u > 0.12 && u < 0.42) {
+      const worldZ = c * Dr + g.ankleTargets.L[2];
+      if (prev !== null) worstSlide = Math.max(worstSlide, Math.abs(worldZ - prev));
+      prev = worldZ;
+    }
+    if (!g.stance.L) maxHeel = Math.max(maxHeel, g.ankleTargets.L[1]);
+    assert.ok(g.elbowL[0] < -1.0 && g.elbowR[0] < -1.0, 'codos ≈ 90° al correr');
+  }
+  assert.ok(worstSlide < 1e-6, `deriva del pie apoyado ${(worstSlide * 1000).toFixed(3)} mm`);
+  assert.ok(worstIk < 0.015, `error de IK ${(worstIk * 1000).toFixed(1)} mm`);
+  const L = props.thighLength + props.shinLength;
+  assert.ok(maxHeel > 0.2 * L, `el talón sube ${(maxHeel / L).toFixed(2)}·pierna`);
+});

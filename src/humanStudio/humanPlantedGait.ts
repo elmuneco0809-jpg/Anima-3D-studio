@@ -16,6 +16,9 @@
  *   giro hacia la pierna que avanza.
  * - Piernas por IK analítica de dos huesos hacia el tobillo; el tobillo orienta el pie según el balancín.
  * - Tronco con contrarrotación y brazos en fase OPUESTA a la pierna de su lado (con retardo del codo y la muñeca).
+ * HP2.3 — Carrera en el MISMO modelo (sin un sistema aparte): por encima de ~2.2 m/s (`gaitRunness`) la zancada se
+ * alarga, el apoyo baja a ~36 % por pie (fase de vuelo), el pie apoya con el mediopié, el talón sube hacia el glúteo,
+ * la pelvis rebota como masa-resorte, el tronco se inclina y los codos van a ~90°.
  */
 import type { HumanComputedProportions } from './humanTypes';
 
@@ -54,16 +57,37 @@ const smooth = (t: number) => {
 };
 const frac = (x: number) => x - Math.floor(x);
 
-/** Fracción de apoyo (≈0.62 lento, ≈0.58 rápido). */
-export function gaitStanceFraction(speed: number): number {
-  return clamp(0.64 - 0.05 * speed, 0.56, 0.63);
+/** HP2.3: velocidad máxima soportada (carrera rápida). */
+export const GAIT_MAX_SPEED = 6;
+
+/**
+ * HP2.3: grado de carrera 0..1 (0 = caminar, 1 = correr) según la velocidad relativa a la pierna (Froude):
+ * la transición humana caminar→correr ocurre hacia 2.0–2.4 m/s con pierna de 0.9 m.
+ */
+export function gaitRunness(speed: number, legLength = 0.9): number {
+  const v = speed / Math.sqrt(Math.max(0.4, legLength) / 0.9);
+  return smooth((v - 2.0) / 0.4);
 }
 
-/** Longitud de un ciclo de marcha (dos pasos, metros) para una velocidad (m/s): paso ≈ 0.68·pierna·v^0.42. */
+/** Fracción de apoyo por pie (caminar ≈0.62–0.58; correr ≈0.31 → fase de vuelo con ambos pies en el aire). */
+export function gaitStanceFraction(speed: number, legLength = 0.9): number {
+  const walk = clamp(0.64 - 0.05 * speed, 0.56, 0.63);
+  const run = clamp(0.31 - 0.03 * (speed - 3.2), 0.24, 0.36);
+  const r = gaitRunness(speed, legLength);
+  return walk + (run - walk) * r;
+}
+
+/**
+ * Longitud de un ciclo (dos pasos, metros). Caminar: paso ≈ 0.68·pierna·v^0.42; correr: paso ≈ 1.45·pierna·(v/3)^0.6.
+ * Monótona en v (mezcla por `gaitRunness`) → `speedForCycleLength` sigue siendo válida.
+ */
 export function gaitCycleLength(props: Pick<HumanComputedProportions, 'legLength'>, speed: number): number {
-  const v = clamp(speed, 0.2, 2.2);
-  const step = clamp(0.68 * props.legLength * Math.pow(v, 0.42), 0.28 * props.legLength, 0.95 * props.legLength);
-  return 2 * step;
+  const L = props.legLength;
+  const v = clamp(speed, 0.2, GAIT_MAX_SPEED);
+  const walkStep = clamp(0.68 * L * Math.pow(Math.min(v, 2.4), 0.42), 0.28 * L, 0.95 * L);
+  const runStep = clamp(1.45 * L * Math.pow(v / 3, 0.6), 1.0 * L, 2.1 * L);
+  const r = gaitRunness(v, L);
+  return 2 * (walkStep + (runStep - walkStep) * r);
 }
 
 interface FootState {
@@ -119,22 +143,27 @@ export function evaluatePlantedGait(params: {
 }): PlantedGaitResult {
   const { props: p } = params;
   const w = clamp(params.weight ?? 1, 0, 1);
-  const speed = clamp(params.speed, 0.2, 2.2);
+  const speed = clamp(params.speed, 0.2, GAIT_MAX_SPEED);
+  const Lleg = p.thighLength + p.shinLength;
+  // HP2.3: carrera — mismos principios (pie plantado, fase por distancia) con parámetros de correr mezclados.
+  const run = gaitRunness(speed, p.legLength);
+  const lerpR = (a: number, b: number) => a + (b - a) * run;
   const D = gaitCycleLength(p, speed);
-  const beta = gaitStanceFraction(speed);
+  const beta = gaitStanceFraction(speed, p.legLength);
   const FL = p.footLength;
   const fh = p.footHeight;
   const heelBack = 0.38 * FL; // talón detrás del tobillo
   const ballFwd = 0.4 * FL; // metatarso delante del tobillo
-  const alpha0 = 0.24; // dorsiflexión en el contacto de talón
-  const toeOff = 0.62; // talón levantado en el despegue
-  const uFlat = 0.14;
-  const uHeelOff = 0.6;
-  const trackX = p.legColX * 0.92;
+  const alpha0 = lerpR(0.24, 0.06); // dorsiflexión en el contacto (corriendo: apoyo de mediopié)
+  const toeOff = lerpR(0.62, 0.78); // talón levantado en el despegue
+  const uFlat = lerpR(0.14, 0.08);
+  const uHeelOff = lerpR(0.6, 0.45);
+  const trackX = p.legColX * lerpR(0.92, 0.6); // al correr los pies caen casi en línea
+  const hipPass = lerpR(0.45, 0.4); // fracción del apoyo en la que la cadera pasa sobre el tobillo
 
   const footAt = (c: number, side: 1 | -1): FootState => {
     // Contacto de talón en u = 0; el tobillo pasa bajo la cadera hacia u ≈ 0.45 del apoyo.
-    const zH0 = 0.012 - heelBack + 0.45 * beta * D;
+    const zH0 = 0.012 - heelBack + hipPass * beta * D;
     const stanceAnkle = (u: number): { ankle: V3; pitch: number } => {
       const heelZ = zH0 - beta * D * u;
       if (u < uFlat) {
@@ -169,7 +198,11 @@ export function evaluatePlantedGait(params: {
     const h01 = -2 * v3 + 3 * v2;
     const h11 = v3 - v2;
     const z = h00 * a0.ankle[2] + h10 * m + h01 * a1.ankle[2] + h11 * m;
-    const clearance = (0.045 + 0.02 * Math.min(1.5, speed)) * Math.sin(Math.PI * Math.pow(v, 0.8));
+    // Corriendo: el talón sube hacia el glúteo al inicio del balanceo (pico temprano) y la rodilla se adelanta.
+    const walkClear = (0.045 + 0.02 * Math.min(1.5, speed)) * Math.sin(Math.PI * Math.pow(v, 0.8));
+    const runLift = clamp(Lleg * (0.2 + 0.09 * (speed - 2.5)), 0.15 * Lleg, 0.45 * Lleg);
+    const runClear = runLift * Math.sin(Math.PI * Math.pow(v, 0.6));
+    const clearance = walkClear + (runClear - walkClear) * run;
     const y = a0.ankle[1] + (a1.ankle[1] - a0.ankle[1]) * smooth(v) + clearance;
     const pitch = a0.pitch + (a1.pitch - a0.pitch) * smooth(Math.min(1, v / 0.75));
     return { ankle: [side * trackX, y, z], pitch, stance: false };
@@ -182,12 +215,24 @@ export function evaluatePlantedGait(params: {
   // Pelvis: lateral hacia el pie de apoyo, Trendelenburg y giro hacia la pierna que avanza
   const cL = beta / 2;
   const sway = Math.cos(2 * Math.PI * (c - cL));
-  const shiftX = sway * 0.021 * Math.min(1.25, 0.7 + speed * 0.3);
-  const roll = sway * 0.032;
-  const yaw = -Math.cos(2 * Math.PI * c) * (0.05 + 0.025 * Math.min(1.5, speed));
+  const shiftX = sway * lerpR(0.021 * Math.min(1.25, 0.7 + speed * 0.3), 0.01);
+  const roll = sway * lerpR(0.032, 0.02);
+  const yaw = -Math.cos(2 * Math.PI * c) * lerpR(0.05 + 0.025 * Math.min(1.5, speed), 0.06);
   // Altura limitada por el alcance de las piernas de apoyo (soft-min): péndulo invertido
-  const L = p.thighLength + p.shinLength;
-  const desiredY = p.hipY - 0.006 * L;
+  const L = Lleg;
+  // Corriendo: masa-resorte — la pelvis baja a media fase de apoyo (la pierna se comprime) y sube en el vuelo.
+  let desiredY = p.hipY - 0.006 * L;
+  if (run > 0) {
+    const q = frac(2 * c); // un paso = medio ciclo: apoyo [0, 2β) y vuelo [2β, 1)
+    const st = Math.min(0.98, 2 * beta);
+    // Al despegar la pierna va estirada hacia atrás: la cadera ya está ~8 % de pierna más baja que de pie.
+    const yEdge = p.hipY - 0.085 * L;
+    const T = D / Math.max(0.5, speed); // duración del ciclo (s)
+    const tf = (1 - st) * T * 0.5;
+    const hFlight = Math.min(0.04, (9.81 * tf * tf) / 8);
+    const runY = q < st ? yEdge - 0.045 * L * Math.sin((Math.PI * q) / st) : yEdge + hFlight * Math.sin((Math.PI * (q - st)) / (1 - st));
+    desiredY = desiredY + (runY - desiredY) * run;
+  }
   const reachY = (f: FootState) => {
     const hx = shiftX + Math.cos(yaw) * Math.sign(f.ankle[0]) * p.legColX;
     const hz = -Math.sin(yaw) * Math.sign(f.ankle[0]) * p.legColX;
@@ -199,6 +244,11 @@ export function evaluatePlantedGait(params: {
   const cands = [desiredY];
   if (fL.stance) cands.push(reachY(fL));
   if (fR.stance) cands.push(reachY(fR));
+  // Corriendo, en el vuelo el pie que acaba de despegar sigue lejos: también limita la altura (sin «estirones»).
+  if (run > 0.5) {
+    if (!fL.stance) cands.push(reachY(fL));
+    if (!fR.stance) cands.push(reachY(fR));
+  }
   const pelvisY = -k * Math.log(cands.reduce((s, v) => s + Math.exp(-(v - desiredY) / k), 0)) + desiredY;
 
   // IK de piernas en el marco de la pelvis (rotación Euler XYZ con pitch 0: R = Ry(yaw)·Rz(roll))
@@ -231,18 +281,20 @@ export function evaluatePlantedGait(params: {
   const spineYaw = lag * (0.05 + 0.02 * Math.min(1.5, speed)) * 0.8 * tw;
   const chestYaw = lag * (0.05 + 0.02 * Math.min(1.5, speed)) * 0.6 * tw;
   const bob = Math.cos(4 * Math.PI * (c - cL));
-  const lean = params.lean ?? 0.03;
-  const spinePitch = (lean + 0.012 * speed + bob * 0.008) * tw;
+  // Corriendo, el tronco se inclina hacia delante (~12–15°) desde la cadera (la pelvis no se inclina: IK de piernas).
+  const lean = lerpR(params.lean ?? 0.03, Math.max(params.lean ?? 0, 0.21));
+  const spinePitch = (lean + lerpR(0.012 * speed, 0.01) + bob * 0.008) * tw;
   const spineRoll = -roll * 0.6 * tw;
   // Brazos: OPUESTOS a la pierna de su lado (c = 0 → pierna izquierda adelante → brazo izquierdo atrás)
   const aw = clamp(params.armsWeight ?? 1, 0, 1) * (params.armSwing ?? 0.85);
-  const amp = (0.2 + 0.16 * Math.min(1.6, speed)) * aw;
-  const armC = 2 * Math.PI * c - 0.35; // el brazo sigue a la pelvis con retardo
+  const amp = lerpR(0.2 + 0.16 * Math.min(1.6, speed), clamp(0.5 + 0.08 * (speed - 3), 0.4, 0.75)) * aw;
+  const armC = 2 * Math.PI * c - lerpR(0.35, 0.2); // el brazo sigue a la pelvis con retardo
   const swingL = Math.cos(armC) * amp; // + = atrás
   const swingR = -swingL;
-  const elbowBase = -0.2;
-  const elbowL = elbowBase - Math.max(0, -swingL) * 0.55 - 0.05 * aw;
-  const elbowR = elbowBase - Math.max(0, -swingR) * 0.55 - 0.05 * aw;
+  // Corriendo: codos a ~90° (más cerrados al ir adelante, se abren un poco atrás).
+  const elbowBase = lerpR(-0.2, -1.45 * Math.max(0.4, aw));
+  const elbowL = elbowBase - Math.max(0, -swingL) * lerpR(0.55, 0.35) - lerpR(0.05 * aw, 0) + Math.max(0, swingL) * 0.25 * run;
+  const elbowR = elbowBase - Math.max(0, -swingR) * lerpR(0.55, 0.35) - lerpR(0.05 * aw, 0) + Math.max(0, swingR) * 0.25 * run;
   const wristL = Math.cos(armC - 0.45) * 0.1 * aw;
   const wristR = -wristL;
 
@@ -252,8 +304,8 @@ export function evaluatePlantedGait(params: {
     pelvisPos: mix([shiftX, pelvisY, 0], [0, p.hipY, 0]),
     pelvisRot: mix([0, yaw, roll]),
     spineRot: mix([spinePitch, -spineYaw, spineRoll]),
-    chestRot: mix([bob * 0.006, -chestYaw, 0]),
-    headRot: mix([-spinePitch * 0.5, (spineYaw + chestYaw) * 0.35 - yaw * 0.3, -spineRoll * 0.5]),
+    chestRot: mix([bob * 0.006 + 0.05 * run, -chestYaw, 0]),
+    headRot: mix([-spinePitch * lerpR(0.5, 0.8) - 0.05 * run, (spineYaw + chestYaw) * 0.35 - yaw * 0.3, -spineRoll * 0.5]),
     hipL: mix(legL.hip),
     kneeL: mix(legL.knee, [0.03, 0, 0]),
     ankleL: mix(legL.ankle),
@@ -295,6 +347,10 @@ const NOMINAL_WALK_SPEED: Readonly<Record<string, number>> = {
   caminar_cansado: 0.8,
   caminar_preocupado: 1.1,
   caminar_seguro: 1.35,
+  // HP2.3: carrera en el mismo modelo de pie plantado
+  trotar: 2.6,
+  correr: 3.3,
+  correr_rapido: 4.6,
 };
 export function nominalWalkSpeed(mode: string, props: Pick<HumanComputedProportions, 'legLength'>, speedMul = 1): number {
   const base = NOMINAL_WALK_SPEED[mode] ?? 1.2;
