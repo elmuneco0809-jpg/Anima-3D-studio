@@ -28,7 +28,12 @@
     (`StylizedHumanBuilder.applyPhysicalFrame`, peso de tronco 0.55→1 con la carrera); el visor viste al elenco por
     producción (`castOutfits` → `applyOutfitPresetPreservingIdentity`). Pruebas nuevas: `humanRootPath.test.ts` 3,
     `carreraBanquetaProduction.test.ts` 4. Plática conserva su evaluador propio (migrarla al compartido = pendiente).
-  - **Siguiente:** #30 docs/commit/push/gh-pages; luego #33 variedad corporal.
+  - **Exportación real (#29):** WebM determinista VP9+Opus 1280×720 24 FPS, 27,5 s, render 305 s (SwiftShader) →
+    MP4 H.264 High + AAC 48 kHz (ffmpeg, rango TV, faststart) 6,8 MB; decodificación completa OK; audio media
+    −18,8 dB, pico −0,5 dB. Revisión de fotogramas: carrera con vuelo y brazos doblados, frenado, primeros planos en
+    3/4, salida por delante de Daniel. Suite completa 433/433, tsc OK. gh-pages 3b081fa (verificado sirviendo
+    `git archive origin/gh-pages`: la producción carga sin errores).
+  - **Siguiente:** #33 variedad corporal (cuerpo base con ropa interior + prendas por capas).
   - **Pedido nuevo (después de lo anterior):** tipos de cuerpo: sobrepeso, torso/piernas desproporcionados, glúteos
     grandes/atléticos, pechos de varios tamaños con física secundaria (ver CLAUDE.md).
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
