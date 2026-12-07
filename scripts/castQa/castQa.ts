@@ -4,6 +4,8 @@
  *            /scripts/castQa/index.html?base=mujer_joven&hairs=all&views=head,back
  *            /scripts/castQa/index.html?cast=mujer:curvilineo,hombre:sobrepeso&outfit=base-anatomica&views=body,torso,torsoside
  *            (forma corporal por personaje con `id:preset` — BODY_SHAPE_PRESETS — o para todos con ?shape=preset)
+ *            HBD 4.1: `id:tipo+edad` con los tipos de cuerpo por sexo y edades de humanBodyPresets, p. ej.
+ *            ?cast=mujer:mujer_gordita_con_curvas,hombre:hombre_musculoso+adulto_mayor,mujer:mujer_curvy+adolescente
  *            /scripts/castQa/index.html?cast=daniel:100kg@10@1.80m,daniel:100kg@35@1.80m&outfit=base-anatomica
  *            (composición: peso kg @ % de grasa [@ estatura m] — humanBodyComposition)
  * Al terminar expone window.__faceQaDone = true (mismo capturador que faceQa).
@@ -20,6 +22,7 @@ import {
   applyOutfitPresetPreservingIdentity,
 } from '../../src/humanStudio/humanPresets';
 import { applyBodyShapePreset, enableBodyComposition } from '../../src/humanStudio/humanBodyShape';
+import { AGE_PRESETS, HUMAN_BODY_TYPES, applyAgePreset, applyHumanBodyType, type AgePresetId } from '../../src/humanStudio/humanBodyPresets';
 import type { HumanBaseMeshId, HumanCharacterProfile, HumanHairStyleId } from '../../src/humanStudio/humanTypes';
 
 const params = new URLSearchParams(location.search);
@@ -61,8 +64,18 @@ if (hairsParam) {
     const [id, shapeId] = entry.split(':') as [string, string | undefined];
     const make = CAST[id];
     if (!make) continue;
-    const profile = make();
-    const sid = shapeId ?? params.get('shape');
+    let profile = make();
+    let sid = shapeId ?? params.get('shape');
+    // HBD 4.1: tipo de cuerpo y/o edad (`tipo+edad`, en cualquier orden); el resto (preset clásico o kg) se aplica después
+    if (sid) {
+      const rest: string[] = [];
+      for (const tok of sid.split('+')) {
+        if (HUMAN_BODY_TYPES.some((t) => t.id === tok)) profile = applyHumanBodyType(profile, tok);
+        else if (AGE_PRESETS.some((a) => a.id === tok)) profile = applyAgePreset(profile, tok as AgePresetId);
+        else rest.push(tok);
+      }
+      sid = rest.join('+') || null;
+    }
     const comp = sid ? /^(\d+(?:\.\d+)?)kg(?:@(\d+(?:\.\d+)?))?(?:@(\d(?:\.\d+)?)m)?$/.exec(sid) : null;
     if (comp) {
       if (comp[3]) profile.body.heightMeters = parseFloat(comp[3]);
@@ -172,11 +185,29 @@ cells.forEach((cell, col) => {
       ctx.fillText(`${cell.label} · ${view}${runSpeed > 0 ? ` · t=${tEnd}` : ''}`, col * cellW + 6, y0T + 13);
       return;
     }
+    if (view.startsWith('body') && view !== 'body') {
+      // HBD 4.1: cuerpo entero de perfil / 3⁄4 / espalda; con ?fixed=1 todos a la misma escala (se comparan estaturas)
+      const kind = view.slice(4);
+      const yawB = kind === 'side' ? Math.PI / 2 : kind === 'back' ? Math.PI : kind === 'three' ? THREE.MathUtils.degToRad(35) : kind === 'backthree' ? THREE.MathUtils.degToRad(145) : 0;
+      const hRef = params.get('fixed') ? 1.9 : p.totalHeight;
+      const tyB = hRef * 0.5;
+      const distB = hRef * 2.35;
+      camera.position.set(Math.sin(yawB) * distB, tyB + 0.05, Math.cos(yawB) * distB);
+      camera.lookAt(0, tyB, 0);
+      renderer.render(scene, camera);
+      const y0B = row * (cellH + labelH);
+      ctx.drawImage(renderer.domElement, col * cellW, y0B + labelH);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(`${cell.label} · ${kind} · ${p.totalHeight.toFixed(2)} m`, col * cellW + 6, y0B + 13);
+      return;
+    }
     const head = view === 'head' || view === 'back' || view === 'side' || view === 'headthree';
     const yaw =
       view === 'three' || view === 'headthree' ? THREE.MathUtils.degToRad(35) : view === 'back' ? Math.PI : view === 'side' ? Math.PI / 2 : 0;
-    const ty = head ? p.headCenterY : view === 'body' ? p.totalHeight * 0.5 : p.headCenterY - p.headH * 0.9;
-    const dist = head ? p.headH * 5.2 : view === 'body' ? p.totalHeight * 2.35 : p.headH * 9;
+    const hBody = params.get('fixed') ? 1.9 : p.totalHeight;
+    const ty = head ? p.headCenterY : view === 'body' ? hBody * 0.5 : p.headCenterY - p.headH * 0.9;
+    const dist = head ? p.headH * 5.2 : view === 'body' ? hBody * 2.35 : p.headH * 9;
     camera.position.set(Math.sin(yaw) * dist, ty + (head ? 0.01 : 0.05), Math.cos(yaw) * dist);
     camera.lookAt(0, ty, 0);
     renderer.render(scene, camera);

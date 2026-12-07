@@ -79,7 +79,9 @@ export const FEMALE_BODY_BASE_V3: BodyBaseV3 = {
   torsoW: 0.172,
   chestWMul: 0.97,
   chestD: 0.114,
-  waistW: 0.84,
+  // Medido (QA HBD 4.1): con 0.86 × la cintura de la malla (0.82) la cintura de una mujer promedio de 1.68 m medía
+  // ≈20 cm de ancho (real ≈24–27 cm; relación frontal cintura/cadera ≈0.72) → «avispa». 1.05 → ≈24 cm.
+  waistW: 1.05,
   waistD: 0.77,
   pelvisW: 1.1,
   pelvisD: 1.05,

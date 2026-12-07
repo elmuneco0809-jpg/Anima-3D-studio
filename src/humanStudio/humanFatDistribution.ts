@@ -8,7 +8,7 @@
  * Lo consumen las proporciones (contornos), la anatomía del tronco (vientre, abdomen bajo, flancos, espalda baja,
  * pecho) y el rostro. Módulo hoja (solo tipos), sin dependencias circulares.
  */
-import type { HumanBodyShapeConfig, HumanFatDistributionId } from './humanTypes';
+import type { HumanBodyShapeConfig, HumanFaceSculptConfig, HumanFatDistributionId } from './humanTypes';
 
 export type FatRegion =
   | 'abdomen'
@@ -110,4 +110,25 @@ export function regionalFat(
   if (shape.abdomen) out.abdomen = out.abdomen * (1 + 0.6 * shape.abdomen) + 0.06 * shape.abdomen;
   if (shape.lowerAbdomen) out.lowerAbdomen = out.lowerAbdomen * (1 + 0.6 * shape.lowerAbdomen) + 0.06 * shape.lowerAbdomen;
   return out;
+}
+
+/**
+ * Rostro según la grasa facial regional (`regionalFat(...).face`): con más grasa mejillas más llenas, mandíbula más
+ * ancha y redonda y mentón menos marcado (papada incipiente); muy magro, rasgos algo más angulosos. Solo rasgos que
+ * el escultor ya usa (no cambia el ancho de cabeza de las proporciones).
+ */
+export function faceWithBodyFat<T extends Pick<HumanFaceSculptConfig, 'cheekVolume' | 'jawWidth' | 'jawRoundness' | 'chinWidth' | 'chinProjection'>>(
+  face: T,
+  faceFat: number
+): T {
+  const f = Math.max(-0.3, Math.min(1.2, faceFat));
+  if (Math.abs(f) < 1e-3) return face;
+  return {
+    ...face,
+    cheekVolume: face.cheekVolume * (1 + 0.45 * f),
+    jawWidth: Math.min(1.3, face.jawWidth * (1 + 0.1 * f)),
+    jawRoundness: Math.max(0, Math.min(1.6, face.jawRoundness + 0.3 * f)),
+    chinWidth: face.chinWidth * (1 + 0.08 * f),
+    chinProjection: face.chinProjection * (1 - 0.15 * Math.max(0, f)),
+  };
 }

@@ -116,8 +116,9 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   const waistRx = lerp((P.chestW * 0.5 + P.pelvisW * 0.49) * 0.5, P.waistW * 0.5, waistDef);
   // Arco costal: la caja torácica se estrecha hacia la cintura (más en mujeres); nunca más estrecha que la cintura
   // (con mucha grasa abdominal la cintura supera al tórax y el arco solo la acompaña).
-  const ribK = base.ribcage * (1 + 0.04 * (shape.ribcage ?? 0));
-  const ribRx = Math.max(P.chestW * 0.5 * ribK, lerp(waistRx * (1 + 0.06 * fatX), P.chestW * 0.5, 0.55));
+  // Mezcla cintura→tórax en el arco: hombre ≈0.75 (tórax ancho que baja recto), mujer ≈0.48 (se estrecha gradual).
+  const ribBlend = clamp01(0.4 + 0.35 * ((base.ribcage - 0.9) / 0.09) + 0.08 * (shape.ribcage ?? 0));
+  const ribRx = lerp(waistRx * (1 + 0.06 * fatX), P.chestW * 0.5, ribBlend);
   const ribRz = lerp(P.waistD * 0.49, P.chestD * 0.5, 0.6);
   // Contorno (relieve geométrico del anillo) más suave en cuerpos blandos
   const softK = 1 - 0.5 * clamp01(base.softness + (shape.softness ?? 0) * 0.6 - 0.15);
@@ -190,7 +191,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
 
   // ── Volúmenes blandos ──
   // Pecho masculino por grasa: sale de la grasa regional del pecho (patrón androide), no del total
-  let bustAmt = inp.feminine ? shape.bust : 0.45 * clamp01((rf.chest - 0.08) / 0.42);
+  let bustAmt = inp.feminine ? shape.bust : 0.38 * clamp01((rf.chest - 0.08) / 0.42);
   bustAmt *= 1 - 0.85 * child;
   const firm = shape.bustFirmness;
   const bust =
@@ -221,7 +222,11 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   // panza dos veces y en obesidad extrema salía un «estante» de 20 cm).
   // Perfil elipsoidal (más lleno que el lóbulo de campana): misma panza con algo menos de proyección.
   const bellyDepth = 0.85 * Math.min(P.waistD * (0.05 + 0.34 * bellyAmt), P.chestD * (0.04 + 0.3 * bellyAmt));
-  const creaseY = pelvisTopY + 0.004;
+  // Holgura del pliegue sobre la pretina: la columna se balancea respecto a la pelvis en reposo (medido HBD 4.1:
+  // |rot| ≤ 0.04 rad) y el borde inferior de la panza, a `reach` del eje, baja reach·θ. Con 4 mm fijos la panza de un
+  // cuerpo obeso (reach ≈ 0.2 m) asomaba 2–3 mm bajo el borde de la ropa interior al inclinarse de lado.
+  const bellyReach = Math.max(P.waistW * 0.5, P.waistD * 0.5 + bellyDepth);
+  const creaseY = pelvisTopY + 0.004 + 0.035 * bellyReach;
   // Redondeo del polo inferior sobre la pretina ≈ la proyección del vientre (cuarto de círculo)
   const creaseR = Math.min(0.12, Math.max(0.02, bellyDepth * 0.75 + 0.01));
   const belly =
@@ -238,7 +243,9 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           creaseY,
           creaseR,
           // Semiancho angular (rad desde el frente): con más grasa la panza rodea los costados («llantas»)
-          angW: 0.95 + 0.75 * bellyAmt,
+          // (máx. ≈80°: más allá la panza formaba una «llanta» que sobresalía por los costados; los flancos ya van en
+          // el ancho de la cintura)
+          angW: 0.95 + 0.45 * bellyAmt,
         }
       : null;
   // Mayores: los glúteos pierden volumen y se aplanan
@@ -642,12 +649,13 @@ export function torsoReliefAt(R: TorsoRelief, x: number, y: number, z: number, l
       const e = 0.011 * sizeK;
       const rh = R.rectHalf;
       const regionX = 1 - smoothstep(rh, rh + 1.6 * e, ax);
-      const regionY = smoothstep(0.17, 0.205, uy) * (1 - smoothstep(0.56, 0.63, uy));
+      // Tres filas sobre el ombligo (ombligo, mitad, arco costal); por encima termina bajo el borde costal
+      const regionY = smoothstep(0.17, 0.205, uy) * (1 - smoothstep(0.47, 0.53, uy));
       if (regionX > 0 && regionY > 0) {
         const blockX = smoothstep(0.004, 0.004 + e, ax) * (1 - smoothstep(rh - e, rh + 0.2 * e, ax));
         // Filas algo más altas hacia los lados (intersecciones inclinadas)
         const ut = uy - (0.12 * ax) / H;
-        const rows = [0.2, 0.29, 0.385, 0.475, 0.565];
+        const rows = [0.2, 0.29, 0.385, 0.48];
         const ey = (0.85 * e) / H;
         let blockY = 0;
         for (let i = 0; i < rows.length - 1; i++) {

@@ -14,6 +14,7 @@ import { gaitRunness } from './humanPlantedGait';
 import { resolveBodyDefinition, resolveBodyShape, resolveBodyTone } from './humanBodyShape';
 import { applyLimbRelief, type LimbKind } from './humanMuscleRelief';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
+import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
   buildTorsoAnatomy,
   densifyRings,
@@ -898,7 +899,11 @@ export function buildStylizedHumanRig(
 
   // HP2.3: edad facial (niño/adulto/mayor) aplicada UNA vez (calculada con la anatomía del tronco); escultor, boca,
   // ojos y orejas leen los mismos rasgos.
-  const faceCfg = ageAdjustedFace(profile.face, facialAge);
+  // HBD 4.1: la grasa facial regional (sexo, edad, patrón) rellena mejillas, mandíbula y mentón.
+  const faceCfg = faceWithBodyFat(
+    ageAdjustedFace(profile.face, facialAge),
+    regionalFat(bodyShape, isFem, facialAge.childness, facialAge.seniority).face
+  );
   const eyesCfg = ageAdjustedEyes(profile.eyes, facialAge);
   const ageLayout = faceAgeLayout(faceCfg);
 

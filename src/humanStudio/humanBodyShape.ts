@@ -169,9 +169,12 @@ export function bodyShapeMeasureMuls(
   const chestFat = r.chest * (1 - 0.5 * fem);
   const rib = shape.ribcage ?? 0;
   const rob = shape.robustness ?? 0;
+  // Saturación suave del tronco: con obesidad severa la cintura no puede seguir creciendo lineal (antes ×2 de ancho →
+  // «llanta»); real: perímetro ×1.6–1.7, con la profundidad creciendo más que el ancho. Sin efecto con poca grasa.
+  const sat = (x: number) => (x > 0 ? x / (1 + 0.4 * x) : x);
   return {
-    waistW: (1 + 1.1 * (0.6 * r.waist + 0.4 * r.flanks)) * (1 + 0.025 * rib),
-    waistD: 1 + 1.2 * (0.6 * r.abdomen + 0.25 * r.lowerAbdomen + 0.15 * r.back),
+    waistW: (1 + 1.1 * sat(0.6 * r.waist + 0.4 * r.flanks)) * (1 + 0.025 * rib),
+    waistD: 1 + 1.2 * sat(0.6 * r.abdomen + 0.25 * r.lowerAbdomen + 0.15 * r.back),
     chestW: (1 + 0.45 * chestFat) * (1 + 0.05 * rib) * (1 + 0.05 * rob),
     chestD: (1 + 0.75 * chestFat) * (1 + 0.04 * rib) * (1 + 0.04 * rob),
     pelvisW: (1 + 0.7 * r.hips) * (1 + 0.05 * rob),
@@ -232,13 +235,31 @@ function shapeToWeightMode(profile: ShapeProfile, look: HumanBodyShapeConfig, mu
 /** Aplica un preset (Partial) sobre la forma efectiva del perfil (en el modo peso también fija peso y % de grasa). */
 export function applyBodyShapePreset(profile: ShapeProfile, presetId: string): HumanBodyShapeConfig {
   const preset = BODY_SHAPE_PRESETS.find((p) => p.id === presetId);
+  if (!preset || preset.id === 'natural') return applyBodyLook(profile, {});
+  // Sin modo peso estos presets clásicos se combinan con la complexión (no fijan músculo: compatibilidad)
+  return applyBodyLook(profile, preset.shape, isWeightMode(profile) ? preset.muscle : undefined);
+}
+
+/**
+ * Aplica un ASPECTO (forma parcial + masa muscular relativa) sobre la forma por defecto del perfil. Sin modo peso el
+ * músculo se guarda en `shape.muscle` (si se pide); con peso + % de grasa se convierte en kg y % (la composición
+ * manda). Fuente común de los presets de forma y de los tipos de cuerpo por sexo (humanBodyPresets).
+ */
+export function applyBodyLook(profile: ShapeProfile, look: Partial<HumanBodyShapeConfig>, muscle?: number): HumanBodyShapeConfig {
   const base = defaultBodyShape(profile);
   const fem = isFeminineMesh(profile.body.baseMesh);
-  const s = preset && preset.id !== 'natural' ? { ...base, ...preset.shape } : { ...base };
+  const s: HumanBodyShapeConfig = { ...base, ...look };
+  delete s.weightKg;
+  delete s.bodyFatPercent;
   // En hombres el «busto» es solo el pecho por grasa (los presets no les ponen busto femenino)
-  if (!fem) s.bust = Math.min(base.bust, preset?.shape.bust ?? base.bust);
-  if (!isWeightMode(profile)) return s;
-  return shapeToWeightMode(profile, s, preset?.muscle ?? 1);
+  if (!fem) s.bust = Math.min(base.bust, look.bust ?? base.bust);
+  if (!isWeightMode(profile)) {
+    if (muscle !== undefined) s.muscle = clamp(muscle, 0.6, 1.7);
+    else delete s.muscle;
+    return s;
+  }
+  const { muscle: _m, ...rest } = s;
+  return shapeToWeightMode(profile, rest, muscle ?? 1);
 }
 
 /**
