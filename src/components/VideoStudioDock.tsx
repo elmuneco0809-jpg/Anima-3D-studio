@@ -100,6 +100,9 @@ export interface VideoStudioDockProps {
   isPlaying: boolean;
   isExporting: boolean;
   exportError: string | null;
+  /** INF3.0: la exportación se detuvo porque el audio obligatorio falló; permite elegir «Exportar sin audio». */
+  exportAudioBlocked?: boolean;
+  onExportWithoutAudio?: () => void;
   statusMessage: { type: 'success' | 'error'; text: string } | null;
   // Shared audio clip from Cara y voz
   audioLabel: string | null;
@@ -158,6 +161,8 @@ export default function VideoStudioDock({
   isPlaying,
   isExporting,
   exportError,
+  exportAudioBlocked = false,
+  onExportWithoutAudio,
   statusMessage,
   audioLabel,
   audioDuration,
@@ -442,6 +447,15 @@ export default function VideoStudioDock({
           >
             {exportError || statusMessage?.text}
           </p>
+        )}
+        {exportAudioBlocked && onExportWithoutAudio && !isExporting && (
+          <button
+            type="button"
+            onClick={onExportWithoutAudio}
+            className="w-full text-xs font-semibold px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+          >
+            Exportar sin audio (elección explícita; el video no tendrá sonido)
+          </button>
         )}
 
         {/* TAB 1: TOMAS (Plantillas + Mundo libre por toma + Contexto) */}

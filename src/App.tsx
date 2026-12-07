@@ -383,6 +383,7 @@ import {
   type VideoExportProgress,
   type VideoExportResult,
 } from './video/videoRecorder';
+import { UniversalExportError } from './export/universalExportEngine';
 import {
   addSceneObject,
   computeSpawnPositionInView,
@@ -1611,6 +1612,7 @@ export default function App() {
   const [videoIsExporting, setVideoIsExporting] = useState(false);
   const [videoExportProgress, setVideoExportProgress] = useState<VideoExportProgress | null>(null);
   const [videoExportError, setVideoExportError] = useState<string | null>(null);
+  const [videoExportAudioBlocked, setVideoExportAudioBlocked] = useState(false);
   const [videoExportResult, setVideoExportResult] = useState<VideoExportResult | null>(null);
   const [videoStatus, setVideoStatus] = useState<{
     type: 'success' | 'error';
@@ -4721,13 +4723,14 @@ export default function App() {
     videoExportAbortRef.current?.abort();
   }, []);
 
-  const handleStartVideoExport = useCallback(async () => {
+  const runVideoExport = useCallback(async (allowSilentExport: boolean) => {
     const bridge = videoBridgeRef.current;
     if (!bridge || videoIsExporting) return;
 
     setVideoPlaying(false);
     stopAudioPlayback(false);
     setVideoExportError(null);
+    setVideoExportAudioBlocked(false);
     setVideoStatus(null);
     setVideoIsExporting(true);
     setVideoExportProgress({
@@ -4752,6 +4755,7 @@ export default function App() {
           bridge.renderExportFrame(frame, videoProject.audio.syncLipSync, ctx, w, h),
         endViewportExport: () => bridge.endExport(),
         onProgress: (prog) => setVideoExportProgress(prog),
+        allowSilentExport,
       });
 
       setVideoExportResult((prev) => {
@@ -4765,7 +4769,14 @@ export default function App() {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'No se pudo exportar el video en este dispositivo.';
-      if (!message.toLowerCase().includes('cancelada')) {
+      if (
+        err instanceof UniversalExportError &&
+        (err.info.code === 'AUDIO_REQUIRED' || err.info.code === 'AUDIO_DECODE_FAILED')
+      ) {
+        // INF3.0 (#3): el audio es obligatorio; se ofrece exportar sin audio solo como elección explícita.
+        setVideoExportAudioBlocked(true);
+        setVideoExportError(message);
+      } else if (!message.toLowerCase().includes('cancelada')) {
         setVideoExportError(message);
       } else {
         setVideoStatus({ type: 'error', text: 'Exportación cancelada.' });
@@ -4776,6 +4787,8 @@ export default function App() {
       setVideoExportProgress(null);
     }
   }, [stopAudioPlayback, videoIsExporting, videoProject]);
+  const handleStartVideoExport = useCallback(() => void runVideoExport(false), [runVideoExport]);
+  const handleExportVideoWithoutAudio = useCallback(() => void runVideoExport(true), [runVideoExport]);
 
   const handleDownloadExportedVideo = useCallback(
     (res: VideoExportResult) => {
@@ -7146,6 +7159,8 @@ export default function App() {
           isPlaying: videoPlaying,
           isExporting: videoIsExporting,
           exportError: videoExportError,
+          exportAudioBlocked: videoExportAudioBlocked,
+          onExportWithoutAudio: handleExportVideoWithoutAudio,
           statusMessage: videoStatus,
           audioLabel,
           audioDuration,

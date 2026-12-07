@@ -882,6 +882,8 @@ export const Frecuencia404Viewport = forwardRef<
         graphicsProfile: propsRef.current.project.qualityProfile,
         segments,
         masterMix,
+        // INF3.0: producción con diálogo/música → audio obligatorio (sin video mudo silencioso)
+        requireAudio: true,
         webglCanvas: renderer.domElement,
         signal,
         onProgress,

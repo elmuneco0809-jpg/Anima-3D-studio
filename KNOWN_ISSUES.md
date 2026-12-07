@@ -7,17 +7,23 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | # | Hallazgo | Sev. | Estado | Evidencia / causa | Corrección propuesta |
 |---|---|---|---|---|---|
 | 1 | App.tsx desactiva workspaces cinematográficos al cambiar de área | 🔴 | CONFIRMADO | `handleSelectArea` pone todos en false si area≠'estudio' (≈l.5620) → desmonta y aborta exportación | Controlador único; retener workspace que exporta |
-| 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | POR VERIFICAR | `exportAbortRef.current?.abort()` (l.258) | Exportación en gestor central, no atada al ciclo de vida del componente |
-| 3 | Video Studio pierde audio obligatorio si `decodeAudioBlobToMasterMix` devuelve null | 🔴 | POR VERIFICAR | `videoRecorder.ts` l.108 (null en catch l.155–156 / sin AudioContext), uso l.192 | Error explícito si el proyecto exige audio; silencio solo por petición expresa |
-| 4 | Segmentos sin puntos de recuperación independientes | 🟠 | POR VERIFICAR | `buildAutoExportSegments` l.1877 | Segmentos codificados por separado + manifiesto, o limitación documentada |
-| 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | POR VERIFICAR | `exportUniversalVideo` l.1487 | Volcado incremental / límites de memoria |
-| 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | POR VERIFICAR | `setCompilingAudio(true)` l.266 / `(false)` l.272 | try/finally + ceder al hilo / caché |
-| 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 para Voz Viva y Plática | 🟠 | POR VERIFICAR | Frecuencia404Workspace | Descriptor de producción reutilizable |
-| 8 | `VideoEncoder.isConfigSupported` sin timeout efectivo | 🟠 | POR VERIFICAR | `detectUniversalExportCapabilities` l.285 | Envolver con `withTimeoutAndAbort` |
-| 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | POR VERIFICAR | App.tsx | Derivar de controlador único |
+| 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | CONFIRMADO | efecto de limpieza l.256–262 `exportAbortRef.current?.abort()`; mismo patrón en UltimoTren (l.150), SaltoMirador (l.158), AlgoAprendiendo (l.164), ElUltimoGolpe (l.246) | Trabajo en gestor central; el desmontaje no aborta si el workspace queda retenido |
+| 3 | Video Studio pierde audio obligatorio si `decodeAudioBlobToMasterMix` devuelve null | 🔴 | CORREGIDO (etapa 21a) | `videoRecorder.ts` l.155–156 `catch { return null }`; l.191–199: si `includeAudio && audioBlob` y falla → `masterMix=null` → `exportUniversalVideo` exporta mudo sin aviso. `UniversalExportRequest` no tiene noción de audio obligatorio | `requireAudio` en la petición (desde la config del proyecto) + error `AUDIO_REQUIRED`; silencio solo con `allowSilentFallback` explícito |
+| 4 | Segmentos sin puntos de recuperación independientes | 🟠 | CONFIRMADO | WebCodecs (l.870) y MediaRecorder (l.1320) recorren todos los segmentos en una sola sesión de codificador/muxer; un fallo pierde todo | Segmentos codificados aparte + manifiesto + ensamblado por paquetes, o limitación documentada |
+| 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CONFIRMADO | `videoPackets`/`audioPackets` (l.660–766) en `Uint8Array` hasta l.1068; el muxer construye el Blob final → pico ≈ 2× tamaño del video | Volcar paquetes a Blob por bloques durante la codificación (memoria gestionada por el navegador) |
+| 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | CORREGIDO (etapa 21a) | `ensureCompiledAudio` l.264–277: `renderFrecuencia404MasterAudio` síncrono; si lanza, `compilingAudio` queda en true y el estado nunca se limpia | try/finally + mensaje de error; caché por firma de proyecto |
+| 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CONFIRMADO | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
+| 8 | `VideoEncoder.isConfigSupported` sin timeout efectivo | 🟠 | CORREGIDO (etapa 21a) | sondeo de capacidades l.338 sí tiene 3 s; pero dentro de la exportación l.735 y l.741 se esperan sin timeout ni señal de cancelación | Envolver con `withTimeoutAndAbort` + señal |
+| 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | CONFIRMADO | l.6323 (barra) omite `saltoMiradorActive`, `filmotecaActive`, estudios de audio; l.5638 y l.6147 omiten `saltoMiradorActive` | Derivar de un controlador único (`isHeavyWorkspaceOpen`) |
 | 10 | Audio/Voice/Music Studio no desactivan todas las producciones | 🟡 | CONFIRMADO | sus `handleOpen*` no llaman `setUltimoTrenActive`/`setSaltoMiradorActive` | Controlador único |
-| 11 | Etiquetas antiguas de motor/revisión | ⚪ | POR VERIFICAR | — | Fuente única de versión |
-| 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CONFIRMADO (parcial) | App.tsx ≈l.1040 `fetch('/renders/imperio_romano_jabon_audio.mp3')` | `import.meta.env.BASE_URL` |
+| 11 | Etiquetas antiguas de motor/revisión | ⚪ | CONFIRMADO | `filmotecaCatalog.ts`: Plática «Human Presence 2.1 / V2.1» (actual HP2.2 r2). Las revisiones de El Último Golpe (Rev 01 / v1.0) son históricas y correctas | Etiquetas desde una fuente única (descriptor de producción) |
+| 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CONFIRMADO | 12 rutas `'/renders/…'`: App.tsx l.1040, FinishedProductionOverlay.tsx l.30/32, subtitles/demos.ts (5), narrative/laCiudadEp01.ts (4) | Helper `publicAssetUrl()` con `import.meta.env.BASE_URL` |
+
+## Hallazgos adicionales de la auditoría (INF3.0)
+| ID | Problema | Sev. | Estado | Notas |
+|---|---|---|---|---|
+| A-01 | El cleanup de Video Studio en App.tsx (l.1664–1671) depende de `[videoExportResult]`: aborta/revoca cada vez que cambia el resultado | ⚪ | CONFIRMADO | Inofensivo hoy (el resultado cambia al terminar), frágil |
+| A-02 | Salto al Mirador ausente en varias condiciones combinadas de App.tsx | 🟡 | CONFIRMADO | Síntoma del diseño de booleanos sueltos (#9/#10) |
 
 ## Human Presence 2.2 (limitaciones abiertas)
 | ID | Problema | Sev. | Estado | Notas |
@@ -32,6 +38,20 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | ID | Tema |
 |---|---|
 | D-01 | Estética: HP2.2 = «semirrealista animado» (decisión del usuario) vs. Memory 1.0 «estilizada low poly». Se mantiene lo implementado; no se rediseña en INF3.0 |
+
+## Notas de corrección (etapa 21a)
+- #3: `src/export/exportAudioPolicy.ts` (`evaluateExportAudioPolicy`, `hasUsableMasterMix`, `audioDecodeFailedError`);
+  `UniversalExportRequest.requireAudio/allowSilentExport`; códigos `AUDIO_REQUIRED`/`AUDIO_DECODE_FAILED`; el motor
+  decide antes de renderizar. Video Studio: decodificación fallida → error + botón «Exportar sin audio» explícito.
+  Las 5 producciones cinematográficas declaran `requireAudio: true` (El Último Golpe ya no convierte una mezcla vacía
+  en video mudo). Pendiente: botón explícito «Exportar sin audio» en los workspaces cinematográficos (irá al Centro
+  de Exportación, #24).
+- #6: `src/utils/singleFlight.ts` + `ensureCompiledAudio` con try/finally y mensaje de error.
+- #8: `ENCODER_CONFIG_PROBE_TIMEOUT_MS` (4 s) + señal de cancelación en los sondeos dentro de la exportación; el
+  tiempo agotado cae al siguiente backend (MediaRecorder).
+- Pruebas: `src/export/exportAudioPolicy.test.ts` (5). Suite 386/386.
+- A-03 (nuevo, 🟡): Subtitle Studio (`subtitles/exporter.ts` l.309–331) continúa sin audio si el AudioContext no
+  arranca, sin avisar. Pendiente de aplicar la misma política.
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).

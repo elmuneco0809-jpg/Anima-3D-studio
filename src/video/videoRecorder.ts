@@ -11,7 +11,9 @@ import type { RenderedMasterMix } from '../audio/audioMixer';
 import {
   exportUniversalVideo,
   selectBestMediaRecorderCodec,
+  UniversalExportError,
 } from '../export/universalExportEngine';
+import { audioDecodeFailedError } from '../export/exportAudioPolicy';
 import type { ExportAspectRatioId, ExportFpsOption, ExportResolutionId } from '../export/universalExportTypes';
 import {
   evaluateTimelineAtTime,
@@ -62,6 +64,8 @@ export interface ExportTimelineVideoOptions {
   ) => void;
   endViewportExport: () => void;
   onProgress?: (progress: VideoExportProgress) => void;
+  /** INF3.0: el usuario pidió explícitamente exportar sin audio aunque el proyecto incluya una pista. */
+  allowSilentExport?: boolean;
 }
 
 const CODEC_CANDIDATES: readonly SelectedVideoCodec[] = [
@@ -110,13 +114,13 @@ async function decodeAudioBlobToMasterMix(
   durationSec: number,
   volume: number,
   offsetSec: number
-): Promise<RenderedMasterMix | null> {
+): Promise<{ mix: RenderedMasterMix; error?: undefined } | { mix: null; error: string }> {
   const AudioCtx =
     typeof window !== 'undefined'
       ? window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       : undefined;
-  if (!AudioCtx) return null;
+  if (!AudioCtx) return { mix: null, error: 'este navegador no ofrece AudioContext' };
 
   let ctx: AudioContext | null = null;
   try {
@@ -144,15 +148,17 @@ async function decodeAudioBlobToMasterMix(
     }
 
     return {
-      left,
-      right,
-      sampleRate,
-      durationSec,
-      peakLevel: peak,
-      wavBlob: audioBlob,
+      mix: {
+        left,
+        right,
+        sampleRate,
+        durationSec,
+        peakLevel: peak,
+        wavBlob: audioBlob,
+      },
     };
-  } catch {
-    return null;
+  } catch (err) {
+    return { mix: null, error: err instanceof Error && err.message ? err.message : 'formato no reconocido' };
   } finally {
     if (ctx) {
       await ctx.close().catch(() => {});
@@ -177,6 +183,7 @@ export async function exportTimelineVideo(
     renderViewportFrame,
     endViewportExport,
     onProgress,
+    allowSilentExport = false,
   } = options;
 
   const totalSec = Math.max(0.5, getTotalTimelineDuration(project.shots));
@@ -187,14 +194,22 @@ export async function exportTimelineVideo(
   const aspectRatio: ExportAspectRatioId =
     project.aspectRatio === '9:16' ? '9:16' : '16:9';
 
+  // INF3.0 (#3): si el proyecto incluye una pista de audio, el audio es OBLIGATORIO. Un fallo de decodificación
+  // detiene la exportación con un error explícito (antes se exportaba mudo sin avisar).
+  const requireAudio = Boolean(project.audio.includeAudio && audioBlob);
   let masterMix: RenderedMasterMix | null = null;
-  if (project.audio.includeAudio && audioBlob) {
-    masterMix = await decodeAudioBlobToMasterMix(
+  if (requireAudio && audioBlob) {
+    const decoded = await decodeAudioBlobToMasterMix(
       audioBlob,
       totalSec,
       project.audio.volume,
       project.audio.audioOffsetSec
     );
+    if (decoded.mix) {
+      masterMix = decoded.mix;
+    } else if (!allowSilentExport) {
+      throw new UniversalExportError(audioDecodeFailedError(decoded.error));
+    }
   }
 
   let lastFrame: EvaluatedTimelineFrame = evaluateTimelineAtTime(project, 0);
@@ -208,6 +223,8 @@ export async function exportTimelineVideo(
     aspectRatio,
     fps: normalizedFps,
     masterMix,
+    requireAudio,
+    allowSilentExport,
     signal,
     beginExport: (w, h) => beginViewportExport(w, h),
     renderFrame: ({ timeSec, ctx, width: w, height: h }) => {

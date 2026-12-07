@@ -228,6 +228,13 @@ export interface UniversalExportRequest {
   segments?: UniversalExportSegmentSpec[];
   /** Synchronized stereo master audio mix (optional for silent visual demos) */
   masterMix?: RenderedMasterMix | null;
+  /**
+   * INF3.0: el proyecto exige audio (viene de su configuración). Si la mezcla falta, está vacía o es silencio,
+   * la exportación se detiene con `AUDIO_REQUIRED` (recuperable) en lugar de producir un video mudo.
+   */
+  requireAudio?: boolean;
+  /** INF3.0: el usuario pidió explícitamente exportar sin audio aunque el proyecto lo exija. */
+  allowSilentExport?: boolean;
   /** Optional subtitle cues metadata */
   subtitles?: readonly AudioSubtitleCueRef[];
   /** Optional cinema timeline events (acts/scenes/shots) */
@@ -286,6 +293,8 @@ export interface UniversalExportResult {
   storageWarning?: string | null;
   ffmpegConvertHint: string | null;
   segmentsCount: number;
+  /** INF3.0: exportado sin audio porque el usuario lo pidió expresamente (el proyecto exigía audio). */
+  silentByUserChoice?: boolean;
 }
 
 export interface ExportErrorInfo {
@@ -301,6 +310,8 @@ export interface ExportErrorInfo {
     | 'OUT_OF_MEMORY'
     | 'UNSUPPORTED_CODEC'
     | 'TAB_SUSPENDED'
+    | 'AUDIO_REQUIRED'
+    | 'AUDIO_DECODE_FAILED'
     | 'UNKNOWN';
   message: string;
   suggestedRetryPreset?: ExportModePresetId;

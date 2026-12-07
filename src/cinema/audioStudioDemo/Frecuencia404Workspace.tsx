@@ -41,6 +41,7 @@ import {
   revokeExportObjectUrl,
 } from '../../export/exportPersistence';
 import { UniversalExportError } from '../../export/universalExportEngine';
+import { createSingleFlight } from '../../utils/singleFlight';
 import { UniversalExportResultPanel } from '../../export/UniversalExportResultPanel';
 import {
   UNIVERSAL_EXPORT_PRESETS,
@@ -261,19 +262,32 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
     };
   }, [stopAudioPlayback]);
 
+  // INF3.0 (#6): una sola compilación en curso a la vez (las peticiones simultáneas comparten la misma promesa),
+  // y `compilingAudio` se limpia SIEMPRE (finally), también si la síntesis lanza un error.
+  const compileFlightRef = useRef(createSingleFlight<RenderedFrecuencia404Audio>());
   const ensureCompiledAudio = useCallback(async (): Promise<RenderedFrecuencia404Audio> => {
     if (renderedAudio && !audioDirty) return renderedAudio;
-    setCompilingAudio(true);
-    setStatusMessage('Compilando Voice 2.0 + Music 2.0 (5 fases) + SFX 2.0 + Audio Mixer 2.0…');
-    await new Promise((r) => window.setTimeout(r, 25));
-    const compiled = renderFrecuencia404MasterAudio(project);
-    setRenderedAudio(compiled);
-    setAudioDirty(false);
-    setCompilingAudio(false);
-    setStatusMessage(
-      `Mezcla lista (${compiled.masterMix.durationSec.toFixed(1)} s · ${compiled.subtitleCues.length} subtítulos · pico ${(compiled.masterMix.peakLevel * 100).toFixed(0)} %).`
-    );
-    return compiled;
+    return compileFlightRef.current.run(async () => {
+      setCompilingAudio(true);
+      setStatusMessage('Compilando Voice 2.0 + Music 2.0 (5 fases) + SFX 2.0 + Audio Mixer 2.0…');
+      try {
+        // Ceder un cuadro para que la UI muestre el estado antes de la síntesis (síncrona por diseño del diálogo)
+        await new Promise((r) => window.setTimeout(r, 25));
+        const compiled = renderFrecuencia404MasterAudio(project);
+        setRenderedAudio(compiled);
+        setAudioDirty(false);
+        setStatusMessage(
+          `Mezcla lista (${compiled.masterMix.durationSec.toFixed(1)} s · ${compiled.subtitleCues.length} subtítulos · pico ${(compiled.masterMix.peakLevel * 100).toFixed(0)} %).`
+        );
+        return compiled;
+      } catch (err) {
+        const detail = err instanceof Error && err.message ? err.message : 'error desconocido';
+        setStatusMessage(`No se pudo compilar el audio (${detail}). El proyecto no se modificó; puedes reintentar.`);
+        throw err;
+      } finally {
+        setCompilingAudio(false);
+      }
+    });
   }, [renderedAudio, audioDirty, project]);
 
   const startAudioAt = useCallback(
@@ -823,7 +837,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
                   </p>
                   <button
                     type="button"
-                    onClick={() => void ensureCompiledAudio()}
+                    onClick={() => void ensureCompiledAudio().catch(() => undefined)}
                     className="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold"
                   >
                     Recompilar mezcla

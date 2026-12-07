@@ -2,17 +2,22 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~5 % (memoria persistente lista; auditoría #20 en curso)
-- **Completado:** Persistent Development Memory 1.0 (CLAUDE.md, SESSION_HANDOFF.md, ARCHITECTURE.md,
-  KNOWN_ISSUES.md, CHANGELOG.md, ROADMAP.md, este bloque); git en la raíz (punto de recuperación 4164a09);
-  hallazgos #1 y #10 confirmados; #12 confirmado parcial.
-- **Pendiente:** #20 verificar #2–#9, #11, #12 → #21 exportación/audio → #22 navegación → #23 ANIMA →
-  #24 Centro de Exportación/Filmoteca/móvil/rutas → #25 pruebas reales/informe/ZIP (detalle en ROADMAP.md).
-- **Archivos modificados en esta etapa:** solo documentación (.md de la raíz) y `.gitignore`. Código sin cambios.
-- **Errores abiertos:** ver KNOWN_ISSUES.md (críticos: #1, #2, #3 si se confirman).
-- **Última prueba:** 381/381 tests, tsc OK (dic-06, HP2.2 r2). Sin cambios de código desde entonces.
-- **Siguiente acción exacta:** verificar #2/#6 en `src/cinema/audioStudioDemo/Frecuencia404Workspace.tsx`
-  (l.250–280) y #3 en `src/video/videoRecorder.ts` (l.100–200); ver SESSION_HANDOFF.md.
+- **Avance estimado INF3.0:** ~15 % (memoria persistente + auditoría completas; #21 en curso)
+- **Completado:** Memory 1.0; auditoría #20 (12/12 hallazgos CONFIRMADOS + A-01..A-03, ver KNOWN_ISSUES);
+  etapa 21a: audio obligatorio (#3), compilación F404 con finally/un solo vuelo (#6), timeout de sondeo (#8).
+- **Pendiente #21:** Universal Export Manager (trabajos centrales con persistencia), liberación de memoria,
+  paquetes fuera del heap (#5), segmentos recuperables (#4) o limitación documentada, A-03.
+  Luego #22 navegación → #23 ANIMA → #24 Centro de Exportación/Filmoteca/móvil/rutas → #25 pruebas reales/ZIP.
+- **Archivos modificados (21a):** `src/export/exportAudioPolicy.ts` (nuevo), `exportAudioPolicy.test.ts` (nuevo),
+  `src/utils/singleFlight.ts` (nuevo), `universalExportTypes.ts`, `universalExportEngine.ts`,
+  `src/video/videoRecorder.ts`, `src/App.tsx` (runVideoExport + «Exportar sin audio»),
+  `src/components/VideoStudioDock.tsx`, `Frecuencia404Workspace.tsx`, 5 `*Viewport.tsx` cinematográficos.
+- **Errores abiertos:** críticos #1, #2 (navegación aborta exportaciones) → #22.
+- **Última prueba:** tsc OK; suite 386/386 (dic-07, tras 21a).
+- **Siguiente acción exacta:** diseñar `src/export/universalExportManager.ts` (almacén de trabajos: id, proyecto,
+  producción, revisión, estado, resolución, orientación, FPS, formato pedido, códec real, progreso, cuadros,
+  tiempo, velocidad, ETA, cancelar, error, archivo, persistencia) que envuelva `exportUniversalVideo` sin duplicar
+  codificadores; luego conectar los 5 workspaces cinematográficos + Video Studio.
 
 ---
 # Historial (no borrar)

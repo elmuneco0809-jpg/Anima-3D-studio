@@ -615,7 +615,9 @@ export const ElUltimoGolpeViewport = forwardRef<
           fps,
           segments,
           webglCanvas: srcCanvas,
-          masterMix: masterMix.left.length > 0 ? masterMix : null,
+          masterMix,
+          // INF3.0: antes una mezcla vacía se convertía en video mudo sin aviso; ahora detiene con AUDIO_REQUIRED
+          requireAudio: true,
           renderFrame: async ({ timeSec: tSec, ctx, width: outW, height: outH }) => {
             const ev = renderAtTime.current(tSec);
 

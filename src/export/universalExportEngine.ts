@@ -17,6 +17,7 @@
 
 import type { RenderedMasterMix } from '../audio/audioMixer';
 import { EbmlWebmMuxer } from './ebmlWebmMuxer';
+import { evaluateExportAudioPolicy } from './exportAudioPolicy';
 import {
   saveExportToPersistentStoreDetailed,
   isRunningInsideIframe,
@@ -57,6 +58,9 @@ export class UniversalExportError extends Error {
  * Races an async operation against BOTH a hard timeout AND an optional AbortSignal,
  * guaranteeing that hung encoder/renderer/storage promises never stall an export forever.
  */
+/** INF3.0 (#8): tiempo máximo para `VideoEncoder/AudioEncoder.isConfigSupported` (algunos Safari no resuelven nunca). */
+export const ENCODER_CONFIG_PROBE_TIMEOUT_MS = 4000;
+
 export async function withTimeoutAndAbort<T>(
   operation: Promise<T>,
   timeoutMs: number,
@@ -732,13 +736,27 @@ async function runWebCodecsExport(params: {
     // Fallback H.264 profile if baseline 3.1 rejects >=1080p
     let chosenVideoCfg = videoConfig;
     if (isMp4 && typeof VideoEncoder.isConfigSupported === 'function') {
-      const check1 = await VideoEncoder.isConfigSupported(videoConfig);
+      // INF3.0 (#8): el sondeo dentro de la exportación también tiene tiempo límite y respeta la cancelación.
+      const probeConfig = (cfg: VideoEncoderConfig) =>
+        withTimeoutAndAbort(
+          Promise.resolve().then(() => VideoEncoder.isConfigSupported(cfg)),
+          ENCODER_CONFIG_PROBE_TIMEOUT_MS,
+          request.signal,
+          () =>
+            new UniversalExportError({
+              state: 'recoverable_error',
+              code: 'UNSUPPORTED_CODEC',
+              message: `El navegador no respondió al comprobar el códec ${cfg.codec} (más de ${ENCODER_CONFIG_PROBE_TIMEOUT_MS / 1000} s). Se intentará otro método de exportación.`,
+              suggestedFallbackBackend: 'mediarecorder',
+            })
+        );
+      const check1 = await probeConfig(videoConfig);
       if (!check1.supported) {
         const highCfg: VideoEncoderConfig & { avc?: { format: 'avc' | 'annexb' } } = {
           ...videoConfig,
           codec: 'avc1.4d002a',
         };
-        const check2 = await VideoEncoder.isConfigSupported(highCfg);
+        const check2 = await probeConfig(highCfg);
         if (check2.supported) {
           chosenVideoCfg = highCfg;
         }
@@ -1485,8 +1503,15 @@ async function runMediaRecorderExport(params: {
  * validates the real binary & playable video output, and persists it in IndexedDB.
  */
 export async function exportUniversalVideo(
-  request: UniversalExportRequest
+  originalRequest: UniversalExportRequest
 ): Promise<UniversalExportResult> {
+  // INF3.0: audio obligatorio — se decide ANTES de tocar el renderizador o los codificadores.
+  const audioVerdict = evaluateExportAudioPolicy(originalRequest);
+  if (!audioVerdict.ok) throw new UniversalExportError(audioVerdict.error);
+  const request: UniversalExportRequest = audioVerdict.silentByUserChoice
+    ? { ...originalRequest, masterMix: null }
+    : originalRequest;
+
   const caps = await detectUniversalExportCapabilities();
 
   const preset = request.mode
@@ -1505,7 +1530,7 @@ export async function exportUniversalVideo(
   const totalDurationSec = segments.reduce((sum, s) => sum + (s.endSec - s.startSec), 0);
   const totalFrames = Math.max(1, Math.ceil(totalDurationSec * fps));
 
-  const wantsAudio = Boolean(request.masterMix && request.masterMix.left.length > 0);
+  const wantsAudio = audioVerdict.wantsAudio;
   const backendChain = buildFallbackBackendChain(caps, request.preferredBackend, wantsAudio);
   let activeBackend: ExportBackendKind = backendChain[0]!;
 
@@ -1780,6 +1805,7 @@ export async function exportUniversalVideo(
       sizeBytes: rawOutput.blob.size,
       framesRendered: rawOutput.framesRendered,
       hasAudio: validation.audioTrackVerified || rawOutput.hasAudio,
+      silentByUserChoice: audioVerdict.silentByUserChoice,
       audioWarning: rawOutput.audioWarning,
       validation,
       persistedInIndexedDb: false,
