@@ -2,27 +2,20 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~55 %
-- **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; **22a controlador de
-  workspaces** (#1, #2, #9, #10, A-02 corregidos; exportación sobrevive al cambio de área — verificado en navegador);
-  **23 descriptores de producción + ANIMA por producción** (#7, #11); **24a** BASE_URL (#12) + Centro de
-  Exportación (panel de trabajos + indicador global), verificados en navegador.
-- **Pendiente:** #21 resto (memoria #5, segmentos #4 o limitación, Subtitle Studio/Narrativa al gestor, A-03);
-  #22 resto (Video Studio al cambiar de área; prueba móvil);
-  #24 Centro de Exportación (lista de trabajos del gestor, terminados con reproductor/descarga/compartir/borrar con
-  confirmación, historial, otras salidas, diagnóstico; «Exportar sin audio» explícito para producciones),
-  Filmoteca 2.0, móvil, BASE_URL (#12); #25 pruebas reales + informes + ZIP.
-- **Archivos modificados (22a):** `src/app/workspaceController.ts` (+test), `src/ui/RetainedWorkspaceSlot.tsx`,
-  `src/App.tsx` (estado único, shims, confirmaciones, ranuras), `src/workspaces/EstudioWorkspace.tsx`
-  (`isCinemaProductionActive`), `scripts/navQa/exportSurvivesNavigation.cjs`.
-- **Errores abiertos:** ninguno crítico conocido. Altos: #4, #5, #7.
-- **Última prueba:** tsc OK; suite 400/400; build OK; navegador: exportCenterCancel OK (dic-07, tras 24a).
-- **Siguiente acción exacta:** #21 memoria (#5): en `runWebCodecsExport` (`universalExportEngine.ts` ≈l.700–770)
-  volcar los paquetes `Uint8Array` a bloques `Blob` cada ~8 MB (memoria gestionada por el navegador) y que los
-  muxers lean de esos bloques; #4 documentar limitación de segmentos si no es viable. Después #25 (exportaciones
-  reales + ffprobe + tiempos + informes + ZIP) y capturas móviles (iPhone 11 vertical/horizontal).
-
-
+- **Avance estimado INF3.0:** ~62 %
+- **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; 22a controlador de
+  workspaces (#1, #2, #9, #10, A-02); 23 descriptores + ANIMA por producción (#7, #11); 24a BASE_URL (#12) + Centro
+  de Exportación; **21c memoria (#5) con `PacketSpool` + muxers sin copias + H-06 (AVCC corrupto) corregido**.
+- **Pendiente:** #21 resto (segmentos #4 o limitación documentada, Subtitle Studio/Narrativa al gestor, A-03);
+  #22 resto (Video Studio al cambiar de área; prueba móvil); #24 Filmoteca 2.0 + móvil (iPhone 11 vertical/
+  horizontal, Simple/Pro); #25 exportaciones reales + ffprobe + tiempos + informes + ZIP.
+- **Archivos modificados (21c):** `src/export/packetSpool.ts` (+test), `isoMp4Muxer.ts` (`PacketData`,
+  `isWellFormedAvcc`), `ebmlWebmMuxer.ts` (bloques/clústeres por trozos), `universalExportEngine.ts`
+  (`runWebCodecsExport`: spool + `dispose` en `finally`).
+- **Errores abiertos:** ninguno crítico conocido. Altos: #4.
+- **Última prueba:** tsc OK; suite 404/404; build OK (dic-07, tras 21c).
+- **Siguiente acción exacta:** #25 exportación real en navegador que pase por el spool (descargar el Blob y
+  `ffprobe`), luego #4 (decidir: limitación documentada), y el resto de #25 + móvil.
 
 ---
 # Historial (no borrar)

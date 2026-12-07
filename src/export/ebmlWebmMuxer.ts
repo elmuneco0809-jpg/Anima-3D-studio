@@ -9,6 +9,13 @@
  */
 
 import type { EncodedAudioPacket, EncodedVideoPacket } from './isoMp4Muxer';
+import { packetByteLength, type PacketData } from './packetSpool';
+
+/*
+ * INFRASTRUCTURE 3.0 (#5): antes cada paquete se copiaba 3 veces (SimpleBlock, cuerpo del Cluster y parte del
+ * Blob). Ahora bloques y clústeres son listas de trozos (cabeceras pequeñas + datos del paquete, que pueden ser
+ * `Blob` del PacketSpool) y el archivo final se ensambla sin copiar los datos de los paquetes.
+ */
 
 export interface EbmlWebmMuxerOptions {
   width: number;
@@ -113,7 +120,7 @@ interface PendingBlock {
   trackNumber: 1 | 2;
   timecodeMs: number;
   isKey: boolean;
-  data: Uint8Array;
+  data: PacketData;
 }
 
 export class EbmlWebmMuxer {
@@ -228,15 +235,22 @@ export class EbmlWebmMuxer {
     const tracks = ebmlEl([0x16, 0x54, 0xae, 0x6b], concat(trackEntries));
 
     // Group blocks into clusters (new cluster on video keyframes or every >= 5000ms)
-    const clusters: Uint8Array[] = [];
+    // Cada clúster/bloque es una lista de trozos; solo las cabeceras (pocos bytes) se crean aquí.
+    const clusterParts: PacketData[] = [];
+    let clustersByteLength = 0;
     let currentClusterTc = 0;
-    let currentClusterParts: Uint8Array[] = [];
+    let currentClusterParts: PacketData[] = [];
+    let currentClusterBodyLen = 0;
 
     const flushCluster = () => {
       if (currentClusterParts.length === 0) return;
-      const body = concat([ebmlUint([0xe7], currentClusterTc), ...currentClusterParts]);
-      clusters.push(ebmlEl([0x1f, 0x43, 0xb6, 0x75], body));
+      const tcEl = ebmlUint([0xe7], currentClusterTc);
+      const bodyLen = tcEl.byteLength + currentClusterBodyLen;
+      const head = concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75]), encodeVintSize(bodyLen)]);
+      clusterParts.push(head, tcEl, ...currentClusterParts);
+      clustersByteLength += head.byteLength + bodyLen;
       currentClusterParts = [];
+      currentClusterBodyLen = 0;
     };
 
     for (const blk of this.blocks) {
@@ -260,14 +274,17 @@ export class EbmlWebmMuxer {
       header[2] = relTc & 0xff;
       header[3] = blk.isKey ? 0x80 : 0x00;
 
-      const sb = ebmlEl([0xa3], concat([header, blk.data]));
-      currentClusterParts.push(sb);
+      // SimpleBlock = ID 0xA3 + tamaño + cabecera de 4 bytes + datos (sin concatenar los datos)
+      const dataLen = packetByteLength(blk.data);
+      const sbHead = concat([new Uint8Array([0xa3]), encodeVintSize(header.byteLength + dataLen), header]);
+      currentClusterParts.push(sbHead, blk.data);
+      currentClusterBodyLen += sbHead.byteLength + dataLen;
     }
     flushCluster();
 
     // Segment (ID 0x18 0x53 0x80 0x67)
     let segmentBodyLen = info.byteLength + tracks.byteLength;
-    for (const c of clusters) segmentBodyLen += c.byteLength;
+    segmentBodyLen += clustersByteLength;
     const segmentHeader = concat([new Uint8Array([0x18, 0x53, 0x80, 0x67]), encodeVintSize(segmentBodyLen)]);
 
     const blobParts: BlobPart[] = [
@@ -275,11 +292,7 @@ export class EbmlWebmMuxer {
       segmentHeader.buffer as ArrayBuffer,
       info.buffer as ArrayBuffer,
       tracks.buffer as ArrayBuffer,
-      ...clusters.map((c) => {
-        const copy = new Uint8Array(c.byteLength);
-        copy.set(c);
-        return copy.buffer as ArrayBuffer;
-      }),
+      ...clusterParts.map((c) => (c instanceof Uint8Array ? (c as Uint8Array<ArrayBuffer>) : c)),
     ];
 
     const codecStr = this.opts.videoCodec === 'V_VP9' ? 'vp9' : 'vp8';

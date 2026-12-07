@@ -22,7 +22,8 @@ import {
   saveExportToPersistentStoreDetailed,
   isRunningInsideIframe,
 } from './exportPersistence';
-import { IsoMp4Muxer } from './isoMp4Muxer';
+import { IsoMp4Muxer, ensureAvccFormat } from './isoMp4Muxer';
+import { PacketSpool, type SpooledPacketRef } from './packetSpool';
 import {
   EXPORT_STATE_LABELS,
   getExportPresetById,
@@ -661,14 +662,18 @@ async function runWebCodecsExport(params: {
   let avcDescription: Uint8Array | null = null;
   let aacDescription: Uint8Array | null = null;
 
+  // INFRASTRUCTURE 3.0 (#5): los paquetes comprimidos se vuelcan a bloques Blob (PacketSpool) en cuanto salen del
+  // codificador; aquí solo quedan referencias (bloque, desplazamiento, tamaño). Los muxers ensamblan el archivo
+  // con trozos de esos bloques sin copiarlos al heap. Se libera en `finally` (éxito, error o cancelación).
+  const spool = new PacketSpool();
   const videoPackets: {
-    data: Uint8Array;
+    ref: SpooledPacketRef;
     timestampUs: number;
     durationUs: number;
     isKey: boolean;
   }[] = [];
   const audioPackets: {
-    data: Uint8Array;
+    ref: SpooledPacketRef;
     timestampUs: number;
     durationUs: number;
   }[] = [];
@@ -704,7 +709,8 @@ async function runWebCodecsExport(params: {
         const buf = new Uint8Array(chunk.byteLength);
         chunk.copyTo(buf);
         videoPackets.push({
-          data: buf,
+          // MP4: el spool guarda el paquete ya en AVCC (el muxer no puede convertir un Blob).
+          ref: spool.add(isMp4 ? ensureAvccFormat(buf) : buf),
           timestampUs: chunk.timestamp,
           durationUs: chunk.duration ?? frameDurationUs,
           isKey: chunk.type === 'key',
@@ -782,7 +788,7 @@ async function runWebCodecsExport(params: {
           const buf = new Uint8Array(chunk.byteLength);
           chunk.copyTo(buf);
           audioPackets.push({
-            data: buf,
+            ref: spool.add(buf),
             timestampUs: chunk.timestamp,
             durationUs: chunk.duration ?? (isMp4 ? 21_333 : 20_000),
           });
@@ -1083,8 +1089,9 @@ async function runWebCodecsExport(params: {
               }
             : null,
       });
-      for (const vp of videoPackets) muxer.addVideoPacket(vp);
-      for (const ap of audioPackets) muxer.addAudioPacket(ap);
+      spool.flush();
+      for (const { ref, ...vp } of videoPackets) muxer.addVideoPacket({ ...vp, data: spool.resolve(ref) });
+      for (const { ref, ...ap } of audioPackets) muxer.addAudioPacket({ ...ap, data: spool.resolve(ref) });
       finalBlob = muxer.finalize();
       extension = 'mp4';
       mimeType = finalBlob.type || 'video/mp4';
@@ -1106,8 +1113,9 @@ async function runWebCodecsExport(params: {
               }
             : null,
       });
-      for (const vp of videoPackets) muxer.addVideoPacket(vp);
-      for (const ap of audioPackets) muxer.addAudioPacket(ap);
+      spool.flush();
+      for (const { ref, ...vp } of videoPackets) muxer.addVideoPacket({ ...vp, data: spool.resolve(ref) });
+      for (const { ref, ...ap } of audioPackets) muxer.addAudioPacket({ ...ap, data: spool.resolve(ref) });
       finalBlob = muxer.finalize();
       extension = 'webm';
       mimeType = finalBlob.type || 'video/webm';
@@ -1135,6 +1143,10 @@ async function runWebCodecsExport(params: {
       segmentsCount: segments.length,
     };
   } finally {
+    // El Blob final conserva solo los trozos que referencia; el spool suelta el resto (y todo si falló o se canceló).
+    spool.dispose();
+    videoPackets.length = 0;
+    audioPackets.length = 0;
     try {
       if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close();
     } catch {

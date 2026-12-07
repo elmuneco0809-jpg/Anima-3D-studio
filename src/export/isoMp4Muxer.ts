@@ -9,17 +9,22 @@
  * Nunca almacena fotogramas sin comprimir: solo recibe los paquetes ya comprimidos
  * emitidos por VideoEncoder / AudioEncoder y libera memoria inmediatamente.
  * Además permite ensamblar múltiples segmentos pre-codificados en un único MP4 continuo.
+ *
+ * INFRASTRUCTURE 3.0 (#5): `data` puede ser un `Blob` (trozo del `PacketSpool`): el MP4 final se ensambla con
+ * esos trozos sin copiarlos al heap. Un `Blob` de video DEBE llegar ya en formato AVCC (el motor lo convierte con
+ * `ensureAvccFormat` antes de volcarlo al spool).
  */
+import { packetByteLength, type PacketData } from './packetSpool';
 
 export interface EncodedVideoPacket {
-  data: Uint8Array;
+  data: PacketData;
   timestampUs: number;
   durationUs: number;
   isKey: boolean;
 }
 
 export interface EncodedAudioPacket {
-  data: Uint8Array;
+  data: PacketData;
   timestampUs: number;
   durationUs: number;
 }
@@ -94,14 +99,35 @@ function makeFullBox(type: string, version: number, flags: number, ...payloads: 
 }
 
 /**
+ * INFRASTRUCTURE 3.0: ¿el paquete ya es AVCC bien formado? (longitudes de 4 bytes que cubren el paquete EXACTO y
+ * cabeceras NAL válidas). Un AVCC cuya primera NAL mide 256–511 bytes empieza por `00 00 01 xx` y antes se
+ * confundía con un código de inicio Annex-B y se corrompía (tramas P pequeñas en escenas estáticas).
+ */
+export function isWellFormedAvcc(chunk: Uint8Array): boolean {
+  let off = 0;
+  let nalus = 0;
+  while (off + 4 <= chunk.byteLength) {
+    const n = ((chunk[off]! << 24) >>> 0) + (chunk[off + 1]! << 16) + (chunk[off + 2]! << 8) + chunk[off + 3]!;
+    if (n === 0 || off + 4 + n > chunk.byteLength) return false;
+    const header = chunk[off + 4]!;
+    // forbidden_zero_bit = 0 y nal_unit_type ≠ 0
+    if ((header & 0x80) !== 0 || (header & 0x1f) === 0) return false;
+    off += 4 + n;
+    nalus++;
+  }
+  return nalus > 0 && off === chunk.byteLength;
+}
+
+/**
  * Converts Annex-B H.264 NAL units (0x000001 / 0x00000001) to 4-byte length-prefixed AVCC
- * if a browser encoder emitted Annex-B instead of AVCC.
+ * if a browser encoder emitted Annex-B instead of AVCC. A well-formed AVCC packet is returned untouched.
  */
 export function ensureAvccFormat(chunk: Uint8Array): Uint8Array {
   if (chunk.byteLength < 5) return chunk;
   const isAnnexB4 = chunk[0] === 0 && chunk[1] === 0 && chunk[2] === 0 && chunk[3] === 1;
   const isAnnexB3 = chunk[0] === 0 && chunk[1] === 0 && chunk[2] === 1;
   if (!isAnnexB4 && !isAnnexB3) return chunk;
+  if (isWellFormedAvcc(chunk)) return chunk;
 
   const nalus: Uint8Array[] = [];
   let i = 0;
@@ -271,7 +297,7 @@ export class IsoMp4Muxer {
 
   public addVideoPacket(packet: EncodedVideoPacket): void {
     if (this.finalized) throw new Error('IsoMp4Muxer ya fue finalizado.');
-    const avcc = ensureAvccFormat(packet.data);
+    const avcc = packet.data instanceof Uint8Array ? ensureAvccFormat(packet.data) : packet.data;
     this.videoPackets.push({
       data: avcc,
       timestampUs: packet.timestampUs,
@@ -343,7 +369,7 @@ export class IsoMp4Muxer {
     );
 
     // Interleave sample bytes inside mdat payload (video packets then audio packets)
-    const mdatParts: Uint8Array[] = [];
+    const mdatParts: PacketData[] = [];
     const videoRelOffsets: number[] = [];
     const audioRelOffsets: number[] = [];
     let relCursor = 0;
@@ -351,12 +377,12 @@ export class IsoMp4Muxer {
     for (const vp of this.videoPackets) {
       videoRelOffsets.push(relCursor);
       mdatParts.push(vp.data);
-      relCursor += vp.data.byteLength;
+      relCursor += packetByteLength(vp.data);
     }
     for (const ap of this.audioPackets) {
       audioRelOffsets.push(relCursor);
       mdatParts.push(ap.data);
-      relCursor += ap.data.byteLength;
+      relCursor += packetByteLength(ap.data);
     }
 
     const buildMoov = (mdatPayloadBaseOffset: number): Uint8Array => {
@@ -420,7 +446,7 @@ export class IsoMp4Muxer {
         buildSttsBox(videoDeltas),
         buildStssBox(keyNums),
         buildStscSingleChunkPerSample(),
-        buildStszBox(this.videoPackets.map((p) => p.data.byteLength)),
+        buildStszBox(this.videoPackets.map((p) => packetByteLength(p.data))),
         buildStcoBox(videoRelOffsets.map((r) => mdatPayloadBaseOffset + r))
       );
 
@@ -477,7 +503,7 @@ export class IsoMp4Muxer {
         stsdA,
         buildSttsBox(audioDeltas),
         buildStscSingleChunkPerSample(),
-        buildStszBox(this.audioPackets.map((p) => p.data.byteLength)),
+        buildStszBox(this.audioPackets.map((p) => packetByteLength(p.data))),
         buildStcoBox(audioRelOffsets.map((r) => mdatPayloadBaseOffset + r))
       );
 
@@ -509,11 +535,8 @@ export class IsoMp4Muxer {
       ftyp.buffer as ArrayBuffer,
       moovFinal.buffer as ArrayBuffer,
       mdatHeader.buffer as ArrayBuffer,
-      ...mdatParts.map((u) => {
-        const copy = new Uint8Array(u.byteLength);
-        copy.set(u);
-        return copy.buffer as ArrayBuffer;
-      }),
+      // Blob (spool) → trozo referenciado sin copia. Uint8Array → vista exacta (sin bytes ajenos del buffer).
+      ...mdatParts.map((u) => (u instanceof Uint8Array ? (u as Uint8Array<ArrayBuffer>) : u)),
     ];
 
     return new Blob(blobParts, {

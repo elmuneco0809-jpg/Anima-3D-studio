@@ -10,7 +10,7 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | CORREGIDO (etapa 22a) | efecto de limpieza l.256–262 `exportAbortRef.current?.abort()`; mismo patrón en UltimoTren (l.150), SaltoMirador (l.158), AlgoAprendiendo (l.164), ElUltimoGolpe (l.246) | Trabajo en gestor central; el desmontaje no aborta si el workspace queda retenido |
 | 3 | Video Studio pierde audio obligatorio si `decodeAudioBlobToMasterMix` devuelve null | 🔴 | CORREGIDO (etapa 21a) | `videoRecorder.ts` l.155–156 `catch { return null }`; l.191–199: si `includeAudio && audioBlob` y falla → `masterMix=null` → `exportUniversalVideo` exporta mudo sin aviso. `UniversalExportRequest` no tiene noción de audio obligatorio | `requireAudio` en la petición (desde la config del proyecto) + error `AUDIO_REQUIRED`; silencio solo con `allowSilentFallback` explícito |
 | 4 | Segmentos sin puntos de recuperación independientes | 🟠 | CONFIRMADO | WebCodecs (l.870) y MediaRecorder (l.1320) recorren todos los segmentos en una sola sesión de codificador/muxer; un fallo pierde todo | Segmentos codificados aparte + manifiesto + ensamblado por paquetes, o limitación documentada |
-| 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CONFIRMADO | `videoPackets`/`audioPackets` (l.660–766) en `Uint8Array` hasta l.1068; el muxer construye el Blob final → pico ≈ 2× tamaño del video | Volcar paquetes a Blob por bloques durante la codificación (memoria gestionada por el navegador) |
+| 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CORREGIDO (etapa 21c) | Antes: `Uint8Array` en el heap hasta el final + el muxer WebM copiaba cada paquete 3 veces más | `PacketSpool` (bloques Blob de 4 MB) + muxers que ensamblan por trozos sin copiar; salida idéntica byte a byte |
 | 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | CORREGIDO (etapa 21a) | `ensureCompiledAudio` l.264–277: `renderFrecuencia404MasterAudio` síncrono; si lanza, `compilingAudio` queda en true y el estado nunca se limpia | try/finally + mensaje de error; caché por firma de proyecto |
 | 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CORREGIDO (etapa 23) | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
 | 8 | `VideoEncoder.isConfigSupported` sin timeout efectivo | 🟠 | CORREGIDO (etapa 21a) | sondeo de capacidades l.338 sí tiene 3 s; pero dentro de la exportación l.735 y l.741 se esperan sin timeout ni señal de cancelación | Envolver con `withTimeoutAndAbort` + señal |
@@ -88,6 +88,22 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   `ActiveExportIndicator` global (cualquier área). Prueba de navegador `scripts/navQa/exportCenterCancel.cjs`:
   Voz Viva → indicador visible → trabajo activo en Exportar (720p 16:9 24 fps, 14 %) → confirmación con % → estado
   `cancelled`, motivo «Cancelado por el usuario desde el Centro de Exportación» → ranura liberada; sin errores.
+
+## Notas de corrección (etapa 21c — memoria #5)
+- `src/export/packetSpool.ts`: los paquetes salen del codificador → `spool.add()`; al llegar a 4 MB se vuelcan a un
+  `Blob` (memoria gestionada por el navegador). En el heap de JS quedan solo referencias {bloque, desplazamiento,
+  tamaño} + ≤ 4 MB pendientes. `spool.dispose()` en `finally` (éxito, error, cancelación).
+- `isoMp4Muxer.ts` / `ebmlWebmMuxer.ts`: `data` admite `Uint8Array | Blob`; MP4 pasa los trozos al Blob final sin
+  la copia por paquete que hacía; WebM construye SimpleBlock/Cluster como listas de trozos (solo cabeceras nuevas)
+  → antes 3 copias por paquete, ahora 0.
+- Verificación: comparación contra los muxers de HEAD con 300 paquetes de video + 600 de audio (13,7 MB):
+  MP4 y WebM (con y sin audio) idénticos byte a byte tanto con `Uint8Array` como con `Blob`.
+  Tests nuevos: `src/export/packetSpool.test.ts` (4).
+- **H-06 (nuevo, corregido):** `ensureAvccFormat` tomaba por Annex-B cualquier paquete que empezara por
+  `00 00 01`; un paquete AVCC (el motor pide `avc.format = 'avc'`) cuya primera NAL mide 256–511 bytes empieza así y
+  se CORROMPÍA (tramas P pequeñas de escenas estáticas, MP4/H.264, sobre todo Safari). Ahora `isWellFormedAvcc`
+  comprueba que las longitudes cubren el paquete exacto con cabeceras NAL válidas antes de convertir. Lo detectó la
+  prueba de identidad de bytes (no se había visto antes porque Chromium sin GPU suele exportar WebM).
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).
