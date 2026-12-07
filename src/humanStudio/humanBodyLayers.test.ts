@@ -120,6 +120,10 @@ describe('HP2.3 cuerpo base + capas de ropa', () => {
       const skinHex = new THREE.Color(rig.profile.skin.skinColor).getHexString();
       const skin = new Map<string, number>();
       const cloth = new Map<string, number>();
+      // Altura del borde superior de la tela por columna angular: la piel POR ENCIMA del borde (la panza que cae
+      // sobre la pretina) no es intrusión aunque comparta la franja de 6 mm (HBD 4.1: falso positivo en obesidad).
+      const clothTop = new Map<number, number>();
+      const skinPts: [string, number, number, number][] = [];
       for (const parent of [rig.joints.pelvis, rig.joints.spine]) {
         for (const c of parent.children) {
           const m = c as THREE.Mesh;
@@ -131,12 +135,20 @@ describe('HP2.3 cuerpo base + capas de ropa', () => {
             if (v.y < -0.1 || v.y > 0.12) continue;
             // Centros de tapa (r ≈ 0) no son superficie: sin esto un tramo con solo el centro daba falsos cruces
             if (Math.hypot(v.x, v.z) < 0.03) continue;
-            const key = `${Math.round(Math.atan2(v.x, v.z) / 0.1)}|${Math.round(v.y / 0.006)}`;
+            const col = Math.round(Math.atan2(v.x, v.z) / 0.1);
+            const key = `${col}|${Math.round(v.y / 0.006)}`;
             const r = Math.hypot(v.x, v.z);
-            const map = isSkin ? skin : cloth;
-            map.set(key, Math.max(map.get(key) ?? 0, r));
+            if (isSkin) skinPts.push([key, col, v.y, r]);
+            else {
+              cloth.set(key, Math.max(cloth.get(key) ?? 0, r));
+              clothTop.set(col, Math.max(clothTop.get(col) ?? -Infinity, v.y));
+            }
           }
         }
+      }
+      for (const [key, col, y, r] of skinPts) {
+        if (y > (clothTop.get(col) ?? Infinity) + 0.0005) continue;
+        skin.set(key, Math.max(skin.get(key) ?? 0, r));
       }
       let compared = 0;
       let pokes = 0;

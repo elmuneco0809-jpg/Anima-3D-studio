@@ -11,8 +11,9 @@ import {
 } from './humanLimbAnatomy';
 import * as THREE from 'three';
 import { gaitRunness } from './humanPlantedGait';
-import { resolveBodyShape } from './humanBodyShape';
-import { computeBodyComposition } from './humanBodyComposition';
+import { resolveBodyDefinition, resolveBodyShape, resolveBodyTone } from './humanBodyShape';
+import { applyLimbRelief, type LimbKind } from './humanMuscleRelief';
+import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import {
   buildTorsoAnatomy,
   densifyRings,
@@ -134,6 +135,8 @@ export interface StylizedHumanRig {
   root: THREE.Group;
   profile: HumanCharacterProfile;
   proportions: HumanComputedProportions;
+  /** HBD 4.1: apertura mínima (rad) de cada brazo colgando para no atravesar cadera/vientre/muslos (humanArmClearance). */
+  readonly armClearance: ArmClearance;
   joints: {
     pelvis: THREE.Group;
     spine: THREE.Group;
@@ -245,6 +248,9 @@ export function buildStylizedHumanRig(
   const loftSubdiv = lod === 0 ? 2 : lod === 1 ? 1 : 0;
   const loft = (rings: readonly LoftRing[], radial = 14, capBottom = true, capTop = true) =>
     createLoftedMeshGeometry(rings, Math.round(radial * loftRadialMul), capBottom, capTop, loftSubdiv);
+  // HBD 4.1: extremidades con más segmentos radiales en LOD 0/1 (relieve de bíceps, tríceps, cuádriceps, femorales)
+  const limbRadial = lod === 2 ? 12 : 16;
+  const legRadial = lod === 2 ? 8 : 17;
 
   const disposableGeos: THREE.BufferGeometry[] = [];
   const disposableMats: THREE.Material[] = [];
@@ -372,15 +378,14 @@ export function buildStylizedHumanRig(
   // distribución, busto, glúteos, vientre). La piel visible y TODAS las prendas del tronco se generan desde ella con
   // su holgura (humanGarmentLayers); lo que una prenda tapa no se genera (máscara de vestuario → rendimiento móvil).
   const facialAge = resolveFacialAge(profile);
-  // Con peso + % de grasa (humanBodyComposition) el tono sale del músculo y la grasa reales, no de la complexión.
-  const bodyComp = computeBodyComposition(profile);
-  const limbTone = bodyComp
-    ? { tone: bodyComp.tone, softness: bodyComp.softness }
-    : limbToneFor(profile.body.complexion, {
-        feminine: isFem,
-        childness: facialAge.childness,
-        seniority: facialAge.seniority,
-      });
+  // Con peso + % de grasa (humanBodyComposition) o músculo explícito el tono sale del músculo y la grasa, no de la
+  // complexión (resolveBodyTone). HBD 4.1: relieve muscular (abdominales, pectorales, bíceps, cuádriceps…) según
+  // músculo y % de grasa: fuente única para tronco y extremidades.
+  const limbTone = resolveBodyTone(profile);
+  const bodyDef = resolveBodyDefinition(profile);
+  // Relieve de extremidad: masa (músculo/grasa) en todas las capas; surcos (separaciones) solo en piel y LOD 0/1.
+  const limbRelief = (geo: THREE.BufferGeometry, kind: LimbKind, side: number, len: number, R: number, mode: 'skin' | 'cloth', scale = 1) =>
+    applyLimbRelief(geo, kind, side, len, R, bodyDef, mode === 'skin' && lod < 2 ? 'skin' : 'cloth', scale);
   const bodyShape = resolveBodyShape(profile);
   const anat = buildTorsoAnatomy({
     props,
@@ -390,11 +395,14 @@ export function buildStylizedHumanRig(
     seniority: facialAge.seniority,
     tone: Math.min(1.3, limbTone.tone),
     pelvisH,
+    body: bodyDef,
   });
   const spineY = anat.spineY;
   const torsoAnat = anat;
-  const bodyStep = lod === 0 ? 0.011 : lod === 1 ? 0.018 : 0.032;
-  const bodyRadial = lod === 0 ? 44 : lod === 1 ? 30 : 18;
+  // HBD 4.1: algo más de densidad en LOD 0/1 para resolver caja torácica, abdominales y transiciones (sigue siendo
+  // low poly facetado); LOD 2 (multitudes/móvil) intacto.
+  const bodyStep = lod === 0 ? 0.0105 : lod === 1 ? 0.015 : 0.032;
+  const bodyRadial = lod === 0 ? 56 : lod === 1 ? 40 : 18;
   const bodyLoft = (rings: readonly LoftRing[], capBottom = true, capTop = true) =>
     createLoftedMeshGeometry(densifyRings(rings, bodyStep), bodyRadial, capBottom, capTop, 0);
   /** Mallas con pesos de tejido blando (reciben la física al final). */
@@ -565,7 +573,7 @@ export function buildStylizedHumanRig(
     !isOpenShirt && !wardrobeMask.isDress && !wardrobeMask.isUnderwear && !activeOutfit.accessories.belt && activeOutfit.bottomStyle !== 'falda';
   // HP2.3: capa superior generada desde el cuerpo (holgura, caída, puente sobre el busto) — humanGarmentLayers.
   // La piel bajo una prenda con sujeción (sostén, top) está recogida igual que la prenda: si no, asoma por la tela.
-  const skinSoft: SoftLayerOptions = { bridge: 0, drape: 0, gluteBridge: 0.3, support: upperLayer?.soft.support ?? 0 };
+  const skinSoft: SoftLayerOptions = { bridge: 0, drape: 0, gluteBridge: 0.3, support: upperLayer?.soft.support ?? 0, grooves: lod < 2 };
   // Prenda suelta por fuera: cae sobre la panza (no se mete en el pliegue del vientre); metida o ceñida, lo sigue.
   const upperSoft: SoftLayerOptions = upperLayer
     ? untuckedHem
@@ -1334,6 +1342,8 @@ export function buildStylizedHumanRig(
           10
         )
       );
+      // La manga sigue al deltoides/bíceps (misma masa que la piel → la holgura se conserva y el brazo no la atraviesa)
+      limbRelief(sleeveGeo, 'upperArm', side, uLen, props.upperArmR, upperMat === skinMat ? 'skin' : 'cloth');
       const sleeveMesh = new THREE.Mesh(sleeveGeo, upperMat);
       sleeveMesh.castShadow = castShadow;
       tagRegion(sleeveMesh, 'torso');
@@ -1365,7 +1375,9 @@ export function buildStylizedHumanRig(
     const armRings = upperArmRings(anat, props.upperArmR, props.forearmR, uLen);
     if (shortRatio < 0.98) {
       const bareTop = shortRatio <= 0.05 ? armRings[armRings.length - 1]!.y : -uLen * shortRatio + 0.02;
-      const bareUpper = new THREE.Mesh(trackGeo(loft(sliceLoftRings(armRings, -uLen, bareTop), 12)), skinMat);
+      const bareUpperGeo = trackGeo(loft(sliceLoftRings(armRings, -uLen, bareTop), limbRadial));
+      limbRelief(bareUpperGeo, 'upperArm', side, uLen, props.upperArmR, 'skin');
+      const bareUpper = new THREE.Mesh(bareUpperGeo, skinMat);
       bareUpper.castShadow = castShadow;
       tagRegion(bareUpper, 'torso');
       shoulder.add(bareUpper);
@@ -1380,7 +1392,8 @@ export function buildStylizedHumanRig(
     const fLen = props.forearmLen;
     // HP2.3: antebrazo anatómico (braquiorradial cerca del codo, muñeca ovalada); con manga larga, la tela lo envuelve.
     const foreRings = forearmRings(anat, props.forearmR, fLen);
-    const forearmGeo = trackGeo(loft(sleeveLength === 'long' ? hugRings(foreRings, 1.12, 0.85) : foreRings, 12));
+    const forearmGeo = trackGeo(loft(sleeveLength === 'long' ? hugRings(foreRings, 1.12, 0.85) : foreRings, limbRadial));
+    limbRelief(forearmGeo, 'forearm', side, fLen, props.forearmR, sleeveLength === 'long' ? 'cloth' : 'skin', sleeveLength === 'long' ? 0.6 : 1);
     // Casquete del codo: rellena el pliegue al flexionar (antes: hueco/arista entre brazo y antebrazo).
     const elbowCap = new THREE.Mesh(
       trackGeo(new THREE.SphereGeometry(props.forearmR * (sleeveLength === 'long' ? 1.1 : 0.97), lod === 0 ? 14 : 10, lod === 0 ? 10 : 7)),
@@ -1466,8 +1479,16 @@ export function buildStylizedHumanRig(
     });
     const sLen = props.shinLength;
     const sRings = shinRings(anat, props.calfR, sLen);
-    const addLegPart = (rings: LoftRing[], mat: THREE.Material, parent: THREE.Object3D, radial = segs) => {
-      const m = new THREE.Mesh(trackGeo(loft(rings, radial)), mat);
+    const addLegPart = (
+      rings: LoftRing[],
+      mat: THREE.Material,
+      parent: THREE.Object3D,
+      radial = legRadial,
+      relief?: { kind: LimbKind; len: number; R: number; mode: 'skin' | 'cloth'; scale?: number }
+    ) => {
+      const geo = trackGeo(loft(rings, radial));
+      if (relief) limbRelief(geo, relief.kind, side, relief.len, relief.R, relief.mode, relief.scale);
+      const m = new THREE.Mesh(geo, mat);
       m.castShadow = castShadow;
       m.receiveShadow = true;
       tagRegion(m, 'legs');
@@ -1504,16 +1525,28 @@ export function buildStylizedHumanRig(
         { y: torsoAnat.crotchY - pelvisH * 0.4, rx: props.thighR * 0.99 * thighRadiusScale, rz: props.thighR * 0.99 * thighRadiusScale },
         { y: 0.012, rx: props.thighR * 0.98 * thighRadiusScale, rz: props.thighR * 0.98 * thighRadiusScale },
       ];
-      addLegPart(wardrobeMask.hideThighsWithSkirt ? pantRings : meetPelvis(pantRings), thighMat, hip);
+      // HBD 4.1: el pantalón suelto insinúa algo del volumen muscular (sin marcar surcos)
+      addLegPart(wardrobeMask.hideThighsWithSkirt ? pantRings : meetPelvis(pantRings), thighMat, hip, legRadial, {
+        kind: 'thigh',
+        len: tLen,
+        R: props.thighR,
+        mode: thighMat === skinMat ? 'skin' : 'cloth',
+        scale: 0.35,
+      });
     } else if (hugLegs) {
       // Leggings: la licra sigue cuádriceps, vasto medial e isquiotibiales.
-      addLegPart(meetPelvis(hugRings(tRings, 1.025, 0.3)), bottomMat, hip);
+      addLegPart(meetPelvis(hugRings(tRings, 1.025, 0.3)), bottomMat, hip, legRadial, { kind: 'thigh', len: tLen, R: props.thighR, mode: 'cloth' });
     } else {
       // HP2.3: pierna descubierta anatómica + pernera del short solo en la parte cubierta.
       const cover = wardrobeMask.thighCover;
       // La pernera siempre termina por debajo de la entrepierna (si no, el muslo atravesaba el fondo de la prenda).
       const coverY = cover > 0.01 ? Math.min(-tLen * cover, torsoAnat.crotchY - pelvisH * 0.12) : -tLen * cover;
-      addLegPart(sliceLoftRings(tRings, -tLen, cover > 0.01 ? coverY + 0.006 : thighTop), skinMat, hip);
+      addLegPart(sliceLoftRings(tRings, -tLen, cover > 0.01 ? coverY + 0.006 : thighTop), skinMat, hip, legRadial, {
+        kind: 'thigh',
+        len: tLen,
+        R: props.thighR,
+        mode: 'skin',
+      });
       if (cover > 0.01) {
         // Ropa interior (salvo el short de los niños): pernera ceñida, sin vuelo.
         const snug = activeOutfit.bottomStyle === 'ropa_interior' && wardrobeMask.underwearKind !== 'nino';
@@ -1522,7 +1555,7 @@ export function buildStylizedHumanRig(
         const leg = meetPelvis(hugRings(sliceLoftRings(tRings, coverY, coverTop), snug ? 1.045 : cover < 0.5 ? 1.13 : 1.1, snug ? 0.15 : 0.9));
         // Dobladillo con algo de vuelo (la tela no se pega a la pierna).
         if (!snug) leg[0] = { ...leg[0]!, rx: leg[0]!.rx * 1.05, rz: leg[0]!.rz * 1.05 };
-        addLegPart(leg, bottomMat, hip);
+        addLegPart(leg, bottomMat, hip, legRadial, { kind: 'thigh', len: tLen, R: props.thighR, mode: 'cloth' });
       }
     }
 
@@ -1571,7 +1604,12 @@ export function buildStylizedHumanRig(
     }
 
     if (shinPantEnd > 0.01 && hugLegs) {
-      addLegPart(hugRings(sliceLoftRings(sRings, -shinPantEnd, sRings[sRings.length - 1]!.y), 1.03, 0.3), bottomMat, knee);
+      addLegPart(hugRings(sliceLoftRings(sRings, -shinPantEnd, sRings[sRings.length - 1]!.y), 1.03, 0.3), bottomMat, knee, legRadial, {
+        kind: 'shin',
+        len: sLen,
+        R: props.calfR,
+        mode: 'cloth',
+      });
     } else if (shinPantEnd > 0.01) {
       const shinPantGeo = trackGeo(
         loft(
@@ -1611,7 +1649,7 @@ export function buildStylizedHumanRig(
     if (shinPantEnd < sLen * 0.92) {
       // HP2.3: pierna anatómica (gemelos, tibia plana, Aquiles, maléolos) en la parte descubierta.
       const bareTop = shinPantEnd > 0.01 ? -shinPantEnd + 0.02 : sRings[sRings.length - 1]!.y;
-      addLegPart(sliceLoftRings(sRings, -sLen, bareTop), skinMat, knee, 12);
+      addLegPart(sliceLoftRings(sRings, -sLen, bareTop), skinMat, knee, lod === 2 ? 12 : 16, { kind: 'shin', len: sLen, R: props.calfR, mode: 'skin' });
     }
 
     const ankle = new THREE.Group();
@@ -1997,7 +2035,27 @@ export function buildStylizedHumanRig(
     rightLeg.ankle.rotation.set(0, 0, 0);
   };
 
+  // HBD 4.1: holgura de los brazos respecto al cuerpo vestido (se mide al final de la construcción, en pose neutra).
+  let armClear: ArmClearance = { left: 0, right: 0 };
+  const enforceArmClearance = () => {
+    for (const [arm, side, min] of [
+      [leftArm, 1, armClear.left],
+      [rightArm, -1, armClear.right],
+    ] as const) {
+      if (min <= 0) continue;
+      const r = arm.shoulder.rotation;
+      const out = side * r.z;
+      const v = clearedArmRoll(out, min, r.x, arm.elbow.rotation.x);
+      if (v !== out) r.z = side * v;
+    }
+  };
+
   const applyArmIKLayer = () => {
+    applyArmIKTargets();
+    enforceArmClearance();
+  };
+
+  const applyArmIKTargets = () => {
     const lw = activePerf.layerWeights;
     if (lw.arms < 0.02) return;
     if (leftArmIKTarget) {
@@ -2248,6 +2306,7 @@ export function buildStylizedHumanRig(
 
     // Smooth configurable pose transition blend
     finalizeSmoothTransitionIfActive(timeSec);
+    enforceArmClearance();
 
     // Layer 5: Articulated 5-finger hands with living micro-articulation during speech/idle
     if (lw.hands > 0.01) {
@@ -2604,6 +2663,7 @@ export function buildStylizedHumanRig(
 
     // Smooth blend weight safety
     void ease(sample.blend);
+    enforceArmClearance();
     applyExpressionsAndVisemes(timeSec);
     hairRig.updateSecondaryMotion(timeSec, vel, 0, 0.22);
   };
@@ -2673,6 +2733,7 @@ export function buildStylizedHumanRig(
       -Math.max(0.1, Math.abs(frame.rightArm.shoulderOut))
     );
     rightArm.elbow.rotation.set(-Math.abs(frame.rightArm.elbowFlex), 0, frame.rightArm.wristRoll * 0.4);
+    enforceArmClearance();
   };
 
   const setDisplayMode = (mode: HumanDisplayRenderMode) => {
@@ -2694,10 +2755,45 @@ export function buildStylizedHumanRig(
   // Silence unused warning for legacyConfig reference kept for diagnostics
   void legacyConfig;
 
+  // HBD 4.1: mide el contorno lateral del cuerpo vestido (pelvis, tronco, muslos, accesorios; sin brazos ni cabeza)
+  // y calcula la apertura mínima de cada brazo colgando.
+  {
+    // Se mide en pose neutra y se RESTAURA la pose con la que se construyó el rig (fase de reposo por personaje).
+    const saved: [THREE.Object3D, THREE.Vector3, THREE.Euler][] = [];
+    root.traverse((o) => {
+      if (!(o as THREE.Mesh).isMesh) saved.push([o, o.position.clone(), o.rotation.clone()]);
+    });
+    resetJointsToNeutral();
+    root.updateMatrixWorld(true);
+    const shoulderAt = (g: THREE.Object3D) => pelvis.worldToLocal(g.getWorldPosition(new THREE.Vector3()));
+    armClear = computeArmClearance({
+      bodyRoot: pelvis,
+      exclude: [leftArm.shoulder, rightArm.shoulder, neck],
+      shoulderL: shoulderAt(leftArm.shoulder),
+      shoulderR: shoulderAt(rightArm.shoulder),
+      upperLen: props.upperArmLen,
+      lowerLen: props.forearmLen,
+      handLen: 0.175 * props.handScale,
+      upperR: props.upperArmR * 1.12,
+      foreR: props.forearmR * 1.06,
+      handR: 0.02 * props.handScale,
+      restRoll: 0.16,
+      isSkin: (m) => m.material === skinMat,
+    });
+    for (const [o, pos, rot] of saved) {
+      o.position.copy(pos);
+      o.rotation.copy(rot);
+    }
+    root.updateMatrixWorld(true);
+  }
+
   return {
     root,
     profile,
     proportions: props,
+    get armClearance() {
+      return armClear;
+    },
     joints: {
       pelvis,
       spine,

@@ -20,6 +20,7 @@
 import type { HumanBodyShapeConfig, HumanCharacterProfile, HumanComputedProportions, HumanFatDistributionId } from './humanTypes';
 import { resolveFacialAge } from './humanFaceAge';
 import { buildTorsoAnatomy } from './humanTorsoAnatomy';
+import { bodyDefinitionFrom, limbReliefVolumeFactor, type BodyDefinition } from './humanMuscleRelief';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const clamp01 = (v: number) => clamp(v, 0, 1);
@@ -173,13 +174,21 @@ export function compositionShapeDeltas(
 
 /** Multiplicadores de anchura por músculo (sustituyen a los de la complexión cuando hay composición). */
 export function compositionMuscleMuls(comp: BodyComposition): { wMul: number; dMul: number; pelvisMul: number; limbMul: number } {
-  const m = clamp(comp.muscle, 0.65, 1.7);
+  return muscleMeasureMuls(comp.muscle);
+}
+
+/**
+ * Multiplicadores de anchos por masa muscular relativa (1 = referencia). HBD 4.1: el exponente de las extremidades
+ * baja (0.5 → 0.42) porque el relieve muscular (humanMuscleRelief) ya añade el volumen de bíceps, cuádriceps, etc.
+ */
+export function muscleMeasureMuls(muscle: number): { wMul: number; dMul: number; pelvisMul: number; limbMul: number } {
+  const m = clamp(muscle, 0.65, 1.7);
   return {
     wMul: Math.pow(m, 0.3),
     dMul: Math.pow(m, 0.35),
     // La pelvis es sobre todo hueso
     pelvisMul: Math.pow(m, 0.12),
-    limbMul: Math.pow(m, 0.5),
+    limbMul: Math.pow(m, 0.42),
   };
 }
 
@@ -190,7 +199,7 @@ export function compositionMuscleMuls(comp: BodyComposition): { wMul: number; dM
 export function estimateBodyVolumeL(
   P: HumanComputedProportions,
   shape: HumanBodyShapeConfig,
-  opts: { feminine: boolean; childness: number; seniority: number; tone: number }
+  opts: { feminine: boolean; childness: number; seniority: number; tone: number; def?: BodyDefinition }
 ): number {
   const pelvisH = Math.max(0.11, P.torsoH * 0.28);
   const anat = buildTorsoAnatomy({
@@ -214,11 +223,18 @@ export function estimateBodyVolumeL(
     l ? (n * Math.PI * l.rx * (l.up + l.down) * 0.5 * l.depth) / 3 : 0;
   v += lobe(anat.soft.bust, 2) + lobe(anat.soft.belly, 1) + lobe(anat.soft.glute, 2);
   const frustum = (L: number, r1: number, r2: number) => ((Math.PI * L) / 3) * (r1 * r1 + r1 * r2 + r2 * r2);
-  v += 2 * (frustum(P.thighLength, P.thighR * anat.thighGluteBulge, P.thighR * 0.62) + frustum(P.shinLength, P.calfR, P.calfR * 0.55));
-  v += 2 * (frustum(P.upperArmLen, P.upperArmR, P.upperArmR * 0.85) + frustum(P.forearmLen, P.forearmR, P.forearmR * 0.7));
+  // HBD 4.1: el relieve muscular/graso de las extremidades (humanMuscleRelief) también cuenta en el volumen
+  const rf = (k: 'thigh' | 'shin' | 'upperArm' | 'forearm') => (opts.def ? limbReliefVolumeFactor(k, opts.def) : 1);
+  v += 2 * (frustum(P.thighLength, P.thighR * anat.thighGluteBulge, P.thighR * 0.62) * rf('thigh') + frustum(P.shinLength, P.calfR, P.calfR * 0.55) * rf('shin'));
+  v += 2 * (frustum(P.upperArmLen, P.upperArmR, P.upperArmR * 0.85) * rf('upperArm') + frustum(P.forearmLen, P.forearmR, P.forearmR * 0.7) * rf('forearm'));
   v += ((4 / 3) * Math.PI * P.headW * P.headH * P.headD) / 8;
   v += Math.PI * P.neckR * P.neckR * P.neckH;
   return v * 1000;
+}
+
+/** Definición muscular visible de una composición (para el relieve y su volumen). */
+export function compositionDefinition(comp: BodyComposition, subject: CompositionSubject): BodyDefinition {
+  return bodyDefinitionFrom({ ...subject, muscle: comp.muscle, fatRatio: comp.fatRatio, bodyFatPercent: comp.bodyFatPercent });
 }
 
 /** Inversa de `shapeFatFromRatio`: grasa relativa (FMI/ref) que da un parámetro de forma. */

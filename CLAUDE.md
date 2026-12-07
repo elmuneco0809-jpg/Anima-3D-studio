@@ -31,6 +31,18 @@ estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
 - No eliminar cambios pendientes del usuario. No sobrescribir versiones funcionales sin punto de recuperación.
 
 ## Misión actual
+**HUMAN BODY DIVERSITY 4.1 (dic 2026, pedido del usuario):** cuerpos low poly estilizados semirrealistas, variados y
+armónicos (NO hiperrealismo, NO globos, NO solo inflar abdomen/pecho, NO distinguir sexos solo por el busto).
+Entregables: sistema corporal mejorado; bases `male_body_base_v3`/`female_body_base_v3`; grasa por sexo/edad (H:
+abdomen, cintura, pecho, cuello, espalda baja, cara · M: pecho, caderas, glúteos, muslos, abdomen bajo, brazos, cara);
+dimorfismo estructural; parámetros por categoría (proporciones · composición: grasa, músculo, definición, suavidad,
+robustez · forma local); presets por sexo (mujer_delgada … hombre_adulto_mayor, incl. gordita con curvas, curvy,
+baja/alta, compacta) y por edad (nino, adolescente, adulto_joven, adulto, adulto_mayor); compatibilidad con ropa,
+rig y animaciones (sentarse, caminar, correr, gestos, objetos); galería de validación (frente/perfil/3⁄4/espalda);
+informe técnico y limitaciones. Incluye el pedido previo: abdominales y separaciones según % de grasa, músculos que
+crecen (deltoides, bíceps, tríceps, cuádriceps, femorales, glúteos, gemelos), panza natural.
+
+### Misión previa (HP2.3)
 **HUMAN PRESENCE 2.3 (dic 2026, pedido del usuario tras INF3.0):** (1) quitar los peinados feos (mechones de picos)
 y dejar una biblioteca completa de peinados con el sistema «groomed»; (2) rostros variados por edad y forma (niños
 reales: cráneo grande, rasgos bajos, ojos grandes, nariz pequeña; adolescentes; mayores); (3) cuerpos más humanos

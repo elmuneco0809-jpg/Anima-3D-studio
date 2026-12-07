@@ -10,9 +10,14 @@
  */
 import type { HumanBodyShapeConfig, HumanCharacterProfile, HumanComplexionId, HumanFatDistributionId } from './humanTypes';
 import { resolveFacialAge } from './humanFaceAge';
+import { bodyDefinitionFrom, type BodyDefinition } from './humanMuscleRelief';
+import { regionalFat } from './humanFatDistribution';
+import { limbToneFor } from './humanLimbAnatomy';
 import {
   COMPLEXION_MUSCLE,
   composeBody,
+  compositionReference,
+  ratioFromShapeFat,
   compositionForShapeTarget,
   compositionShapeDeltas,
   compositionSubjectFor,
@@ -37,13 +42,22 @@ function isFeminineMesh(baseMesh: string): boolean {
   return /(_f$|^mujer|^nina|^adolescente_f|^adulto_mayor_f)/.test(baseMesh);
 }
 
+/**
+ * Complexión que cuenta para la forma: con peso + % de grasa o con masa muscular explícita (`shape.muscle`, HBD 4.1)
+ * la complexión ya no decide (la composición manda) y se mide todo desde la referencia «promedio».
+ */
+export function shapeComplexion(profile: ShapeProfile): HumanComplexionId {
+  const s = profile.body.shape;
+  return Number.isFinite(s?.weightKg) || Number.isFinite(s?.muscle) ? 'promedio' : profile.body.complexion;
+}
+
 /** Forma por defecto (sin `body.shape`): coherente con la complexión, el género y la edad. */
 export function defaultBodyShape(profile: ShapeProfile): HumanBodyShapeConfig {
   const fem = isFeminineMesh(profile.body.baseMesh);
   const age = resolveFacialAge(profile);
   const adult = 1 - age.childness;
   // Con peso + % de grasa (humanBodyComposition) la complexión no decide: la composición manda.
-  const c: HumanComplexionId = Number.isFinite(profile.body.shape?.weightKg) ? 'promedio' : profile.body.complexion;
+  const c = shapeComplexion(profile);
   const athletic = c === 'atletica' || c === 'musculosa';
   return {
     bodyFat: COMPLEXION_BASE_FAT[c] + 0.08 * age.seniority,
@@ -77,6 +91,18 @@ export function resolveBodyShapeBase(profile: ShapeProfile): HumanBodyShapeConfi
   };
   if (Number.isFinite(s.weightKg)) out.weightKg = s.weightKg;
   if (Number.isFinite(s.bodyFatPercent)) out.bodyFatPercent = s.bodyFatPercent;
+  // HBD 4.1: composición (sin peso) y forma local
+  const opt = (v: number | undefined, a: number, b: number) => (Number.isFinite(v) ? clamp(v as number, a, b) : undefined);
+  const extra = {
+    muscle: opt(s.muscle, 0.6, 1.7),
+    definitionBias: opt(s.definitionBias, -1, 1),
+    softness: opt(s.softness, 0, 1),
+    robustness: opt(s.robustness, -1, 1),
+    ribcage: opt(s.ribcage, -1, 1),
+    abdomen: opt(s.abdomen, -1, 1),
+    lowerAbdomen: opt(s.lowerAbdomen, -1, 1),
+  };
+  for (const [k, v] of Object.entries(extra)) if (v !== undefined) (out as unknown as Record<string, number>)[k] = v;
   return out;
 }
 
@@ -100,7 +126,7 @@ export function resolveBodyShape(profile: ShapeProfile): HumanBodyShapeConfig {
   };
 }
 
-/** Multiplicadores de medidas por la grasa respecto a la que ya trae la complexión. */
+/** Multiplicadores de medidas por la grasa (regional) respecto a la que ya trae la complexión, y por la forma local. */
 export interface BodyShapeMeasureMuls {
   waistW: number;
   waistD: number;
@@ -115,34 +141,50 @@ export interface BodyShapeMeasureMuls {
   neckR: number;
   /** Fracción de pierna (equilibrio torso↔piernas). */
   legFrac: number;
+  /** Estructura ósea (robustez): hombros, manos, pies. */
+  shoulder: number;
+  hand: number;
+  foot: number;
 }
 
-// Reparto de la grasa (calibrado con perímetros reales: mujer 60→90 kg ≈ cintura ×1.39, cadera ×1.24, muslo ×1.18,
-// brazo ×1.33). Antes la «pera» ponía casi todo en los muslos y una mujer de IMC 33 se veía de ~70 kg.
-const DIST: Record<HumanFatDistributionId, { waist: number; belly: number; hips: number; thigh: number; chest: number }> = {
-  manzana: { waist: 1.25, belly: 1.6, hips: 0.45, thigh: 0.35, chest: 0.45 },
-  uniforme: { waist: 1.05, belly: 1.2, hips: 0.7, thigh: 0.5, chest: 0.4 },
-  pera: { waist: 0.85, belly: 0.95, hips: 0.95, thigh: 0.6, chest: 0.3 },
-};
+export interface MeasureSubject {
+  feminine: boolean;
+  childness: number;
+  seniority: number;
+}
 
-export function bodyShapeMeasureMuls(shape: HumanBodyShapeConfig, complexion: HumanComplexionId): BodyShapeMeasureMuls {
-  const fd = shape.bodyFat - COMPLEXION_BASE_FAT[complexion];
-  const k = DIST[shape.fatDistribution];
-  // La grasa crece más que linealmente con el sobrepeso (el abdomen y los muslos ganan volumen rápido)
-  const g = fd > 0 ? fd + 0.6 * fd * fd : fd * 0.6;
+/**
+ * HBD 4.1: la grasa se reparte por REGIONES según sexo, edad y patrón (humanFatDistribution): en hombres sobre todo
+ * abdomen, cintura, pecho y cuello; en mujeres caderas, glúteos, muslos, abdomen bajo y brazos. Calibrado con
+ * perímetros reales (mujer 60→90 kg ≈ cintura ×1.39, cadera ×1.24, muslo ×1.18, brazo ×1.33). El pecho femenino por
+ * grasa va al busto (volumen blando), no al ancho del tórax.
+ */
+export function bodyShapeMeasureMuls(
+  shape: HumanBodyShapeConfig,
+  complexion: HumanComplexionId,
+  subject: MeasureSubject = { feminine: false, childness: 0, seniority: 0 }
+): BodyShapeMeasureMuls {
+  const r = regionalFat(shape, subject.feminine, subject.childness, subject.seniority, COMPLEXION_BASE_FAT[complexion]);
+  const fem = subject.feminine ? 1 : 0;
+  const chestFat = r.chest * (1 - 0.5 * fem);
+  const rib = shape.ribcage ?? 0;
+  const rob = shape.robustness ?? 0;
   return {
-    waistW: 1 + k.waist * g,
-    waistD: 1 + k.belly * g,
-    chestW: 1 + k.chest * 0.6 * g,
-    chestD: 1 + k.chest * g,
-    pelvisW: 1 + k.hips * 0.7 * g,
-    pelvisD: 1 + k.hips * 0.55 * g,
-    thighR: 1 + k.thigh * 0.85 * g,
-    calfR: 1 + 0.32 * g,
-    upperArmR: 1 + 0.62 * g,
-    forearmR: 1 + 0.32 * g,
-    neckR: 1 + 0.3 * g,
+    waistW: (1 + 1.1 * (0.6 * r.waist + 0.4 * r.flanks)) * (1 + 0.025 * rib),
+    waistD: 1 + 1.2 * (0.6 * r.abdomen + 0.25 * r.lowerAbdomen + 0.15 * r.back),
+    chestW: (1 + 0.45 * chestFat) * (1 + 0.05 * rib) * (1 + 0.05 * rob),
+    chestD: (1 + 0.75 * chestFat) * (1 + 0.04 * rib) * (1 + 0.04 * rob),
+    pelvisW: (1 + 0.7 * r.hips) * (1 + 0.05 * rob),
+    pelvisD: 1 + 0.35 * r.hips + 0.25 * r.glutes,
+    thighR: 1 + 0.6 * r.thighs,
+    calfR: 1 + 0.9 * r.calves,
+    upperArmR: 1 + 0.85 * r.arms,
+    forearmR: (1 + 0.43 * r.arms) * (1 + 0.05 * rob),
+    neckR: (1 + 0.6 * r.neck) * (1 + 0.07 * rob),
     legFrac: 1 - 0.085 * shape.torsoLegBalance,
+    shoulder: 1 + 0.07 * rob,
+    hand: 1 + 0.06 * rob,
+    foot: 1 + 0.04 * rob,
   };
 }
 
@@ -215,4 +257,52 @@ export function disableBodyComposition(profile: ShapeProfile): HumanBodyShapeCon
   const eff = resolveBodyShape(profile);
   const { weightKg: _w, bodyFatPercent: _b, ...rest } = eff;
   return rest;
+}
+
+/**
+ * Músculo, grasa y definición visibles del perfil (fuente única para el relieve muscular de torso y extremidades).
+ * Con peso + % de grasa sale de la composición; sin él, de la complexión (músculo) y de la grasa de la forma.
+ */
+export function resolveBodyDefinition(profile: ShapeProfile): BodyDefinition {
+  const subject = compositionSubjectFor(profile);
+  const shape = resolveBodyShape(profile);
+  // Sesgo de definición: cada unidad equivale a ~6 puntos de % de grasa en los umbrales de definición/abdominales
+  const bias = 6 * (shape.definitionBias ?? 0);
+  const comp = computeBodyComposition(profile);
+  if (comp) {
+    return bodyDefinitionFrom({ ...subject, muscle: comp.muscle, fatRatio: comp.fatRatio, bodyFatPercent: comp.bodyFatPercent - bias });
+  }
+  const ref = compositionReference(subject);
+  const muscle = shapeMuscle(profile);
+  const fatRatio = ratioFromShapeFat(shape.bodyFat);
+  const fmi = fatRatio * ref.fmi;
+  const ffmi = muscle * ref.ffmi;
+  return bodyDefinitionFrom({ ...subject, muscle, fatRatio, bodyFatPercent: (100 * fmi) / (fmi + ffmi) - bias });
+}
+
+/** Masa muscular relativa sin modo peso: la explícita (`shape.muscle`) o la que implica la complexión. */
+export function shapeMuscle(profile: ShapeProfile): number {
+  const m = profile.body.shape?.muscle;
+  return Number.isFinite(m) ? clamp(m as number, 0.6, 1.7) : (COMPLEXION_MUSCLE[profile.body.complexion] ?? 1);
+}
+
+/**
+ * Tono y suavidad de brazos/piernas (fuente única para el constructor): de la composición real con peso; de la
+ * composición «virtual» (grasa de forma + `shape.muscle`) si hay músculo explícito; si no, de la complexión. La
+ * suavidad explícita (`shape.softness`) manda sobre la derivada.
+ */
+export function resolveBodyTone(profile: ShapeProfile): { tone: number; softness: number } {
+  const subject = compositionSubjectFor(profile);
+  const s = profile.body.shape;
+  let out: { tone: number; softness: number };
+  const comp = computeBodyComposition(profile);
+  if (comp) out = { tone: comp.tone, softness: comp.softness };
+  else if (Number.isFinite(s?.muscle)) {
+    const shape = resolveBodyShape(profile);
+    const t = compositionForShapeTarget(subject, shape.bodyFat, shapeMuscle(profile));
+    const c = composeBody(subject, t.weightKg, t.bodyFatPercent);
+    out = { tone: c.tone, softness: c.softness };
+  } else out = limbToneFor(profile.body.complexion, subject);
+  if (Number.isFinite(s?.softness)) out = { ...out, softness: clamp(s!.softness as number, 0, 1) };
+  return out;
 }

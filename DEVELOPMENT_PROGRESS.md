@@ -1,6 +1,27 @@
 # DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
 
 ## Estado actual (actualizar en cada etapa)
+- **HBD 4.1 en curso (2026-12-07):** ver CLAUDE.md. Punto de recuperación: a5e0eed. Archivos: NUEVOS
+  `humanMuscleRelief.ts` (relieve de extremidades + BodyDefinition), `humanFatDistribution.ts` (grasa regional por
+  sexo/edad), `humanBodyBases.ts` (bases v3), `humanBodyPresets.ts` (presets por sexo/edad); MODIFICADOS
+  `humanTorsoAnatomy.ts` (panza elipsoidal radial, relieve del tronco, caja torácica), `humanBodyShape.ts`,
+  `humanPresets.ts` (proporciones desde las bases), `StylizedHumanBuilder.ts` (relieve, densidad), Human Studio (UI).
+  - **Etapa 1 hecha (verificada, tsc OK, 447/447):** bases v3 (`resolveBodyBase(fem, childness, seniority)`: torso,
+    tórax, cintura, pelvis, hombros, cuello, muslo, brazo, pierna, caja torácica, definición de cintura, borrado de
+    cintura por grasa H 0.6 / M 0.3, trocánter, vientre infantil/senil); grasa regional en
+    `bodyShapeMeasureMuls(shape, complexion, {feminine, childness, seniority})` y en la anatomía (vientre = abdomen +
+    abdomen bajo; en mujeres el vientre se centra más abajo; flancos, espalda baja, pecho masculino, glúteos de
+    mayores); arco costal (anillo nuevo en T(0.31)); `shape.muscle` sin modo peso (`muscleMeasureMuls`,
+    `resolveBodyTone`), `definitionBias` (±6 puntos de % en los umbrales), robustez (hombros, tórax, pelvis, cuello,
+    manos, pies), `ribcage`, `abdomen`, `lowerAbdomen`. Relieve conectado: tronco (`body: resolveBodyDefinition`,
+    pectorales/dorsales/erectores/trapecio + abdominales en BLOQUES que solo hunden la piel, surcos ≥1 cm) y
+    extremidades (`applyLimbRelief` en piel, mangas, leggings, shorts; pantalón suelto 0.35 sin surcos). Densidad:
+    tronco LOD0 56 radial (antes 44), LOD1 40 (30) y paso 0.015 (0.018); extremidades 27/21 radial. Volumen: la
+    calibración cuenta el relieve (`limbReliefVolumeFactor`). NUEVO `humanArmClearance.ts`: contorno lateral medido
+    (piel sin atravesar + 1.2 cm; ropa cede 1.2 cm) → apertura mínima de cada brazo colgando, aplicada al final de
+    TODAS las capas de pose (`enforceArmClearance`); cuerpos delgados sin cambio (0.09–0.15 < reposo 0.16), obesidad
+    0.22–0.38 rad (antes la mano atravesaba la cadera). Prueba de capas: la piel por ENCIMA del borde de la pretina
+    (panza sobre el bóxer) ya no cuenta como intrusión (falso positivo de las franjas de 6 mm, verificado con sonda).
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

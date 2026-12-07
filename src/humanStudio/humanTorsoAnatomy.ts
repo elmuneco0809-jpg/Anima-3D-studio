@@ -16,6 +16,9 @@ import type { LoftRing } from './humanGeometry';
 import { subdivideLoftRings } from './humanGeometry';
 import type { HumanBodyShapeConfig, HumanComputedProportions } from './humanTypes';
 import { sliceLoftRings } from './humanLimbAnatomy';
+import type { BodyDefinition } from './humanMuscleRelief';
+import { resolveBodyBase } from './humanBodyBases';
+import { regionalFat } from './humanFatDistribution';
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smoothstep = (a: number, b: number, x: number) => {
@@ -36,6 +39,21 @@ export interface TorsoAnatomyInput {
   tone: number;
   /** Altura de la pieza de pelvis del esqueleto. */
   pelvisH: number;
+  /** Músculo/grasa/definición visibles (humanMuscleRelief): abdominales, pectorales, dorsales… Sin él: liso. */
+  body?: BodyDefinition;
+}
+
+/** Relieve muscular del tronco (espacio de pelvis). */
+export interface TorsoRelief {
+  def: BodyDefinition;
+  spineY: number;
+  torsoH: number;
+  pelvisTopY: number;
+  waistRx: number;
+  chestRx: number;
+  neckR: number;
+  /** Semiancho del recto abdominal. */
+  rectHalf: number;
 }
 
 interface Lobe {
@@ -55,7 +73,7 @@ export interface SoftTissueField {
    * (la prenda inferior queda bajo la panza) y encima se redondea en `creaseR`: la panza descansa SOBRE la pretina en
    * vez de arrastrar la tela hacia fuera (antes, en cuerpos obesos el bóxer formaba una «rampa» bajo el abdomen).
    */
-  belly: (Lobe & { sag: number; creaseY: number; creaseR: number }) | null;
+  belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number }) | null;
   glute: (Lobe & { lift: number }) | null;
 }
 
@@ -68,6 +86,8 @@ export interface TorsoAnatomy {
   /** Origen de la columna en espacio de pelvis. */
   spineY: number;
   soft: SoftTissueField;
+  /** Relieve muscular (abdominales, pectorales, dorsales…); null sin definición corporal. */
+  relief: TorsoRelief | null;
   /** Cantidades 0..1 de cada volumen (para la física de tejido blando). */
   amounts: { bust: number; belly: number; glute: number };
   /** Multiplicador de la parte trasera alta del muslo (el glúteo continúa bajo la entrepierna). */
@@ -86,10 +106,21 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   const crotchY = -pelvisH * 0.5;
   const pelvisTopY = pelvisH * 0.54;
   const fatX = Math.max(0, fat - 0.3);
-  const loveHandles = 1 + 0.16 * fatX;
-  // Definición de cintura: niños y personas con más grasa tienen el talle más recto
-  const waistDef = (1 - 0.6 * child) * (1 - 0.5 * clamp01(fatX / 0.6));
+  // HBD 4.1: base anatómica v3 (sexo + edad) y grasa REGIONAL (abdomen, abdomen bajo, flancos, espalda, pecho…)
+  const base = resolveBodyBase(inp.feminine, child, senior);
+  const rf = regionalFat(shape, inp.feminine, child, senior);
+  const loveHandles = 1 + 0.12 * Math.max(0, rf.flanks);
+  // Definición de cintura: la mujer la marca más y la grasa la borra menos (base.waistFatLoss); niños y mayores
+  // tienen el talle más recto (lo trae la base por edad).
+  const waistDef = clamp01(base.waistDefinition) * (1 - base.waistFatLoss * clamp01(fatX / 0.6));
   const waistRx = lerp((P.chestW * 0.5 + P.pelvisW * 0.49) * 0.5, P.waistW * 0.5, waistDef);
+  // Arco costal: la caja torácica se estrecha hacia la cintura (más en mujeres); nunca más estrecha que la cintura
+  // (con mucha grasa abdominal la cintura supera al tórax y el arco solo la acompaña).
+  const ribK = base.ribcage * (1 + 0.04 * (shape.ribcage ?? 0));
+  const ribRx = Math.max(P.chestW * 0.5 * ribK, lerp(waistRx * (1 + 0.06 * fatX), P.chestW * 0.5, 0.55));
+  const ribRz = lerp(P.waistD * 0.49, P.chestD * 0.5, 0.6);
+  // Contorno (relieve geométrico del anillo) más suave en cuerpos blandos
+  const softK = 1 - 0.5 * clamp01(base.softness + (shape.softness ?? 0) * 0.6 - 0.15);
 
   // A la altura de la entrepierna la cadera ES el muslo: el anillo abarca el lado externo de los muslos (antes era más
   // estrecho y el muslo asomaba por los costados) y por delante no sobresale del muslo (sin «repisa» de pañal).
@@ -120,7 +151,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     // Trocánter (cadera más ancha); en mujeres la cadera sigue ancha más arriba
     {
       y: -pelvisH * 0.08,
-      rx: Math.max(P.pelvisW * (0.505 + 0.012 * f), thighOuter(1.14)),
+      rx: Math.max(P.pelvisW * (0.505 + 0.6 * base.hipShelf), thighOuter(1.14)),
       rz: P.pelvisD * 0.5,
       offsetZ: -P.pelvisD * 0.015,
       planarity: 0.9,
@@ -132,11 +163,14 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       y: T(0.2),
       rx: waistRx * (1 + 0.06 * fatX),
       rz: P.waistD * 0.49,
-      backScale: 1 - 0.03 * f,
+      // Espalda baja: rollo de grasa lumbar (más en hombres y mayores)
+      backScale: 1 - 0.03 * f + 0.08 * Math.max(0, rf.back),
       planarity: 0.88,
-      torsoContour: 0.25 * tone * (1 - fatX),
+      torsoContour: 0.25 * tone * (1 - fatX) * softK,
     },
-    { y: T(0.42), rx: P.chestW * 0.5, rz: P.chestD * 0.5, backScale: 1 + 0.04 * fatX, planarity: 0.86, torsoContour: 0.45 * (1 - fatX * 0.8) },
+    // Arco costal (borde inferior de la caja torácica): separa tórax y abdomen
+    { y: T(0.31), rx: ribRx, rz: ribRz, backScale: 1 + 0.04 * Math.max(0, rf.back), planarity: 0.87, torsoContour: 0.35 * (1 - fatX * 0.8) * softK },
+    { y: T(0.42), rx: P.chestW * 0.5, rz: P.chestD * 0.5, backScale: 1 + 0.04 * fatX, planarity: 0.86, torsoContour: 0.45 * (1 - fatX * 0.8) * softK },
     // Pecho: pectorales en hombres (tono), escápulas atrás. El busto NO está aquí: es un volumen blando aparte.
     {
       y: T(0.6),
@@ -155,7 +189,8 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   const rings = subdivideLoftRings(keys, 2);
 
   // ── Volúmenes blandos ──
-  let bustAmt = inp.feminine ? shape.bust : 0.45 * clamp01((fat - 0.42) / 0.5);
+  // Pecho masculino por grasa: sale de la grasa regional del pecho (patrón androide), no del total
+  let bustAmt = inp.feminine ? shape.bust : 0.45 * clamp01((rf.chest - 0.08) / 0.42);
   bustAmt *= 1 - 0.85 * child;
   const firm = shape.bustFirmness;
   const bust =
@@ -174,12 +209,18 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           fullBelow: inp.feminine ? 0.6 : 0.2,
         }
       : null;
-  // Con obesidad todo el mundo gana abdomen (también la distribución «pera», aunque menos)
-  const distK = shape.fatDistribution === 'manzana' ? 1 : shape.fatDistribution === 'uniforme' ? 0.75 : 0.45 + 0.25 * clamp01((fat - 0.5) / 0.4);
-  const bellyAmt = clamp01((fat - 0.28) / 0.65) * distK + (inp.feminine ? 0 : 0.06 * fat);
+  // HBD 4.1: el vientre sale de la grasa REGIONAL del abdomen y del abdomen bajo (sexo, edad, patrón y forma local).
+  // En hombres domina el abdomen (panza alta y firme, androide); en mujeres el abdomen bajo (vientre suave, bajo el
+  // ombligo). Base por edad: los niños tienen el abdomen algo prominente y los mayores algo caído.
+  const abd = Math.max(0, rf.abdomen);
+  const lowA = Math.max(0, rf.lowerAbdomen);
+  const bellyAmt = Math.min(1.05, (abd + 0.5 * lowA) / 1.55 + 1.5 * base.bellyBase);
+  const lowShare = abd + lowA > 1e-4 ? lowA / (abd + lowA) : 0.3;
+  const lowBias = clamp01((lowShare - 0.25) / 0.4);
   // Proyección del vientre referida al PECHO (la cintura ya crece con la grasa: referirla a la cintura sumaba la
   // panza dos veces y en obesidad extrema salía un «estante» de 20 cm).
-  const bellyDepth = Math.min(P.waistD * (0.05 + 0.34 * bellyAmt), P.chestD * (0.04 + 0.3 * bellyAmt));
+  // Perfil elipsoidal (más lleno que el lóbulo de campana): misma panza con algo menos de proyección.
+  const bellyDepth = 0.85 * Math.min(P.waistD * (0.05 + 0.34 * bellyAmt), P.chestD * (0.04 + 0.3 * bellyAmt));
   const creaseY = pelvisTopY + 0.004;
   // Redondeo del polo inferior sobre la pretina ≈ la proyección del vientre (cuarto de círculo)
   const creaseR = Math.min(0.12, Math.max(0.02, bellyDepth * 0.75 + 0.01));
@@ -188,17 +229,20 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       ? {
           cx: 0,
           // El domo descansa sobre el pliegue (su máximo nunca queda bajo la pretina)
-          cy: Math.max(T(0.1 - 0.07 * bellyAmt), creaseY + creaseR * 0.85),
+          cy: Math.max(T(0.1 - 0.07 * bellyAmt - 0.04 * lowBias), creaseY + creaseR * 0.85),
           rx: P.waistW * (0.4 + 0.14 * bellyAmt),
-          up: P.torsoH * (0.32 + 0.06 * bellyAmt),
+          up: P.torsoH * (0.32 + 0.06 * bellyAmt) * (1 - 0.25 * lowBias),
           down: P.torsoH * (0.15 + 0.05 * bellyAmt),
           depth: bellyDepth,
           sag: 0.25 * bellyAmt,
           creaseY,
           creaseR,
+          // Semiancho angular (rad desde el frente): con más grasa la panza rodea los costados («llantas»)
+          angW: 0.95 + 0.75 * bellyAmt,
         }
       : null;
-  const g = shape.glutes * (1 - 0.4 * child);
+  // Mayores: los glúteos pierden volumen y se aplanan
+  const g = shape.glutes * (1 - 0.4 * child) * (1 - 0.2 * senior);
   const gt = shape.gluteTone;
   const glute =
     g > 0.02
@@ -218,6 +262,18 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     pelvisTopY,
     spineY,
     soft: { bust, belly, glute },
+    relief: inp.body
+      ? {
+          def: inp.body,
+          spineY,
+          torsoH: P.torsoH,
+          pelvisTopY,
+          waistRx,
+          chestRx: P.chestW * 0.5,
+          neckR: P.neckR,
+          rectHalf: waistRx * (f ? 0.46 : 0.52),
+        }
+      : null,
     amounts: { bust: bust ? bustAmt : 0, belly: belly ? bellyAmt : 0, glute: glute ? g : 0 },
     thighGluteBulge: 1 + 0.1 * g * (1 - 0.3 * gt),
   };
@@ -284,6 +340,8 @@ export interface SoftLayerOptions {
    * por fuera cae sobre la panza: 1 − caída). Por defecto 1.
    */
   crease?: number;
+  /** Solo la PIEL lleva los surcos de definición (abdominales, línea alba, ombligo…); la ropa no se mete en ellos. */
+  grooves?: boolean;
 }
 
 /** Perfil redondo del vientre sobre la pretina: 0 bajo el pliegue, 1 a `R` por encima (cuarto de círculo). */
@@ -349,20 +407,29 @@ export function softDisplacementAt(
       wb = w;
     }
   }
-  if (belly && front > 0) {
-    // La tela suelta cae desde el abdomen (no se mete por debajo de él)
+  if (belly) {
+    // Panza = volumen elipsoidal unido suavemente al tronco (unión suave tipo SDF) y empujado en dirección RADIAL:
+    // perfil convexo y redondo (antes un lóbulo de campana solo hacia delante → «pico»/«estante» en obesidad) que
+    // rodea los costados con más grasa y descansa sobre la pretina (pliegue).
     const cs = clamp01(o.crease ?? 1);
     const cf = 1 - cs + cs * creaseProfile(y, belly.creaseY, belly.creaseR);
-    // Exponente 1.3: domo redondo (con 2 el perfil lateral era un cono con «pico» sobre la pretina)
-    const w = lobeWeight(belly, Math.abs(x), y, 1, o.drape * 0.8, 0, 1.3) * front * cf;
-    if (w > 0) {
+    const v = y - belly.cy;
+    const vy = v > 0 ? v / belly.up : (v / belly.down) * (1 - 0.64 * o.drape);
+    const ap = Math.atan2(x, z) / belly.angW;
+    const rho = Math.sqrt(vy * vy + ap * ap);
+    const e = rho < 1 ? Math.sqrt(1 - rho * rho) : -(rho - 1) * 2.2;
+    const kB = 0.5;
+    const hB = Math.max(kB - Math.abs(e), 0) / kB;
+    const w = (Math.max(0, e) + (hB * hB * kB) / 4) * cf;
+    if (w > 1e-5) {
       const d = w * belly.depth * k;
-      dz += d;
+      dx += (d * x) / len;
+      dz += (d * z) / len;
       // La caída no lleva vértices por debajo del pliegue (sin pliegues invertidos)
       let sagD = d * belly.sag;
       if (cs > 0 && y > belly.creaseY) sagD = Math.min(sagD, 0.7 * (y - belly.creaseY));
       dy -= sagD;
-      wbe = w;
+      wbe = Math.min(1, w);
     }
   }
   if (glute && back > 0) {
@@ -373,6 +440,14 @@ export function softDisplacementAt(
       dy += d * glute.lift;
       dx += smoothSign(x, glute.cx * 0.6) * d * 0.08;
       wg = w;
+    }
+  }
+  if (anat.relief) {
+    const rr = torsoReliefAt(anat.relief, x, y, z, len);
+    const d = (rr.mass + (o.grooves ? rr.groove : 0)) * (o.scale ?? 1);
+    if (d !== 0) {
+      dx += (d * x) / len;
+      dz += (d * z) / len;
     }
   }
   out.d[0] = dx;
@@ -493,4 +568,120 @@ export function densifyRings(rings: readonly LoftRing[], step: number): LoftRing
     out.push(sliceLoftRings(rings, y, Math.min(y1, y + 1e-5))[0]!);
   }
   return out;
+}
+
+const segDist = (px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
+  const vx = bx - ax;
+  const vy = by - ay;
+  const l2 = vx * vx + vy * vy;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l2)) : 0;
+  return Math.hypot(px - ax - vx * t, py - ay - vy * t);
+};
+const gauss = (d: number, w: number) => (d > 3 * w ? 0 : Math.exp(-((d / w) ** 2)));
+
+/**
+ * Relieve muscular del tronco en un punto (espacio de pelvis): `mass` (≥ 0: pectorales, dorsales, erectores,
+ * trapecio — también en la ropa) y `groove` (≤ 0, solo piel: línea alba, intersecciones de los abdominales, línea
+ * semilunar, «V» inguinal, pliegue bajo el pectoral, serrato y ombligo). Metros, en dirección radial.
+ */
+export function torsoReliefAt(R: TorsoRelief, x: number, y: number, z: number, len = Math.hypot(x, z)): { mass: number; groove: number } {
+  const D = R.def;
+  const H = R.torsoH;
+  const uy = (y - R.spineY) / H;
+  const T = (u: number) => R.spineY + H * u;
+  const nz = z / (len || 1);
+  const nx = Math.abs(x) / (len || 1);
+  const ax = Math.abs(x);
+  const front = smoothstep(0.15, 0.6, nz);
+  const back = smoothstep(0.15, 0.6, -nz);
+  const masc = D.feminine ? 0 : 1;
+  const sizeK = H / 0.6;
+  let mass = 0;
+  let groove = 0;
+  const ma = D.muscleAmp;
+  if (ma > 0.01) {
+    // Pectorales (hombres): borde inferior marcado
+    if (masc && front > 0 && uy > 0.5 && uy < 0.86) {
+      const cx = R.chestRx * 0.45;
+      const v = y - T(0.67);
+      const vy = v > 0 ? v / (0.13 * H) : v / (0.075 * H);
+      const r2 = ((ax - cx) / (R.chestRx * 0.52)) ** 2 + vy * vy;
+      if (r2 < 1) mass += front * ma * 0.016 * sizeK * Math.pow(1 - r2, v < 0 ? 0.9 : 1.6);
+    }
+    // Dorsales: ensanchan la espalda bajo la axila (forma en «V»)
+    if (uy > 0.3 && uy < 0.8) {
+      const lat = smoothstep(0.35, 0.85, nx) * (1 - smoothstep(0.2, 0.6, nz));
+      const vy = (y - T(0.56)) / (0.16 * H);
+      if (lat > 0 && vy * vy < 1) mass += lat * ma * 0.012 * (D.feminine ? 0.55 : 1) * sizeK * (1 - vy * vy) ** 1.5;
+    }
+    // Erectores de la columna (zona lumbar, dos columnas)
+    if (back > 0 && uy > -0.15 && uy < 0.55) {
+      const vy = (y - T(0.18)) / (y > T(0.18) ? 0.3 * H : 0.22 * H);
+      const r2 = ((ax - 0.042) / 0.034) ** 2 + vy * vy;
+      if (r2 < 1) mass += back * ma * 0.006 * sizeK * (1 - r2) ** 1.5;
+    }
+    // Trapecio (de la nuca al hombro)
+    if (uy > 0.78) {
+      const cx = R.neckR * 1.7;
+      const vy = (y - T(0.92)) / (0.12 * H);
+      const r2 = ((ax - cx) / (R.neckR * 1.6)) ** 2 + vy * vy;
+      const up = 1 - smoothstep(0.3, 0.8, nz);
+      if (r2 < 1 && up > 0) mass += up * ma * 0.011 * (D.feminine ? 0.5 : 1) * sizeK * (1 - r2) ** 1.5;
+    }
+  }
+  if (front > 0) {
+    // Ombligo: siempre (más hundido con grasa)
+    const nav = gauss(Math.hypot(x, y - T(0.19)), 0.0075);
+    if (nav > 0) groove -= front * nav * 0.0042 * (1 + 0.6 * Math.max(0, Math.min(2, D.fatRatio - 1)));
+    const av = D.absVisibility;
+    if (av > 0.01) {
+      // Recto abdominal en BLOQUES (6–8 «cuadros»): la piel solo se hunde entre bloques (línea alba, intersecciones
+      // tendinosas y borde lateral), nunca sale hacia fuera → no atraviesa prendas ceñidas. Los surcos tienen ancho
+      // ≥ 1 cm para que una malla low poly (≈1.2 cm entre vértices) los resuelva sin «dientes».
+      const h = av * (0.0026 + 0.003 * ma) * sizeK;
+      const e = 0.011 * sizeK;
+      const rh = R.rectHalf;
+      const regionX = 1 - smoothstep(rh, rh + 1.6 * e, ax);
+      const regionY = smoothstep(0.17, 0.205, uy) * (1 - smoothstep(0.56, 0.63, uy));
+      if (regionX > 0 && regionY > 0) {
+        const blockX = smoothstep(0.004, 0.004 + e, ax) * (1 - smoothstep(rh - e, rh + 0.2 * e, ax));
+        // Filas algo más altas hacia los lados (intersecciones inclinadas)
+        const ut = uy - (0.12 * ax) / H;
+        const rows = [0.2, 0.29, 0.385, 0.475, 0.565];
+        const ey = (0.85 * e) / H;
+        let blockY = 0;
+        for (let i = 0; i < rows.length - 1; i++) {
+          const r0 = rows[i]!;
+          const r1 = rows[i + 1]!;
+          if (ut > r0 && ut < r1) blockY = smoothstep(r0, r0 + ey, ut) * (1 - smoothstep(r1 - ey, r1, ut));
+        }
+        groove -= front * h * regionX * regionY * (1 - blockX * blockY);
+      }
+    }
+    const df = D.definition;
+    if (df > 0.01) {
+      // Línea semilunar (borde externo del recto), se cierra hacia el pubis
+      const xs = R.rectHalf * (0.72 + 0.34 * smoothstep(0.08, 0.5, uy));
+      groove -= front * df * (0.0026 + 0.002 * ma) * gauss(ax - xs, 0.008) * smoothstep(0.08, 0.16, uy) * (1 - smoothstep(0.52, 0.6, uy));
+      // «V» inguinal (de la cresta ilíaca al pubis)
+      const dv = segDist(ax, y, R.waistRx * 0.8, T(0.17), R.waistRx * 0.22, R.pelvisTopY - 0.03);
+      groove -= front * df * (0.0022 + 0.003 * ma) * (D.feminine ? 0.6 : 1) * gauss(dv, 0.009);
+      if (masc && ma > 0.05) {
+        // Pliegue bajo el pectoral
+        const yp = T(0.6) + 0.07 * H * (ax / R.chestRx) ** 2;
+        if (ax > 0.015 && ax < R.chestRx * 0.85) groove -= front * df * ma * 0.004 * gauss(y - yp, 0.009);
+      }
+    }
+  }
+  // Serrato anterior (costados bajo la axila): solo cuerpos magros y musculosos
+  if (D.definition * ma > 0.05 && uy > 0.42 && uy < 0.66) {
+    const side = smoothstep(0.45, 0.8, nx) * smoothstep(-0.3, 0.2, nz);
+    if (side > 0) {
+      for (const row of [0.47, 0.53, 0.59]) {
+        const dsr = segDist(ax, y, R.chestRx * 0.78, T(row) - 0.012, R.chestRx * 0.97, T(row) + 0.012);
+        groove -= side * D.definition * ma * 0.0022 * gauss(dsr, 0.006);
+      }
+    }
+  }
+  return { mass, groove: Math.max(-0.009, groove) };
 }

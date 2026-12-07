@@ -522,6 +522,23 @@ export interface HumanBodyShapeConfig {
   weightKg?: number;
   /** % de grasa corporal (3–60). Sin él se usa el de referencia para el sexo y la edad. */
   bodyFatPercent?: number;
+  /**
+   * HBD 4.1 — Composición (sin peso): masa muscular relativa (0.7 delgado … 1 promedio … 1.5 muy musculoso). Con ella
+   * la complexión deja de decidir anchos y tono. Con `weightKg` manda la masa magra.
+   */
+  muscle?: number;
+  /** −1..1: sesgo de definición muscular sobre la que da el % de grasa. */
+  definitionBias?: number;
+  /** 0..1: suavidad de las transiciones (cuerpos más redondeados/orgánicos). Sin ella se deriva del sexo y la grasa. */
+  softness?: number;
+  /** −1..1: robustez de la estructura ósea (hombros, tórax, pelvis, cuello, muñecas, manos y pies). */
+  robustness?: number;
+  /** Forma local −1..1: amplitud de la caja torácica (independiente de la grasa). */
+  ribcage?: number;
+  /** Forma local −1..1: más o menos volumen en el abdomen (sobre lo que da la grasa). */
+  abdomen?: number;
+  /** Forma local −1..1: abdomen bajo (bajo el ombligo). */
+  lowerAbdomen?: number;
 }
 
 export interface HumanFaceSculptConfig {
