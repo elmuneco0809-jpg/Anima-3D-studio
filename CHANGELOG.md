@@ -3,6 +3,16 @@
 Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
+## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Cuerpo liso tipo animación 3D (pedido del usuario):** brazos (hombro → codo → muñeca → palma), piernas
+  (cadera → rodilla → tobillo → pie) y dedos son UNA piel deformada por los huesos (`humanLimbSkin.ts`), igual que la
+  ropa de la extremidad. Sin esferas ni costuras en codos, rodillas, muñecas, tobillos y nudillos; deltoides sin
+  arista; hombros menos cuadrados. Compatible con poses, carrera, flexiones y exportación GLB (pieles exportadas).
+- **Ropa sobre el pecho:** las prendas se tensan sobre los pectorales y solo puentean los surcos (`contourBridge`); ya
+  no asoma la piel del pecho musculoso por las camisetas de tirantes.
+- **Diversidad corporal:** bases `male/female_body_base_v3`, grasa regional por sexo/edad, músculo/definición/
+  suavidad/robustez, 25 tipos de cuerpo por sexo + 5 presets de edad, holgura de brazos medida, rostro con grasa.
+
 ## [HP2.3 — en curso] Human Presence 2.3 · 2026-12-07
 - **Variedad corporal (#33):** cuerpo base anatómico siempre en ropa interior (mujer top+short, hombre bóxer, niños
   playera+short) y TODA la ropa del tronco generada desde él por capas con holgura (`humanTorsoAnatomy`,

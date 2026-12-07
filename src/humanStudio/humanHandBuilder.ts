@@ -16,7 +16,8 @@
 import * as THREE from 'three';
 import { HUMAN_HAND_POSES } from './humanPresets';
 import type { HumanFingerPose, HumanHandPoseId, HumanLodLevel } from './humanTypes';
-import { createLoftedMeshGeometry } from './humanGeometry';
+import { createLoftedMeshGeometry, type LoftRing } from './humanGeometry';
+import { joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
 
 export type FingerName = 'thumb' | 'index' | 'middle' | 'ring' | 'pinky';
 export const FINGER_NAMES: readonly FingerName[] = ['thumb', 'index', 'middle', 'ring', 'pinky'];
@@ -75,6 +76,8 @@ export interface ArticulatedHandRig {
   graspAnchor: THREE.Group;
   chains: Record<FingerName, FingerChain>;
   applyPose: (poseId: HumanHandPoseId, override?: Partial<HumanFingerPose>) => void;
+  /** Libera los esqueletos de la piel de los dedos. */
+  dispose: () => void;
   /** Cierra cada dedo hasta tocar `shape` (espacio de mano). Devuelve el resultado por dedo. */
   applyGrasp: (
     shape: GraspShape,
@@ -366,9 +369,26 @@ export function poseAnglesFor(name: FingerName, curl: number, spread01: number, 
 
 // ─────────────────────────────── Malla ───────────────────────────────
 
+/**
+ * Anillos de la palma en el espacio de la muñeca (rx = grosor en X, rz = ancho en Z), algo más gruesa del lado del
+ * pulgar: de la muñeca (arriba) a los nudillos. Fuente común de la palma suelta y de la piel continua del brazo.
+ */
+export function handPalmRings(side: number, s: number): LoftRing[] {
+  const palmLen = 0.094 * s;
+  return [
+    { y: -palmLen * 1.03, rx: 0.0105 * s, rz: 0.036 * s, offsetX: side * 0.002 * s },
+    { y: -palmLen * 0.92, rx: 0.0135 * s, rz: 0.041 * s, offsetX: side * 0.001 * s },
+    { y: -palmLen * 0.6, rx: 0.0158 * s, rz: 0.04 * s },
+    { y: -palmLen * 0.28, rx: 0.017 * s, rz: 0.035 * s },
+    { y: 0.004 * s, rx: 0.0165 * s, rz: 0.028 * s },
+  ];
+}
+
 export function buildArticulatedHumanHand(params: {
   side: -1 | 1;
   handScale: number;
+  /** false: no construir la palma (la aporta la piel continua del brazo). Por defecto true. */
+  palm?: boolean;
   skinMat: THREE.MeshStandardMaterial;
   castShadow: boolean;
   lod: HumanLodLevel;
@@ -392,23 +412,9 @@ export function buildArticulatedHumanHand(params: {
     return m;
   };
 
-  // Palma: muñeca → nudillos (rx = grosor en X, rz = ancho en Z), algo más gruesa del lado del pulgar.
-  addMesh(
-    root,
-    createLoftedMeshGeometry(
-      [
-        { y: -palmLen * 1.03, rx: 0.0105 * s, rz: 0.036 * s, offsetX: side * 0.002 * s },
-        { y: -palmLen * 0.92, rx: 0.0135 * s, rz: 0.041 * s, offsetX: side * 0.001 * s },
-        { y: -palmLen * 0.6, rx: 0.0158 * s, rz: 0.04 * s },
-        { y: -palmLen * 0.28, rx: 0.017 * s, rz: 0.035 * s },
-        { y: 0.004 * s, rx: 0.0165 * s, rz: 0.028 * s },
-      ],
-      radial + 4,
-      true,
-      true,
-      sub
-    )
-  );
+  // Palma: muñeca → nudillos. Con `palm: false` la palma la pone la piel continua del brazo (humanLimbSkin): la
+  // muñeca no tiene costura.
+  if (params.palm !== false) addMesh(root, createLoftedMeshGeometry(handPalmRings(side, s), radial + 4, true, true, sub));
   // Eminencias tenar (base del pulgar) e hipotenar: volumen real de la palma (no «manopla» plana).
   const bulge = (x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
     const g = new THREE.SphereGeometry(1, lod === 0 ? 14 : 8, lod === 0 ? 10 : 6);
@@ -431,26 +437,23 @@ export function buildArticulatedHumanHand(params: {
   });
   const jointGeo = new THREE.SphereGeometry(1, lod === 0 ? 12 : 7, lod === 0 ? 8 : 5);
 
-  const segmentGeo = (len: number, r: number, distal: boolean) =>
-    createLoftedMeshGeometry(
-      distal
-        ? [
-            { y: -len - r * 0.3, rx: r * 0.1, rz: r * 0.12 },
-            { y: -len, rx: r * 0.5, rz: r * 0.58 },
-            { y: -len * 0.82, rx: r * 0.74, rz: r * 0.82 },
-            { y: -len * 0.4, rx: r * 0.8, rz: r * 0.86 },
-            { y: r * 0.2, rx: r * 0.84, rz: r * 0.9 },
-          ]
-        : [
-            { y: -len, rx: r * 0.84, rz: r * 0.9 },
-            { y: -len * 0.5, rx: r * 0.86, rz: r * 0.92 },
-            { y: r * 0.2, rx: r * 0.9, rz: r * 0.98 },
-          ],
-      radial,
-      true,
-      true,
-      sub
-    );
+  const segmentRings = (len: number, r: number, distal: boolean): LoftRing[] =>
+    distal
+      ? [
+          { y: -len - r * 0.3, rx: r * 0.1, rz: r * 0.12 },
+          { y: -len, rx: r * 0.5, rz: r * 0.58 },
+          { y: -len * 0.82, rx: r * 0.74, rz: r * 0.82 },
+          { y: -len * 0.4, rx: r * 0.8, rz: r * 0.86 },
+          { y: r * 0.2, rx: r * 0.84, rz: r * 0.9 },
+        ]
+      : [
+          { y: -len, rx: r * 0.84, rz: r * 0.9 },
+          { y: -len * 0.5, rx: r * 0.86, rz: r * 0.92 },
+          { y: r * 0.2, rx: r * 0.9, rz: r * 0.98 },
+        ];
+  // Piel continua de cada dedo (humanLimbSkin): un solo tubo de la base a la punta deformado por sus tres
+  // articulaciones; antes tres piezas con esferas en cada nudillo (líneas visibles entre falanges).
+  const fingerSkins = new LimbSkinBinder();
 
   const buildFinger = (chain: FingerChain): ArticulatedFingerRig => {
     const [l1, l2, l3] = chain.lengths;
@@ -467,18 +470,27 @@ export function buildArticulatedHumanHand(params: {
     tipPivot.name = `${chain.name}_Tip`;
     tipPivot.position.set(0, -l2, 0);
     midPivot.add(tipPivot);
-    addMesh(basePivot, segmentGeo(l1, r, false));
-    addMesh(midPivot, segmentGeo(l2, r * 0.94, false));
-    addMesh(tipPivot, segmentGeo(l3, r * 0.9, true));
-    // Nudillos: esferas que cubren el pliegue al flexionar (sin huecos entre falanges).
-    for (const [piv, rr] of [
-      [basePivot, r * 0.98],
-      [midPivot, r * 0.9],
-      [tipPivot, r * 0.84],
-    ] as const) {
-      const j = addMesh(piv, jointGeo);
-      j.scale.set(rr * 0.92, rr, rr);
-    }
+    const fingerChain: LimbSkinChain = {
+      root: basePivot,
+      joints: [
+        { bone: midPivot, y: -l1, blend: r * 0.85 },
+        { bone: tipPivot, y: -l1 - l2, blend: r * 0.75 },
+      ],
+    };
+    const rings = joinChainRings(
+      joinChainRings(segmentRings(l1, r, false), segmentRings(l2, r * 0.94, false), -l1, r * 0.3),
+      segmentRings(l3, r * 0.9, true),
+      -l1 - l2,
+      r * 0.3
+    );
+    const geo = skinLimbGeometry(createLoftedMeshGeometry(rings, radial, true, true, sub), fingerChain);
+    const skin = fingerSkins.mesh(geo, skinMat, fingerChain);
+    skin.castShadow = castShadow;
+    skin.receiveShadow = true;
+    skin.userData.humanRegion = 'hands';
+    // Nudillo de la base (cabeza del metacarpiano): une el dedo a la palma al flexionar.
+    const j = addMesh(basePivot, jointGeo);
+    j.scale.set(r * 0.98 * 0.92, r * 0.98, r * 0.98);
     // Uña en el dorso de la falange distal (dorso = −X del marco de articulación).
     if (lod < 2) {
       const nail = addMesh(tipPivot, jointGeo, nailMat);
@@ -519,6 +531,7 @@ export function buildArticulatedHumanHand(params: {
     graspAnchor,
     chains,
     lastGrasp: null,
+    dispose: () => fingerSkins.dispose(),
     applyPose: (poseId, override) => {
       const f = resolvePose(poseId, override);
       for (const name of FINGER_NAMES) setFingerAngles(name, poseAnglesFor(name, f[name], f.spread, side));
@@ -545,6 +558,9 @@ export function buildArticulatedHumanHand(params: {
       return out;
     },
   };
+  // Enlace de la piel de los dedos en la pose de construcción (dedos rectos), antes de la pose de reposo.
+  root.updateMatrixWorld(true);
+  fingerSkins.bindAll();
   rig.applyPose('relajada');
   return rig;
 }

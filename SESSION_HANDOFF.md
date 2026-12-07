@@ -1,8 +1,13 @@
 # SESSION_HANDOFF.md
 
-Actualizado: 2026-12-07 · Misión: HUMAN PRESENCE 2.3 (tras INF3.0) · Rama: `claude/vizualisador-3d-hp22`
+Actualizado: 2026-12-07 · Misión: HUMAN BODY DIVERSITY 4.1 (tras HP2.3) · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
+- HBD 4.1: etapas 1–2 (bases v3, composición, tipos por sexo/edad) y etapa 3 (cuerpo liso: piel continua con
+  skinning en brazos/piernas/dedos, `humanLimbSkin.ts`; ropa que se tensa sobre el pecho, `contourBridge`) HECHAS.
+  Siguiente: #36 UI de Human Studio por categorías (presets por sexo, chips de edad, Composición, Forma local) con
+  pruebas; luego #37 galería de validación + `docs/HUMAN_BODY_DIVERSITY_4_1.md` + deploy; quitar worktree
+  `scratchpad/basewt`.
 - HP2.3: (1)–(4) hechos; (5) video «Carrera en la banqueta» hecho (`src/cinema/carreraBanqueta/`, variante
   `carrera_banqueta`); exportación real: WebM determinista → MP4 H.264/AAC con ffmpeg (para iPhone).
   #33 variedad corporal HECHO (cuerpo base en ropa interior + capas + física); #34 peso + % de grasa HECHO
@@ -26,7 +31,7 @@ Actualizado: 2026-12-07 · Misión: HUMAN PRESENCE 2.3 (tras INF3.0) · Rama: `c
   workspace pesado durante una exportación pide confirmación. Shims de compatibilidad: `xActive = active==='x'`.
 - Universal Export Manager = capa de trabajos sobre UEE 2.0 (sin codificadores duplicados).
 - Rama git ligera: medios de `docs/` y ZIP ignorados; viajan solo en el ZIP de entrega.
-- Estética: se mantiene HP2.2 (ver KNOWN_ISSUES D-01).
+- Estética: lisa tipo animación 3D, como la cara (D-01 resuelto por el usuario, dic-07).
 
 ## Siguiente paso exacto
 - El indicado en DEVELOPMENT_PROGRESS.md → «Siguiente acción exacta» (fuente única; no duplicar aquí).

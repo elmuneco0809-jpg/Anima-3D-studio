@@ -22,6 +22,30 @@
     TODAS las capas de pose (`enforceArmClearance`); cuerpos delgados sin cambio (0.09–0.15 < reposo 0.16), obesidad
     0.22–0.38 rad (antes la mano atravesaba la cadera). Prueba de capas: la piel por ENCIMA del borde de la pretina
     (panza sobre el bóxer) ya no cuenta como intrusión (falso positivo de las franjas de 6 mm, verificado con sonda).
+  - **Etapa 2 hecha (6e9137c, 447/447):** tipos de cuerpo por sexo (13 F / 12 M) y edad (`humanBodyPresets.ts`,
+    `applyHumanBodyType`, `applyAgePreset`, relativos a la malla base), `applyBodyLook` común, cintura femenina 1.05
+    (antes «avispa» ≈20 cm), saturación del tronco en obesidad, panza menos envolvente, abdominales 3 filas, rostro con
+    grasa facial (`faceWithBodyFat`), pliegue del vientre con holgura por el balanceo de la columna (`bellyReach`:
+    0 intrusiones en las 4 fases, antes 3 en la fase «k»).
+  - **Etapa 3 — cuerpo liso tipo animación 3D (pedido del usuario, dic-07: «que no se vean tan low poly… sin tanto
+    círculo… como la cara»):** NUEVO `humanLimbSkin.ts` (cadena de huesos → una malla con skinning lineal:
+    `LimbSkinChain`, `chainWeightsAt`, `skinLimbGeometry`, `joinChainRings`, `extendRingsTo`, `LimbSkinBinder`).
+    Brazo = hombro→codo→muñeca→PALMA en una piel (palma desde `handPalmRings`, `palm:false` en la mano); pierna =
+    muslo→rodilla→pierna→pie (con sandalias se abre al empeine); mangas largas, pantalones, leggings, perneras y puños
+    usan la MISMA cadena. Dedos: un tubo con piel por dedo (`fingerSkins`, solo queda el nudillo base). Quitados:
+    esferas de codo/rodilla, rótula, tapas en codo/rodilla/muñeca/tobillo. Deltoides con cúpula gradual (antes disco
+    plano = «muesca»), hombros del tronco menos cuadrados (planarity 0.9). Enlace en pose de construcción antes de
+    `updatePerformance`; `frustumCulled=false` en mallas con piel. GLB: GLTFExporter exporta las pieles (6 skins ×4
+    articulaciones verificadas). Pruebas nuevas `humanLimbSkin.test.ts` (3). castQa: `lod=`, vistas `zshoulder`,
+    `zelbow`, `zwrist`, `zknee` (+`side`).
+    Defecto previo corregido: con camiseta de tirantes el pecho musculoso asomaba («^» de ~1 mm en los pectorales
+    altos). Causa: `dressRings` suavizaba los VOLÚMENES (frontScale/backScale > 1 y `torsoContour`) y la prenda quedaba
+    bajo la piel. Ahora la tela conserva los volúmenes y solo puentea los valles: campo nuevo de `LoftRing`
+    `contourBridge` (0..1) que anula el surco del esternón y de la columna en `createLoftedMeshGeometry` (interpolado
+    en `subdivideLoftRings` y `sliceLoftRings`). Sonda `scripts/.tmp/visray.ts` (rayos de fuera hacia dentro):
+    hombre_musculoso·correr 103 → 52; los 52 restantes son de la parte alta del hombro (y≈0.60–0.64 del tronco),
+    idénticos antes y después, sin defecto visible en el render. Sisas: los vértices bajados siguen la columna
+    original (x/z interpolados). 450/450, tsc y build OK.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

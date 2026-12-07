@@ -273,6 +273,49 @@ export function applyLimbRelief(
   averageCoincidentNormals(geo);
 }
 
+export interface LimbReliefSegment {
+  kind: LimbKind;
+  /** y de la articulación superior del tramo en el espacio de la geometría (la del tramo va de yTop a yTop − len). */
+  yTop: number;
+  len: number;
+  R: number;
+  mode: 'skin' | 'cloth';
+  scale?: number;
+}
+
+/**
+ * Relieve de una extremidad CONTINUA (piel de cadena, humanLimbSkin): cada vértice toma el relieve del tramo que lo
+ * contiene (brazo/antebrazo, muslo/pierna). Las ventanas de cada tramo se anulan cerca de las articulaciones, así que
+ * no hay saltos entre tramos.
+ */
+export function applyLimbReliefChain(geo: THREE.BufferGeometry, side: number, def: BodyDefinition, segs: readonly LimbReliefSegment[]): void {
+  if (segs.length === 0) return;
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  let moved = false;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < 1e-4) continue;
+    // Tramo que contiene y (por encima del primero → el primero; por debajo del último → el último)
+    let s = segs[0]!;
+    for (const c of segs) if (y <= c.yTop) s = c;
+    const u = (s.yTop - y) / s.len;
+    const phi = Math.atan2(side * x, z);
+    const rel = limbReliefAt(s.kind, def, u, phi, s.len, s.R);
+    const d = s.R * (rel.mass * (s.scale ?? 1) + (s.mode === 'skin' ? rel.groove : 0));
+    if (d === 0) continue;
+    const k = Math.max(-0.35, d / r) + 1;
+    pos.setXYZ(i, x * k, y, z * k);
+    moved = true;
+  }
+  if (!moved) return;
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  averageCoincidentNormals(geo);
+}
+
 /** Factor de volumen del relieve (media de (1 + d/R)² sobre la superficie): lo usa la calibración de peso. */
 export function limbReliefVolumeFactor(kind: LimbKind, def: BodyDefinition): number {
   let acc = 0;

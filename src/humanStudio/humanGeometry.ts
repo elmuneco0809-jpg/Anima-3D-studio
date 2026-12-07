@@ -19,6 +19,11 @@ export interface LoftRing {
   planarity?: number;
   /** Subtle sternum / pectoral split & back spine groove depth for anatomical torsos */
   torsoContour?: number;
+  /**
+   * 0..1: cuánto PUENTEA la tela los valles del contorno (surco del esternón y de la columna). Los volúmenes (planos
+   * pectorales) se conservan: una prenda se tensa sobre ellos, nunca se hunde bajo la piel.
+   */
+  contourBridge?: number;
 }
 
 /**
@@ -33,7 +38,7 @@ export interface LoftRing {
 export function subdivideLoftRings(rings: readonly LoftRing[], subdivisions: number): LoftRing[] {
   const n = rings.length;
   if (subdivisions <= 0 || n < 2) return rings.slice();
-  const keys = ['rx', 'rz', 'offsetX', 'offsetZ', 'frontScale', 'backScale', 'planarity', 'torsoContour'] as const;
+  const keys = ['rx', 'rz', 'offsetX', 'offsetZ', 'frontScale', 'backScale', 'planarity', 'torsoContour', 'contourBridge'] as const;
   const defaults: Record<(typeof keys)[number], number> = {
     rx: 0,
     rz: 0,
@@ -43,6 +48,7 @@ export function subdivideLoftRings(rings: readonly LoftRing[], subdivisions: num
     backScale: 1,
     planarity: 0.94,
     torsoContour: 0,
+    contourBridge: 0,
   };
   const val = (i: number, k: (typeof keys)[number]) => {
     const r = rings[Math.max(0, Math.min(n - 1, i))]!;
@@ -143,6 +149,7 @@ export function createLoftedMeshGeometry(
     const bScale = ring.backScale ?? 1;
     const pExp = ring.planarity ?? 0.94;
     const contour = ring.torsoContour ?? 0;
+    const valleyK = 1 - (ring.contourBridge ?? 0);
 
     for (let s = 0; s <= segs; s++) {
       const u = s / segs;
@@ -160,13 +167,13 @@ export function createLoftedMeshGeometry(
         // Front sternum valley + subtle pectoral/bust twin planes
         if (cosT > 0.25) {
           const absSin = Math.abs(sinT);
-          const sternumDip = Math.max(0, 1 - absSin * 3.4) * contour * ring.rz * 0.085;
+          const sternumDip = Math.max(0, 1 - absSin * 3.4) * contour * ring.rz * 0.085 * valleyK;
           const pecLift = Math.exp(-Math.pow((absSin - 0.44) / 0.24, 2)) * contour * ring.rz * 0.085;
           z += pecLift - sternumDip;
         }
         // Subtle dorsal spine groove along the back for athletic realistic silhouette
         if (cosT < -0.45) {
-          const spineDip = Math.max(0, 1 - Math.abs(sinT) * 4.0) * contour * ring.rz * 0.08;
+          const spineDip = Math.max(0, 1 - Math.abs(sinT) * 4.0) * contour * ring.rz * 0.08 * valleyK;
           z += spineDip; // moves inward toward 0 from negative Z
         }
       }

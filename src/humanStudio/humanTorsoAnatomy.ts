@@ -182,8 +182,10 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
       planarity: 0.85,
       torsoContour: f ? 0.25 : 0.75 * Math.min(1.2, 0.5 + tone * 0.5),
     },
-    { y: T(0.76), rx: lerp(P.chestW * 0.53, P.shoulderHalfW * 0.95, 0.45), rz: P.chestD * 0.5, backScale: 1.02 + 0.06 * senior, planarity: 0.84, torsoContour: 0.4 },
-    { y: T(0.86), rx: P.shoulderHalfW * 0.95, rz: P.chestD * 0.465, planarity: 0.84, torsoContour: 0.25 },
+    { y: T(0.76), rx: lerp(P.chestW * 0.53, P.shoulderHalfW * 0.95, 0.45), rz: P.chestD * 0.5, backScale: 1.02 + 0.06 * senior, planarity: 0.87, torsoContour: 0.4 },
+    // Hombros redondeados (superelipse menos cuadrada): con 0.84 la esquina del tronco quedaba como una «hombrera»
+    // por encima del deltoides.
+    { y: T(0.86), rx: P.shoulderHalfW * 0.95, rz: P.chestD * 0.465, planarity: 0.9, torsoContour: 0.25 },
     { y: T(0.935), rx: P.neckR * 1.46 + (P.shoulderHalfW * 0.95 - P.neckR * 1.46) * 0.42, rz: P.chestD * 0.4, planarity: 0.9 },
     { y: T(0.985), rx: P.neckR * 1.46, rz: P.neckR * 1.24, planarity: 0.92 },
   ];
@@ -303,9 +305,12 @@ export function dressRings(body: readonly LoftRing[], ease: number, opts: { smoo
     ...r,
     rx: r.rx * ease,
     rz: r.rz * ease,
-    frontScale: 1 + ((r.frontScale ?? 1) - 1) * (1 - smooth * 0.5),
-    backScale: 1 + ((r.backScale ?? 1) - 1) * (1 - smooth * 0.5),
-    torsoContour: (r.torsoContour ?? 0) * (1 - smooth),
+    // La tela se tensa sobre los volúmenes (pectorales, omóplatos, frente/espalda abombados) y solo puentea los
+    // valles: suavizar los volúmenes metía la prenda bajo la piel (pecho musculoso: la piel asomaba por el top).
+    frontScale: (r.frontScale ?? 1) >= 1 ? (r.frontScale ?? 1) : 1 + ((r.frontScale ?? 1) - 1) * (1 - smooth * 0.5),
+    backScale: (r.backScale ?? 1) >= 1 ? (r.backScale ?? 1) : 1 + ((r.backScale ?? 1) - 1) * (1 - smooth * 0.5),
+    torsoContour: r.torsoContour ?? 0,
+    contourBridge: smooth,
   }));
   if (loose > 0 && out.length > 2) {
     // La tela no se mete en la cintura: cada anillo es al menos la interpolación lineal de sus vecinos lejanos

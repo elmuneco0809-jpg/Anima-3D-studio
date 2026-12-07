@@ -70,7 +70,11 @@ export function upperArmRings(p: LimbAnatomyParams, r: number, fr: number, len: 
     // Vientre del deltoides: el hombro redondo.
     { y: -0.01, rx: r * 1.14, rz: r * 1.06, offsetX: s * r * 0.1 * bump(p, 0.3), frontScale: bump(p, 0.04), planarity: 0.92 },
     { y: 0.03, rx: r * 1.0, rz: r * 0.98, offsetX: s * r * 0.05, planarity: 0.94 },
-    { y: 0.055, rx: r * 0.6, rz: r * 0.6, planarity: 0.96 },
+    // Cúpula del deltoides sobre la articulación: se cierra gradual (antes un disco plano de 0.6·r dejaba una arista
+    // visible, la «muesca» del hombro de maniquí) sin subir más que antes por encima del acromion.
+    { y: 0.042, rx: r * 0.86, rz: r * 0.85, offsetX: s * r * 0.03, planarity: 0.95 },
+    { y: 0.052, rx: r * 0.58, rz: r * 0.58, planarity: 0.97 },
+    { y: 0.058, rx: r * 0.18, rz: r * 0.18, planarity: 1 },
   ];
 }
 
@@ -160,6 +164,7 @@ export function sliceLoftRings(rings: readonly LoftRing[], y0: number, y1: numbe
       backScale: m('backScale', 1),
       planarity: m('planarity', 0.94),
       torsoContour: m('torsoContour', 0),
+      contourBridge: m('contourBridge', 0),
     };
   };
   const at = (y: number): LoftRing => {

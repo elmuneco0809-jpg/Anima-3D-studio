@@ -88,10 +88,9 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - Audio a 24 kHz (`VOICE_SAMPLE_RATE`), síntesis síncrona (la cadena de diálogo es síncrona).
 - Exportación: nunca falsear extensión/códec; nunca afirmar guardado en Fotos/Archivos; éxito = archivo existe.
 - Entrega final: ZIP con carpeta raíz `vizualisador 3D`.
-- Estética humana: HP2.2 (decisión del usuario) = **semirrealista animado** (no fotorrealismo) con LOD para móvil.
-  ⚠ Conflicto registrado: Memory 1.0 lista como prioridad permanente «Estética humana estilizada low poly».
-  Mientras el usuario no lo aclare, se mantiene lo implementado (semirrealista estilizado, LOD 0–2 con LOD bajo
-  low poly) y NO se rediseña nada (INF3.0 lo prohíbe). Ver KNOWN_ISSUES.md (D-01).
+- Estética humana (usuario, 2026-12-07, resuelve D-01): **semirrealista animado y LISO, como la cara** — «que no se
+  vean tan low poly… sin tanto círculo… como animación 3D». Extremidades y dedos con piel continua (skinning,
+  `humanLimbSkin.ts`): nada de esferas/tapas/costuras en articulaciones. LOD 2 sigue ligero (multitudes/móvil).
 - Conservar identidad (Elena: coleta alta, pecas, chaqueta morada; Daniel: pelo despeinado, camisa verde).
 - No centrarse en combate, criaturas ni física pesada.
 
@@ -110,7 +109,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 447/447 tests OK (dic-07, HP2.3 #34), tsc OK.
+- Línea base: 450/450 tests OK (dic-07, HBD 4.1 piel continua), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git
