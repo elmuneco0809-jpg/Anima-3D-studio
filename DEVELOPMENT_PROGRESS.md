@@ -25,8 +25,11 @@
   horizontal en Inicio, Exportar, Filmoteca y Voz Viva; botón de exportar y «Abrir producción» pulsables; 0 errores.
 - **Errores abiertos:** #4 (limitación documentada). Prueba en Safari real no disponible en este entorno.
 - **Última prueba:** tsc OK; suite 416/416 (dic-07). Build OK.
-- **Siguiente acción exacta:** publicar gh-pages (`vite build --base ./` + `scratchpad/deploy_pages.sh`); informe
-  final INF3.0 + ZIP con raíz `vizualisador 3D` (excluir `.git`, `node_modules`, `dist`).
+- **gh-pages publicado:** commit 1486363 (build `--base ./` de 8cabb9b). Verificado sirviendo la rama desde la
+  subcarpeta `/Anima-3D-studio/`: Centro de Exportación carga, selector con 720p/1080p/4K, 0 recursos 404, 0 errores.
+  (github.io no es accesible desde este contenedor: no se pudo abrir el sitio en vivo.)
+- **Siguiente acción exacta:** informe final INF3.0 + ZIP con raíz `vizualisador 3D` (excluir `.git`,
+  `node_modules`, `dist`).
 
 ---
 # Historial (no borrar)
