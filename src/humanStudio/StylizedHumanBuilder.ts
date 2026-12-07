@@ -1,4 +1,14 @@
 import { ageAdjustedEyes, ageAdjustedFace, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
+import {
+  forearmRings,
+  hugRings,
+  limbToneFor,
+  shinRings,
+  sliceLoftRings,
+  thighRings,
+  upperArmRings,
+  type LimbAnatomyParams,
+} from './humanLimbAnatomy';
 import * as THREE from 'three';
 import {
   actionAt,
@@ -32,6 +42,7 @@ import {
   buildStylizedFootwearGroup,
   createIntechNologyPoloTexture,
   createLoftedMeshGeometry,
+  createRibbonGeometry,
   createOpenJacketLoftGeometry,
   subdivideLoftRings,
   createProceduralFabricTexture,
@@ -517,6 +528,14 @@ export function buildStylizedHumanRig(
       planarity: isOpenShirt ? 0.94 : 0.82,
       torsoContour: 0.35 * innerContourScale,
     },
+    // HP2.3: pendiente del trapecio (cuello → hombro): antes el torso subía plano hasta 0.86 y cerraba de golpe
+    // («hombros de caja», muy visible con tirantes o sin mangas).
+    {
+      y: props.torsoH * 0.935,
+      rx: props.neckR * (isOpenShirt ? 1.32 : 1.46) + (props.shoulderHalfW * 0.95 - props.neckR * 1.46) * 0.42,
+      rz: props.chestD * 0.4 * torsoFit * innerInset,
+      planarity: 0.9,
+    },
     {
       y: props.torsoH * 0.985,
       rx: props.neckR * (isOpenShirt ? 1.32 : 1.46),
@@ -524,12 +543,90 @@ export function buildStylizedHumanRig(
       planarity: 0.92,
     },
   ];
-  const torsoGeo = trackGeo(loft(torsoRings, segs));
+  // HP2.3: el torso se parte en tramos por material (abdomen al aire del top deportivo, escote/hombros de los
+  // tirantes) con anillos de corte interpolados: sin costuras ni capas superpuestas.
+  const bareBelowY = !isOpenShirt && wardrobeMask.torsoBareBelow > 0 ? props.torsoH * wardrobeMask.torsoBareBelow : null;
+  const bareAboveY = !isOpenShirt && wardrobeMask.necklineBareAbove < 1 ? props.torsoH * wardrobeMask.necklineBareAbove : null;
+  const torsoY0 = torsoRings[0]!.y;
+  const torsoY1 = torsoRings[torsoRings.length - 1]!.y;
+  const fabricY0 = bareBelowY ?? torsoY0;
+  const fabricY1 = bareAboveY ?? torsoY1;
+  const fabricRings =
+    bareBelowY !== null || bareAboveY !== null
+      ? sliceLoftRings(torsoRings, fabricY0, fabricY1).map((r) => ({ ...r, rx: r.rx * 1.012, rz: r.rz * 1.012 }))
+      : torsoRings;
+  // Sin tapas donde la prenda termina sobre piel (la tapa plana se deformaba en picos al recortar el escote).
+  const torsoGeo = trackGeo(loft(fabricRings, segs, bareBelowY === null, bareAboveY === null));
+  // HP2.3: sisas y escote de la camiseta de tirantes: el borde superior baja a los lados (sisa) y en el centro
+  // delantero (escote); la piel de debajo empieza más abajo y queda oculta bajo la tela donde hay tela.
+  const armholeBand = props.torsoH * 0.13;
+  if (bareAboveY !== null) {
+    const topRing = sliceLoftRings(torsoRings, fabricY1 - 1e-4, fabricY1)[1]!;
+    const pa = torsoGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const y = pa.getY(i);
+      if (y < fabricY1 - armholeBand) continue;
+      const t = (y - (fabricY1 - armholeBand)) / armholeBand;
+      const ax = Math.min(1, Math.abs(pa.getX(i)) / topRing.rx);
+      const sideK = THREE.MathUtils.smoothstep(ax, 0.5, 0.95);
+      const scoopK = THREE.MathUtils.smoothstep(0.55 - ax, 0, 0.55) * (pa.getZ(i) > 0 ? 1 : 0.35);
+      pa.setY(i, y - t * (props.torsoH * 0.11 * sideK + props.torsoH * 0.05 * scoopK));
+    }
+    pa.needsUpdate = true;
+    torsoGeo.computeVertexNormals();
+  }
   const torsoMesh = new THREE.Mesh(torsoGeo, torsoMainMat);
   torsoMesh.castShadow = castShadow;
   torsoMesh.receiveShadow = true;
   tagRegion(torsoMesh, 'torso');
   spine.add(torsoMesh);
+  for (const [a, b] of [
+    [torsoY0, bareBelowY],
+    [bareAboveY === null ? null : bareAboveY - armholeBand, torsoY1],
+  ] as const) {
+    if (a === null || b === null) continue;
+    // Piel: algo más ceñida que la prenda (la prenda tenía holgura de tela).
+    const skinRings = sliceLoftRings(torsoRings, a, b).map((r) => ({ ...r, rx: r.rx * 0.97, rz: r.rz * 0.97, torsoContour: (r.torsoContour ?? 0) * 0.6 }));
+    const bare = new THREE.Mesh(trackGeo(loft(skinRings, segs)), skinMat);
+    bare.castShadow = castShadow;
+    bare.receiveShadow = true;
+    tagRegion(bare, 'torso');
+    spine.add(bare);
+  }
+  // HP2.3: tirantes que pasan por encima del hombro, pegados a la superficie real del torso (delante → arriba → atrás).
+  if (wardrobeMask.straps && bareAboveY !== null && !isOpenShirt) {
+    const ringAt = (y: number) => sliceLoftRings(torsoRings, y, y + 1e-4)[0]!;
+    const surfZ = (x: number, y: number, front: boolean) => {
+      const r = ringAt(y);
+      const ex = Math.min(0.999, Math.abs(x - (r.offsetX ?? 0)) / r.rx);
+      return (r.offsetZ ?? 0) + (front ? 1 : -1) * r.rz * (front ? (r.frontScale ?? 1) : (r.backScale ?? 1)) * Math.sqrt(1 - ex * ex);
+    };
+    const strapX = props.shoulderHalfW * 0.44;
+    // Altura donde el torso se estrecha hasta el tirante (cima del hombro en ese x).
+    let yTop = bareAboveY;
+    for (let y = bareAboveY; y <= torsoY1; y += props.torsoH * 0.005) {
+      if (ringAt(y).rx > strapX * 1.02) yTop = y;
+    }
+    const pts: THREE.Vector3[] = [];
+    const N = 7;
+    for (let i = 0; i <= N; i++) {
+      const y = bareAboveY - 0.012 + (yTop - bareAboveY + 0.012) * (i / N);
+      pts.push(new THREE.Vector3(0, y, surfZ(strapX, y, true) * 1.025 + 0.002));
+    }
+    pts.push(new THREE.Vector3(0, yTop + 0.006, 0));
+    for (let i = N; i >= 0; i--) {
+      const y = bareAboveY - 0.012 + (yTop - bareAboveY + 0.012) * (i / N);
+      pts.push(new THREE.Vector3(0, y, surfZ(strapX, y, false) * 1.025 - 0.002));
+    }
+    for (const sx of [-1, 1]) {
+      const strapGeo = trackGeo(createRibbonGeometry(pts, props.torsoH * 0.06, 0.004, new THREE.Vector3(1, 0, 0), lod === 0 ? 40 : 20));
+      const strap = new THREE.Mesh(strapGeo, torsoMainMat);
+      strap.position.x = sx * strapX;
+      strap.castShadow = castShadow;
+      tagRegion(strap, 'torso');
+      spine.add(strap);
+    }
+  }
 
   // T-shirt / Dress crew collar neckline
   if (
@@ -1155,6 +1252,12 @@ export function buildStylizedHumanRig(
 
   // ── 5. ARMS, ROLLED SLEEVES, WRISTWATCH & 5-FINGER ARTICULATED HANDS ──────
   const sleeveLength = wardrobeMask.sleeveMode;
+  // HP2.3: tono muscular único para brazos y piernas (complexión, edad y género).
+  const limbTone = limbToneFor(profile.body.complexion, {
+    feminine: isFem,
+    childness: facialAge.childness,
+    seniority: facialAge.seniority,
+  });
 
   const buildArmSide = (side: -1 | 1) => {
     const shoulder = new THREE.Group();
@@ -1218,20 +1321,13 @@ export function buildStylizedHumanRig(
       shoulder.add(cuffRing);
     }
 
+    // HP2.3: brazo anatómico (deltoides, bíceps/tríceps, epicóndilos) en vez de tubo; bajo la manga, solo la parte
+    // descubierta (con solape oculto bajo el puño).
+    const anat: LimbAnatomyParams = { side, ...limbTone };
+    const armRings = upperArmRings(anat, props.upperArmR, props.forearmR, uLen);
     if (shortRatio < 0.98) {
-      const bareUpper = new THREE.Mesh(
-        trackGeo(
-          loft(
-            [
-              { y: -uLen, rx: props.forearmR * 1.02, rz: props.forearmR * 0.96, planarity: 0.88 },
-              { y: -uLen * 0.52, rx: props.upperArmR * 1.04, rz: props.upperArmR * 1.02, planarity: 0.86 },
-              { y: -uLen * shortRatio + (shortRatio <= 0.05 ? 0.025 : 0.02), rx: props.upperArmR * 1.02, rz: props.upperArmR * 0.98, planarity: 0.86 },
-            ],
-            10
-          )
-        ),
-        skinMat
-      );
+      const bareTop = shortRatio <= 0.05 ? armRings[armRings.length - 1]!.y : -uLen * shortRatio + 0.02;
+      const bareUpper = new THREE.Mesh(trackGeo(loft(sliceLoftRings(armRings, -uLen, bareTop), 12)), skinMat);
       bareUpper.castShadow = castShadow;
       tagRegion(bareUpper, 'torso');
       shoulder.add(bareUpper);
@@ -1244,22 +1340,23 @@ export function buildStylizedHumanRig(
 
     const forearmMat = sleeveLength === 'long' ? topMat : skinMat;
     const fLen = props.forearmLen;
-    // Anatomical brachioradialis fullness near elbow tapering cleanly to oval wrist
-    const forearmGeo = trackGeo(
-      loft(
-        [
-          { y: -fLen, rx: props.forearmR * 0.68, rz: props.forearmR * 0.78, planarity: 0.84 },
-          { y: -fLen * 0.56, rx: props.forearmR * 0.86, rz: props.forearmR * 0.88, planarity: 0.86 },
-          { y: -fLen * 0.22, rx: props.forearmR * 1.04, rz: props.forearmR * 1.00, planarity: 0.86 },
-          { y: 0.012, rx: props.forearmR * 1.00, rz: props.forearmR * 0.96, planarity: 0.88 },
-        ],
-        10
-      )
+    // HP2.3: antebrazo anatómico (braquiorradial cerca del codo, muñeca ovalada); con manga larga, la tela lo envuelve.
+    const foreRings = forearmRings(anat, props.forearmR, fLen);
+    const forearmGeo = trackGeo(loft(sleeveLength === 'long' ? hugRings(foreRings, 1.12, 0.85) : foreRings, 12));
+    // Casquete del codo: rellena el pliegue al flexionar (antes: hueco/arista entre brazo y antebrazo).
+    const elbowCap = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(props.forearmR * (sleeveLength === 'long' ? 1.1 : 0.97), lod === 0 ? 14 : 10, lod === 0 ? 10 : 7)),
+      forearmMat
     );
+    elbowCap.scale.set(1.06, 0.92, 0.96);
+    elbowCap.position.set(0, 0, -props.forearmR * 0.05);
+    elbowCap.castShadow = castShadow;
+    tagRegion(elbowCap, 'hands');
     const forearmMesh = new THREE.Mesh(forearmGeo, forearmMat);
     forearmMesh.castShadow = castShadow;
     tagRegion(forearmMesh, 'hands');
     elbow.add(forearmMesh);
+    elbow.add(elbowCap);
 
     // Wristwatch on Left wrist with distinct rectangular bezel face (Elena reference callout!)
     if (side > 0 && activeOutfit.accessories.watch) {
@@ -1309,12 +1406,9 @@ export function buildStylizedHumanRig(
   const rightArm = buildArmSide(-1);
 
   // ── 6. LEGS, CARGO POCKETS, ROLLED CUFFS & GROUNDED FOOTWEAR ──────────────
-  const isShorts =
-    activeOutfit.bottomStyle === 'shorts' ||
-    activeOutfit.bottomStyle === 'falda' ||
-    activeOutfit.bottomStyle === 'vestido' ||
-    activeOutfit.bottomStyle === 'ropa_interior' ||
-    wardrobeMask.isDress;
+  // HP2.3: cobertura de la prenda inferior desde la máscara de vestuario (short de correr, bermuda, falda, leggings).
+  const isShorts = wardrobeMask.thighCover < 0.999;
+  const hugLegs = wardrobeMask.hugLegs && !isShorts;
   const isCargo = activeOutfit.bottomStyle === 'pantalon_cargo' && !wardrobeMask.isDress;
 
   const buildLegSide = (side: -1 | 1) => {
@@ -1326,21 +1420,45 @@ export function buildStylizedHumanRig(
     const tLen = props.thighLength;
     const thighMat = wardrobeMask.hideThighsWithSkirt ? skinMat : bottomMat;
     const thighRadiusScale = isCargo ? 1.14 : 1.06;
-    const thighGeo = trackGeo(
-      loft(
+    const anat: LimbAnatomyParams = { side, ...limbTone };
+    const tRings = thighRings(anat, props.thighR, props.calfR, tLen, isFem);
+    const sLen = props.shinLength;
+    const sRings = shinRings(anat, props.calfR, sLen);
+    const addLegPart = (rings: LoftRing[], mat: THREE.Material, parent: THREE.Object3D, radial = segs) => {
+      const m = new THREE.Mesh(trackGeo(loft(rings, radial)), mat);
+      m.castShadow = castShadow;
+      m.receiveShadow = true;
+      tagRegion(m, 'legs');
+      parent.add(m);
+      return m;
+    };
+    const thighTop = tRings[tRings.length - 1]!.y;
+    if (!isShorts && !hugLegs) {
+      // Pantalón: la tela no marca músculos (silueta recta de siempre).
+      addLegPart(
         [
           { y: -tLen, rx: props.calfR * 1.12 * thighRadiusScale, rz: props.calfR * 1.12 * thighRadiusScale },
           { y: -tLen * 0.45, rx: props.thighR * thighRadiusScale, rz: props.thighR * thighRadiusScale },
           { y: 0.012, rx: props.thighR * 0.98 * thighRadiusScale, rz: props.thighR * 0.98 * thighRadiusScale },
         ],
-        segs
-      )
-    );
-    const thighMesh = new THREE.Mesh(thighGeo, thighMat);
-    thighMesh.castShadow = castShadow;
-    thighMesh.receiveShadow = true;
-    tagRegion(thighMesh, 'legs');
-    hip.add(thighMesh);
+        thighMat,
+        hip
+      );
+    } else if (hugLegs) {
+      // Leggings: la licra sigue cuádriceps, vasto medial e isquiotibiales.
+      addLegPart(hugRings(tRings, 1.025, 0.3), bottomMat, hip);
+    } else {
+      // HP2.3: pierna descubierta anatómica + pernera del short solo en la parte cubierta.
+      const cover = wardrobeMask.thighCover;
+      const coverY = -tLen * cover;
+      addLegPart(sliceLoftRings(tRings, -tLen, cover > 0.01 ? coverY + 0.012 : thighTop), skinMat, hip);
+      if (cover > 0.01) {
+        const leg = hugRings(sliceLoftRings(tRings, coverY, thighTop), cover < 0.5 ? 1.13 : 1.1, 0.9);
+        // Dobladillo con algo de vuelo (la tela no se pega a la pierna).
+        leg[0] = { ...leg[0]!, rx: leg[0]!.rx * 1.05, rz: leg[0]!.rz * 1.05 };
+        addLegPart(leg, bottomMat, hip);
+      }
+    }
 
     // Prominent 3D Cargo Side Pockets + Top Flap (ELENA SIGNATURE!)
     if (isCargo && lod < 2) {
@@ -1368,10 +1486,27 @@ export function buildStylizedHumanRig(
     knee.position.set(0, -tLen, 0);
     hip.add(knee);
 
-    const sLen = props.shinLength;
-    const shinPantEnd = isShorts ? 0 : activeOutfit.bottomCuffed ? sLen * 0.8 : sLen * 0.96;
+    const shinPantEnd = isShorts ? 0 : hugLegs ? sLen * wardrobeMask.shinCover : activeOutfit.bottomCuffed ? sLen * 0.8 : sLen * 0.96;
+    // Rodilla: casquete que rellena el pliegue + rótula delante (si se ve la forma: piel o licra).
+    const kneeBare = isShorts || hugLegs;
+    const kneeMat = isShorts ? skinMat : bottomMat;
+    const kneeR = isShorts ? props.calfR * 1.0 : hugLegs ? props.calfR * 1.03 : props.calfR * 1.13 * thighRadiusScale;
+    const kneeCap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(kneeR, lod === 0 ? 14 : 10, lod === 0 ? 10 : 7)), kneeMat);
+    kneeCap.scale.set(1.02, 1.0, 0.96);
+    kneeCap.castShadow = castShadow;
+    tagRegion(kneeCap, 'legs');
+    knee.add(kneeCap);
+    if (kneeBare && lod < 2) {
+      const patella = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(props.calfR * 0.46, 10, 8)), kneeMat);
+      patella.scale.set(1.0, 1.18, 0.55);
+      patella.position.set(0, props.calfR * 0.12, props.calfR * 0.66);
+      tagRegion(patella, 'legs');
+      knee.add(patella);
+    }
 
-    if (shinPantEnd > 0.01) {
+    if (shinPantEnd > 0.01 && hugLegs) {
+      addLegPart(hugRings(sliceLoftRings(sRings, -shinPantEnd, sRings[sRings.length - 1]!.y), 1.03, 0.3), bottomMat, knee);
+    } else if (shinPantEnd > 0.01) {
       const shinPantGeo = trackGeo(
         loft(
           [
@@ -1408,21 +1543,9 @@ export function buildStylizedHumanRig(
     }
 
     if (shinPantEnd < sLen * 0.92) {
-      const bareShin = new THREE.Mesh(
-        trackGeo(
-          loft(
-            [
-              { y: -sLen, rx: props.calfR * 0.68, rz: props.calfR * 0.72 },
-              { y: -shinPantEnd + 0.02, rx: props.calfR * 0.92, rz: props.calfR * 0.94 },
-            ],
-            10
-          )
-        ),
-        skinMat
-      );
-      bareShin.castShadow = castShadow;
-      tagRegion(bareShin, 'legs');
-      knee.add(bareShin);
+      // HP2.3: pierna anatómica (gemelos, tibia plana, Aquiles, maléolos) en la parte descubierta.
+      const bareTop = shinPantEnd > 0.01 ? -shinPantEnd + 0.02 : sRings[sRings.length - 1]!.y;
+      addLegPart(sliceLoftRings(sRings, -sLen, bareTop), skinMat, knee, 12);
     }
 
     const ankle = new THREE.Group();

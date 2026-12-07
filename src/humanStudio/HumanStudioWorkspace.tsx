@@ -242,6 +242,8 @@ const TOP_STYLES: readonly { id: HumanTopStyleId; label: string }[] = [
   { id: 'abrigo', label: 'Abrigo / Bata' },
   { id: 'chaleco', label: 'Chaleco' },
   { id: 'ropa_interior', label: 'Capa base / interior' },
+  { id: 'tirantes', label: 'Camiseta de tirantes (deportiva)' },
+  { id: 'top_deportivo', label: 'Top deportivo (abdomen al aire)' },
 ];
 
 const BOTTOM_STYLES: readonly { id: HumanBottomStyleId; label: string }[] = [
@@ -254,6 +256,8 @@ const BOTTOM_STYLES: readonly { id: HumanBottomStyleId; label: string }[] = [
   { id: 'deportivo', label: 'Deportivo' },
   { id: 'trabajo', label: 'Trabajo' },
   { id: 'ropa_interior', label: 'Base interior' },
+  { id: 'shorts_deportivo', label: 'Short de correr' },
+  { id: 'leggings', label: 'Leggings / mallas' },
 ];
 
 const FOOTWEAR_STYLES: readonly { id: HumanFootwearStyleId; label: string }[] = [

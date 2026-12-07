@@ -12,6 +12,8 @@ import {
   createElenaProfile,
   createHumanProfileFromBaseMesh,
   HUMAN_HAIR_STYLES,
+  UNIVERSAL_OUTFIT_PRESETS,
+  applyOutfitPresetPreservingIdentity,
 } from '../../src/humanStudio/humanPresets';
 import type { HumanBaseMeshId, HumanCharacterProfile, HumanHairStyleId } from '../../src/humanStudio/humanTypes';
 
@@ -56,6 +58,14 @@ if (hairsParam) {
   }
 }
 
+// HP2.3: ?outfit=correr|gimnasio viste a todo el elenco; ?pose=bend dobla codos y rodillas (QA de articulaciones).
+const outfitParam = params.get('outfit');
+if (outfitParam) {
+  const preset = UNIVERSAL_OUTFIT_PRESETS.find((o) => o.id === `outfit-preset-${outfitParam}`);
+  if (preset) for (const c of cells) c.profile = applyOutfitPresetPreservingIdentity(c.profile, preset);
+}
+const bend = params.get('pose') === 'bend';
+
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(cellW, cellH);
@@ -87,7 +97,9 @@ cells.forEach((cell, col) => {
       rootPos: [0, 0, 0],
       rootRotY: 0,
       pelvisPos: [0, rig.proportions.hipY, 0],
-      jointOverrides: {},
+      jointOverrides: bend
+        ? { elbowL: [-1.4, 0, 0], elbowR: [-0.7, 0, 0], kneeL: [1.3, 0, 0], kneeR: [0.5, 0, 0], hipL: [-0.9, 0, 0], hipR: [-0.3, 0, 0] }
+        : {},
       leftArmIK: null,
       rightArmIK: null,
       leftHandPose: 'relajada',
@@ -102,6 +114,20 @@ cells.forEach((cell, col) => {
   tris = Math.max(tris, rig.triangleCount);
   const p = rig.proportions;
   views.forEach((view, row) => {
+    if (view === 'legs' || view === 'legside' || view === 'arms') {
+      const yawL = view === 'legside' ? Math.PI / 2 : view === 'arms' ? THREE.MathUtils.degToRad(30) : THREE.MathUtils.degToRad(20);
+      const tyL = view === 'arms' ? p.totalHeight * 0.66 : p.totalHeight * 0.3;
+      const distL = p.totalHeight * (view === 'arms' ? 1.15 : 1.25);
+      camera.position.set(Math.sin(yawL) * distL, tyL + 0.05, Math.cos(yawL) * distL);
+      camera.lookAt(0, tyL, 0);
+      renderer.render(scene, camera);
+      const y0L = row * (cellH + labelH);
+      ctx.drawImage(renderer.domElement, col * cellW, y0L + labelH);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0L + 13);
+      return;
+    }
     const head = view === 'head' || view === 'back' || view === 'side' || view === 'headthree';
     const yaw =
       view === 'three' || view === 'headthree' ? THREE.MathUtils.degToRad(35) : view === 'back' ? Math.PI : view === 'side' ? Math.PI / 2 : 0;

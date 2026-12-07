@@ -366,7 +366,10 @@ export type HumanTopStyleId =
   | 'ropa_interior'
   | 'uniforme_intechnology'
   | 'polo'
-  | 'blusa';
+  | 'blusa'
+  /** HP2.3: ropa atlética */
+  | 'tirantes'
+  | 'top_deportivo';
 
 export type HumanBottomStyleId =
   | 'pantalon_recto'
@@ -377,7 +380,10 @@ export type HumanBottomStyleId =
   | 'vestido'
   | 'ropa_interior'
   | 'deportivo'
-  | 'trabajo';
+  | 'trabajo'
+  /** HP2.3: ropa atlética */
+  | 'shorts_deportivo'
+  | 'leggings';
 
 export type HumanFootwearStyleId = 'zapatos' | 'botas' | 'tenis' | 'sandalias';
 
@@ -951,6 +957,8 @@ export function humanProfileToLegacyCharacterConfig(
     blusa: 'blusa',
     vestido: 'blusa',
     ropa_interior: 'camiseta',
+    tirantes: 'camiseta',
+    top_deportivo: 'camiseta',
   };
   const bottomMap: Record<HumanBottomStyleId, LegsClothingId> = {
     pantalon_recto: 'pantalon_casual',
@@ -962,6 +970,8 @@ export function humanProfileToLegacyCharacterConfig(
     deportivo: 'pantalon_casual',
     trabajo: 'mezclilla',
     ropa_interior: 'pantalon_corto',
+    shorts_deportivo: 'pantalon_corto',
+    leggings: 'pantalon_casual',
   };
   const footwearMap: Record<HumanFootwearStyleId, FootwearStyleId> = {
     zapatos: 'zapatos',

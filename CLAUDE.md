@@ -35,7 +35,13 @@ estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
 y dejar una biblioteca completa de peinados con el sistema «groomed»; (2) rostros variados por edad y forma (niños
 reales: cráneo grande, rasgos bajos, ojos grandes, nariz pequeña; adolescentes; mayores); (3) cuerpos más humanos
 (brazos, piernas, manos, articulaciones); (4) ropa atlética + carrera reutilizables; (5) video corto: Elena atlética,
-conversación sencilla con Daniel y se va corriendo por la banqueta. Todo en la fábrica compartida. Pedro clásico del
+conversación sencilla con Daniel y se va corriendo por la banqueta. Todo en la fábrica compartida.
+**Siguiente pedido (usuario, tras lo anterior):** variedad corporal realista en la fábrica: sobrepeso/obesidad
+(torso más grande), proporciones torso↔piernas (torso grande/piernas cortas y al revés), glúteos más grandes o
+atléticos, pechos femeninos de varios tamaños con física (rebote secundario). Hacerlo DESPUÉS de cerrar (1)–(5).
+Arquitectura acordada para esa fase (idea del usuario): **cuerpo base anatómico completo con ropa interior + prendas
+como capas** generadas desde la forma del cuerpo (holgura por prenda, máscaras que ocultan el cuerpo tapado para
+rendimiento móvil, cambio de ropa sin reconstruir el cuerpo). Precedente: `hugRings` (leggings) en humanLimbAnatomy. Pedro clásico del
 visor: NO migrar todavía (el usuario dijo «aún no»).
 
 ### Misión anterior

@@ -74,6 +74,52 @@ export function subdivideLoftRings(rings: readonly LoftRing[], subdivisions: num
   return out;
 }
 
+/**
+ * HP2.3: cinta plana (sección rectangular ancho × grosor) a lo largo de una polilínea suave: tirantes, cintas,
+ * cinturones finos. `side` es la dirección del ancho (p. ej. eje X para un tirante que cruza el hombro).
+ */
+export function createRibbonGeometry(
+  points: readonly THREE.Vector3[],
+  width: number,
+  thickness: number,
+  side: THREE.Vector3 = new THREE.Vector3(1, 0, 0),
+  samples = 32
+): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => p.clone()));
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const W = side.clone().normalize();
+  const n = Math.max(2, samples);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const p = curve.getPointAt(t);
+    const T = curve.getTangentAt(t);
+    const N = new THREE.Vector3().crossVectors(T, W).normalize();
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      pos.push(p.x + W.x * a * width * 0.5 + N.x * b * thickness * 0.5, p.y + W.y * a * width * 0.5 + N.y * b * thickness * 0.5, p.z + W.z * a * width * 0.5 + N.z * b * thickness * 0.5);
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 4; k++) {
+      const a = i * 4 + k;
+      const b = i * 4 + ((k + 1) % 4);
+      const c = a + 4;
+      const d = b + 4;
+      idx.push(a, b, d, a, d, c);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function createLoftedMeshGeometry(
   inputRings: readonly LoftRing[],
   radialSegments = 14,

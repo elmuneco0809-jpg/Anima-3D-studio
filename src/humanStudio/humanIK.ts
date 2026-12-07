@@ -167,6 +167,18 @@ export interface WardrobeBodyMask {
   outerClearanceScale: number;
   waistClearanceScale: number;
   sleeveMode: 'none' | 'short' | 'rolled' | 'long' | 'inner_short';
+  /** HP2.3: fracción del muslo (desde la cadera) cubierta por la prenda inferior (1 pantalón, 0.32 short de correr). */
+  thighCover: number;
+  /** HP2.3: fracción de la pierna (desde la rodilla) cubierta por la prenda inferior. */
+  shinCover: number;
+  /** HP2.3: la prenda inferior se ciñe a la anatomía (leggings): sigue cuádriceps, rodilla y gemelos. */
+  hugLegs: boolean;
+  /** HP2.3: bajo esta fracción de la altura del torso la piel queda al aire (top deportivo). 0 = cubierto. */
+  torsoBareBelow: number;
+  /** HP2.3: sobre esta fracción del torso, escote/hombros al aire (tirantes). 1 = cubierto hasta el cuello. */
+  necklineBareAbove: number;
+  /** HP2.3: tirantes sobre los hombros (camiseta de tirantes / top deportivo). */
+  straps: boolean;
 }
 
 /**
@@ -217,7 +229,21 @@ export function computeWardrobeBodyMask(
     sleeveMode = 'short';
   } else if (top === 'chaleco') {
     sleeveMode = 'inner_short';
+  } else if (top === 'tirantes' || top === 'top_deportivo') {
+    sleeveMode = 'none';
   }
+  const athleticTop = top === 'tirantes' || top === 'top_deportivo';
+  const thighCover =
+    isDress || bottom === 'falda'
+      ? 0
+      : bottom === 'shorts_deportivo'
+        ? 0.32
+        : bottom === 'ropa_interior'
+          ? 0.12
+          : bottom === 'shorts'
+            ? 0.78
+            : 1;
+  const shinCover = thighCover < 1 ? 0 : bottom === 'leggings' ? 0.88 : 0.96;
 
   return {
     isDress,
@@ -228,6 +254,12 @@ export function computeWardrobeBodyMask(
     outerClearanceScale,
     waistClearanceScale,
     sleeveMode,
+    thighCover,
+    shinCover,
+    hugLegs: bottom === 'leggings',
+    torsoBareBelow: top === 'top_deportivo' ? 0.5 : 0,
+    necklineBareAbove: athleticTop ? 0.78 : 1,
+    straps: athleticTop,
   };
 }
 

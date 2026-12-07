@@ -16,6 +16,8 @@
     `humanFaceAge.test.ts` 3). Pendiente visual: manchas en mejillas de pieles oscuras; rizados algo ruidosos.
   - **Siguiente:** cuerpos (lofts anatómicos de brazos/piernas, rodilla/codo), ropa atlética, carrera con fase de
     vuelo, video Elena atlética.
+  - **Pedido nuevo (después de lo anterior):** tipos de cuerpo: sobrepeso, torso/piernas desproporcionados, glúteos
+    grandes/atléticos, pechos de varios tamaños con física secundaria (ver CLAUDE.md).
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
 - **Avance estimado INF3.0:** ~88 %
 - **Completado:** Memory 1.0; #20; 21a; 21b gestor; 22a controlador; 23 descriptores + ANIMA; 24a BASE_URL +
