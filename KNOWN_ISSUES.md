@@ -9,7 +9,7 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | 1 | App.tsx desactiva workspaces cinematográficos al cambiar de área | 🔴 | CORREGIDO (etapa 22a) | `handleSelectArea` pone todos en false si area≠'estudio' (≈l.5620) → desmonta y aborta exportación | Controlador único; retener workspace que exporta |
 | 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | CORREGIDO (etapa 22a) | efecto de limpieza l.256–262 `exportAbortRef.current?.abort()`; mismo patrón en UltimoTren (l.150), SaltoMirador (l.158), AlgoAprendiendo (l.164), ElUltimoGolpe (l.246) | Trabajo en gestor central; el desmontaje no aborta si el workspace queda retenido |
 | 3 | Video Studio pierde audio obligatorio si `decodeAudioBlobToMasterMix` devuelve null | 🔴 | CORREGIDO (etapa 21a) | `videoRecorder.ts` l.155–156 `catch { return null }`; l.191–199: si `includeAudio && audioBlob` y falla → `masterMix=null` → `exportUniversalVideo` exporta mudo sin aviso. `UniversalExportRequest` no tiene noción de audio obligatorio | `requireAudio` en la petición (desde la config del proyecto) + error `AUDIO_REQUIRED`; silencio solo con `allowSilentFallback` explícito |
-| 4 | Segmentos sin puntos de recuperación independientes | 🟠 | CONFIRMADO | WebCodecs (l.870) y MediaRecorder (l.1320) recorren todos los segmentos en una sola sesión de codificador/muxer; un fallo pierde todo | Segmentos codificados aparte + manifiesto + ensamblado por paquetes, o limitación documentada |
+| 4 | Segmentos sin puntos de recuperación independientes | 🟠 | LIMITACIÓN DOCUMENTADA (INF3.0) | WebCodecs y MediaRecorder recorren los segmentos en una sola sesión de codificador; un fallo a mitad obliga a reintentar la exportación completa (el gestor la marca `failed`/`interrupted` con el motivo y el % alcanzado) | Ver «Limitación #4» abajo. Narrativa Urbana SÍ exporta un archivo por escena con puntos de control |
 | 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CORREGIDO (etapa 21c) | Antes: `Uint8Array` en el heap hasta el final + el muxer WebM copiaba cada paquete 3 veces más | `PacketSpool` (bloques Blob de 4 MB) + muxers que ensamblan por trozos sin copiar; salida idéntica byte a byte |
 | 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | CORREGIDO (etapa 21a) | `ensureCompiledAudio` l.264–277: `renderFrecuencia404MasterAudio` síncrono; si lanza, `compilingAudio` queda en true y el estado nunca se limpia | try/finally + mensaje de error; caché por firma de proyecto |
 | 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CORREGIDO (etapa 23) | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
@@ -114,6 +114,24 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   `urbanNarrative`; una entrada por escena en Narrativa). «Ver producción» navega a su sección mediante
   `SECTION_EXPORT_OWNERS` (workspaceController) en vez de un caso especial por dueño.
 - A-03 corregido (ver tabla). `SubtitleExportResult.audioWarning` informa la salida sin sonido elegida.
+
+## Limitación #4 — segmentos recuperables (decisión INF3.0)
+- **Qué pasa hoy:** una exportación segmentada («Segmentar largo») es UNA sesión de codificador; si falla el
+  segmento 3 de 5, se reintenta todo. Recargar la página a mitad también obliga a empezar de nuevo (el trabajo queda
+  «Interrumpido», nunca «completado»). Excepción: Narrativa Urbana exporta un archivo por escena (cada escena es un
+  trabajo independiente del gestor y sobrevive al fallo de las demás).
+- **Por qué no se implementó ahora:** cada segmento ya empieza con fotograma clave y `PacketSpool` guarda los paquetes
+  por bloques, que es la base necesaria. Falta recrear el codificador a mitad de exportación y, en MP4, comprobar que
+  el nuevo avcC (SPS/PPS) coincide con el del primer tramo; si no coincide, el archivo resultante no se reproduce.
+  Ese cambio va en la ruta crítica de TODAS las exportaciones y aquí no se puede probar contra un codificador real
+  que falle (Chromium sin GPU solo da VP9; el H.264 de Safari no está disponible). Introducirlo sin poder probarlo
+  arriesgaba romper lo que hoy funciona.
+- **Diseño previsto:** (1) `videoEncoder.flush()` al cerrar cada segmento → punto de control {segmento, nº de
+  paquetes de video}; (2) ante un error recuperable (ENCODER_ERROR, STALL_TIMEOUT; nunca CANCELLED) recortar los
+  paquetes al último punto, recrear el codificador con la misma configuración y repetir SOLO ese segmento (1
+  reintento); (3) MP4: comparar el avcC nuevo con el primero y, si difiere, fallar con un mensaje claro; (4) para
+  sobrevivir a una recarga, volcar los bloques del spool a IndexedDB con un manifiesto (requiere cuota de
+  almacenamiento: en iPhone puede no alcanzar).
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).
