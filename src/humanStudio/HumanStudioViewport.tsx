@@ -90,6 +90,8 @@ export interface HumanStudioViewportProps {
   qualityProfile: HumanQualityProfileId;
   lodLevel: HumanLodLevel;
   outlineEnabled: boolean;
+  /** HBD 4.1 r2: maniquí de forma (sin ropa ni detalles íntimos; adultos). */
+  mannequin?: boolean;
   animPlaying: boolean;
   windStrength: number;
   compareClassic: boolean;
@@ -1714,6 +1716,7 @@ const HumanStudioViewport = forwardRef<HumanStudioViewportHandle, HumanStudioVie
         lod: props.lodLevel,
         castShadow: true,
         outline: props.outlineEnabled,
+        mannequin: props.mannequin === true,
       });
       rig.setDisplayMode(props.displayMode);
       rig.setOutline(props.outlineEnabled);
@@ -1747,6 +1750,7 @@ const HumanStudioViewport = forwardRef<HumanStudioViewportHandle, HumanStudioVie
       });
     }, [
       geometrySignature,
+      props.mannequin,
       props.compareClassic,
       props.activeInteractionId,
       props.evolutionShowcaseScene,

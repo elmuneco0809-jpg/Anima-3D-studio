@@ -1500,7 +1500,10 @@ function solveStylizedHumanProportions(
   const headCenterY = hipY + Math.max(0.11, torsoH * 0.28) * 0.45 + torsoH * 0.94 + neckH * 0.88 + headH * 0.44;
   const eyeY = headCenterY + headH * 0.5 * (HEAD_EYE_SOCKET_U.y + faceAgeLayout(ageAdjustedFace(profile.face, facialAge)).eyeLineU) + ((profile.eyes.eyeHeight ?? 1) - 1) * 0.02;
 
-  const legColX = Math.min(0.145, Math.max(0.052, pelvisW * 0.27));
+  // r2: las articulaciones de la cadera son ÓSEAS: la grasa de caderas/muslos crece hacia fuera Y hacia dentro (con
+  // sobrepeso los muslos se tocan). Antes la columna salía del ancho con grasa y las piernas se separaban al engordar.
+  const pelvisBoneW = baseTorsoW * base.pelvisW * (pelvisMul ?? wMul) * b.hipWidth * shapeMul.pelvisBone;
+  const legColX = Math.min(0.145, Math.max(0.052, pelvisBoneW * 0.27));
   const thighR = Math.min(0.16, Math.max(0.038, totalHeight * base.thighR * limbMul * b.thighThickness * shapeMul.thighR * gk));
   const calfR = Math.min(0.1, Math.max(0.03, thighR * 0.76 * b.calfThickness * (shapeMul.calfR / Math.max(1e-3, shapeMul.thighR))));
 

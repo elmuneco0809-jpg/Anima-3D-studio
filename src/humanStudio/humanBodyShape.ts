@@ -133,6 +133,8 @@ export interface BodyShapeMeasureMuls {
   chestW: number;
   chestD: number;
   pelvisW: number;
+  /** Parte ÓSEA del ancho de pelvis (sin grasa): fija las articulaciones de la cadera. */
+  pelvisBone: number;
   pelvisD: number;
   thighR: number;
   calfR: number;
@@ -175,9 +177,12 @@ export function bodyShapeMeasureMuls(
   return {
     waistW: (1 + 1.1 * sat(0.6 * r.waist + 0.4 * r.flanks)) * (1 + 0.025 * rib),
     waistD: 1 + 1.2 * sat(0.6 * r.abdomen + 0.25 * r.lowerAbdomen + 0.15 * r.back),
-    chestW: (1 + 0.45 * chestFat) * (1 + 0.05 * rib) * (1 + 0.05 * rob),
-    chestD: (1 + 0.75 * chestFat) * (1 + 0.04 * rib) * (1 + 0.04 * rob),
+    // r2: en el hombre obeso el pecho (145 cm) superaba a la cintura (119 cm): real, la panza es el perímetro mayor
+    // (pecho ≈126, cintura ≈122). El volumen del pecho masculino por grasa va al lóbulo blando, no al tórax.
+    chestW: (1 + 0.3 * chestFat) * (1 + 0.05 * rib) * (1 + 0.05 * rob),
+    chestD: (1 + 0.45 * chestFat) * (1 + 0.04 * rib) * (1 + 0.04 * rob),
     pelvisW: (1 + 0.7 * r.hips) * (1 + 0.05 * rob),
+    pelvisBone: 1 + 0.05 * rob,
     pelvisD: 1 + 0.35 * r.hips + 0.25 * r.glutes,
     thighR: 1 + 0.6 * r.thighs,
     calfR: 1 + 0.9 * r.calves,

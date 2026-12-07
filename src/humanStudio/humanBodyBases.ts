@@ -57,8 +57,9 @@ export const MALE_BODY_BASE_V3: BodyBaseV3 = {
   torsoW: 0.19,
   chestWMul: 1.0,
   chestD: 0.126,
-  waistW: 0.9,
-  waistD: 0.88,
+  // HBD 4.1 r2 (sonda de perímetros): cintura de hombre promedio 80 cm / 20.6 cm de fondo → ≈86 cm (real ≈85–88).
+  waistW: 0.95,
+  waistD: 0.95,
   pelvisW: 0.92,
   pelvisD: 0.95,
   shoulder: 0.119,
@@ -81,14 +82,17 @@ export const FEMALE_BODY_BASE_V3: BodyBaseV3 = {
   chestD: 0.114,
   // Medido (QA HBD 4.1): con 0.86 × la cintura de la malla (0.82) la cintura de una mujer promedio de 1.68 m medía
   // ≈20 cm de ancho (real ≈24–27 cm; relación frontal cintura/cadera ≈0.72) → «avispa». 1.05 → ≈24 cm.
-  waistW: 1.05,
-  waistD: 0.77,
+  // HBD 4.1 r2 (sonda de perímetros, cinta métrica): aun así la cintura medía 61 cm con 13.7 cm de FONDO (real ≈72–76 cm
+  // y ≈18–20 cm): cintura/cadera 0.64 = silueta de cirugía (cintura de avispa + glúteos de bola). → ancho 1.13, fondo 0.98.
+  waistW: 1.13,
+  waistD: 0.98,
   pelvisW: 1.1,
   pelvisD: 1.05,
   shoulder: 0.103,
   neckR: 0.29,
-  thighR: 0.0465,
-  upperArmR: 0.026,
+  // r2: muslo (bajo el pliegue glúteo) 53 → ≈57 cm y brazo 25 → ≈27.5 cm en la mujer promedio (real ≈56–60 / 27–29).
+  thighR: 0.049,
+  upperArmR: 0.0285,
   legFrac: 0.555,
   ribcage: 0.92,
   waistDefinition: 1.0,

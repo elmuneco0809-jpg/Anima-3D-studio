@@ -75,6 +75,20 @@ export interface SoftTissueField {
    */
   belly: (Lobe & { sag: number; creaseY: number; creaseR: number; angW: number }) | null;
   glute: (Lobe & { lift: number }) | null;
+  /**
+   * HBD 4.1 r2 — la grasa abdominal por ZONAS (no una bola pareja): pliegue a la altura del ombligo que separa el
+   * abdomen alto del bajo («delantal»), flancos («llantitas») sobre la pretina y rollo de la espalda baja. Todo se
+   * pliega sobre la pretina como el vientre (`crease`).
+   */
+  rolls: {
+    navelY: number;
+    navelDepth: number;
+    navelSigma: number;
+    /** Semiancho angular del pliegue (rad desde el frente). */
+    navelAng: number;
+    flank: { cy: number; up: number; depth: number; R: number } | null;
+    backRoll: { cy: number; up: number; depth: number; R: number } | null;
+  } | null;
 }
 
 export interface TorsoAnatomy {
@@ -122,6 +136,8 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   const ribRz = lerp(P.waistD * 0.49, P.chestD * 0.5, 0.6);
   // Contorno (relieve geométrico del anillo) más suave en cuerpos blandos
   const softK = 1 - 0.5 * clamp01(base.softness + (shape.softness ?? 0) * 0.6 - 0.15);
+  // HBD 4.1 r2: curva lumbar (perfil en «S»): más marcada en mujeres, menor en niños y mayores (espalda más recta).
+  const lordosis = (inp.feminine ? 1 : 0.6) * (1 - 0.5 * child) * (1 - 0.5 * senior);
 
   // A la altura de la entrepierna la cadera ES el muslo: el anillo abarca el lado externo de los muslos (antes era más
   // estrecho y el muslo asomaba por los costados) y por delante no sobresale del muslo (sin «repisa» de pañal).
@@ -131,7 +147,9 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   // anillo ya va bajando ahí): por debajo del glúteo no asoma el muslo.
   const crotchRx = Math.max(P.pelvisW * 0.4, thighOuter(1.05));
   const ellipseAtThigh = Math.pow(Math.sqrt(Math.max(0.05, 1 - (P.legColX / crotchRx) ** 2)), 0.9);
-  const gluteFoldBack = (P.thighR * (1 + 0.1 * shape.glutes) * 1.14) / ellipseAtThigh;
+  // r2: el glúteo (polo inferior incluido) ya se aplica igual al tronco y al muslo: el anillo solo contiene la parte
+  // trasera alta del muslo (≈1.06·r con su pliegue), sin el inflado previo que dejaba un escalón en la prenda.
+  const gluteFoldBack = (P.thighR * 1.06) / ellipseAtThigh;
   const keys: LoftRing[] = [
     {
       y: crotchY,
@@ -159,18 +177,25 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     },
     { y: pelvisH * 0.24, rx: P.pelvisW * (0.48 + 0.01 * f) * loveHandles, rz: P.pelvisD * 0.48, planarity: 0.9 },
     // Bajo vientre / cresta ilíaca → cintura
-    { y: T(0.06), rx: lerp(P.pelvisW * 0.47, waistRx, 0.55) * loveHandles, rz: lerp(P.pelvisD * 0.47, P.waistD * 0.5, 0.55), planarity: 0.9 },
+    {
+      y: T(0.06),
+      rx: lerp(P.pelvisW * 0.47, waistRx, 0.55) * loveHandles,
+      rz: lerp(P.pelvisD * 0.47, P.waistD * 0.5, 0.55),
+      backScale: 1 - 0.09 * lordosis,
+      planarity: 0.9,
+    },
     {
       y: T(0.2),
       rx: waistRx * (1 + 0.06 * fatX),
       rz: P.waistD * 0.49,
-      // Espalda baja: rollo de grasa lumbar (más en hombres y mayores)
-      backScale: 1 - 0.03 * f + 0.08 * Math.max(0, rf.back),
+      // Lordosis (la espalda baja se mete entre glúteo y escápulas: la curva en «S» del perfil) y rollo de grasa
+      // lumbar (más en hombres y mayores)
+      backScale: 1 - 0.16 * lordosis + 0.08 * Math.max(0, rf.back),
       planarity: 0.88,
       torsoContour: 0.25 * tone * (1 - fatX) * softK,
     },
     // Arco costal (borde inferior de la caja torácica): separa tórax y abdomen
-    { y: T(0.31), rx: ribRx, rz: ribRz, backScale: 1 + 0.04 * Math.max(0, rf.back), planarity: 0.87, torsoContour: 0.35 * (1 - fatX * 0.8) * softK },
+    { y: T(0.31), rx: ribRx, rz: ribRz, backScale: 1 - 0.06 * lordosis + 0.04 * Math.max(0, rf.back), planarity: 0.87, torsoContour: 0.35 * (1 - fatX * 0.8) * softK },
     { y: T(0.42), rx: P.chestW * 0.5, rz: P.chestD * 0.5, backScale: 1 + 0.04 * fatX, planarity: 0.86, torsoContour: 0.45 * (1 - fatX * 0.8) * softK },
     // Pecho: pectorales en hombres (tono), escápulas atrás. El busto NO está aquí: es un volumen blando aparte.
     {
@@ -230,7 +255,9 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
   const bellyReach = Math.max(P.waistW * 0.5, P.waistD * 0.5 + bellyDepth);
   const creaseY = pelvisTopY + 0.004 + 0.035 * bellyReach;
   // Redondeo del polo inferior sobre la pretina ≈ la proyección del vientre (cuarto de círculo)
-  const creaseR = Math.min(0.12, Math.max(0.02, bellyDepth * 0.75 + 0.01));
+  // r2: con un radio menor que la proyección la panza terminaba en un «estante» de base plana sobre la pretina. El
+  // vientre androide (alto, firme) se redondea hacia la pretina; el bajo (delantal) cuelga más sobre ella.
+  const creaseR = Math.min(0.15, Math.max(0.02, bellyDepth * (1.15 - 0.35 * lowBias) + 0.012));
   const belly =
     bellyAmt > 0.02
       ? {
@@ -250,19 +277,47 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
           angW: 0.95 + 0.45 * bellyAmt,
         }
       : null;
+  // Grasa por zonas: con poca grasa no hay pliegues; aparecen con el sobrepeso.
+  const flankFat = Math.max(0, rf.flanks - 0.06);
+  const backFat = Math.max(0, rf.back - 0.12);
+  const rolls =
+    bellyAmt > 0.12 || flankFat > 0.02 || backFat > 0.02
+      ? {
+          // Ombligo a la altura de la cintura (fila baja de los abdominales en el relieve)
+          navelY: T(0.2),
+          navelDepth: belly ? Math.min(0.016, belly.depth * 0.15) * clamp01((bellyAmt - 0.12) / 0.35) : 0,
+          navelSigma: P.torsoH * (0.025 + 0.02 * bellyAmt),
+          navelAng: 0.6 + 0.35 * bellyAmt,
+          // Llantitas: sobre la cresta ilíaca, a los costados (más en mujeres y en el patrón «manzana»)
+          flank:
+            flankFat > 0.02
+              ? { cy: pelvisTopY + P.torsoH * 0.09, up: P.torsoH * (0.12 + 0.05 * flankFat), depth: P.waistW * 0.055 * Math.min(1, flankFat), R: 0.012 + P.waistW * 0.05 * Math.min(1, flankFat) }
+              : null,
+          // Rollo lumbar (sobre la pretina, atrás): obesidad y mayores
+          backRoll:
+            backFat > 0.02
+              ? { cy: pelvisTopY + P.torsoH * 0.06, up: P.torsoH * (0.1 + 0.04 * backFat), depth: P.waistD * 0.07 * Math.min(1, backFat), R: 0.01 + P.waistD * 0.06 * Math.min(1, backFat) }
+              : null,
+        }
+      : null;
   // Mayores: los glúteos pierden volumen y se aplanan
   const g = shape.glutes * (1 - 0.4 * child) * (1 - 0.2 * senior);
   const gt = shape.gluteTone;
+  // HBD 4.1 r2 — glúteo anatómico (antes «operado»: una bola entre la pretina y la entrepierna, cortada en la
+  // entrepierna porque ahí termina la malla del tronco). Real: nace en la cresta ilíaca con pendiente suave desde la
+  // espalda baja (lordosis), su máxima proyección está algo por encima de la entrepierna y el polo inferior CUELGA
+  // sobre la parte alta del muslo hasta el pliegue glúteo. El mismo volumen se aplica a las mallas del muslo
+  // (`displaceLegSoftTissue`): un glúteo continuo tronco→muslo, en la piel y en la ropa.
   const glute =
     g > 0.02
       ? {
-          cx: P.pelvisW * 0.21,
-          cy: crotchY + pelvisH * (0.5 + 0.08 * gt),
-          rx: P.pelvisW * (0.2 + 0.07 * g),
-          up: pelvisH * (0.46 + 0.06 * g),
-          down: pelvisH * (0.5 + 0.12 * (1 - gt) * g),
+          cx: P.pelvisW * 0.2,
+          cy: crotchY + pelvisH * (0.22 + 0.06 * gt),
+          rx: P.pelvisW * (0.23 + 0.06 * g),
+          up: pelvisH * (0.95 + 0.05 * g),
+          down: pelvisH * (0.6 + 0.15 * (1 - gt) * g),
           depth: P.pelvisD * (0.035 + 0.3 * g) * (0.85 + 0.3 * gt),
-          lift: 0.12 * gt,
+          lift: 0.08 * gt,
         }
       : null;
   return {
@@ -270,7 +325,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
     crotchY,
     pelvisTopY,
     spineY,
-    soft: { bust, belly, glute },
+    soft: { bust, belly, glute, rolls },
     relief: inp.body
       ? {
           def: inp.body,
@@ -284,7 +339,7 @@ export function buildTorsoAnatomy(inp: TorsoAnatomyInput): TorsoAnatomy {
         }
       : null,
     amounts: { bust: bust ? bustAmt : 0, belly: belly ? bellyAmt : 0, glute: glute ? g : 0 },
-    thighGluteBulge: 1 + 0.1 * g * (1 - 0.3 * gt),
+    thighGluteBulge: 1,
   };
 }
 
@@ -454,6 +509,39 @@ export function softDisplacementAt(
       wg = w;
     }
   }
+  const rolls = anat.soft.rolls;
+  if (rolls) {
+    const cs = clamp01(o.crease ?? 1);
+    const ang = Math.atan2(x, z); // 0 = frente, ±π = espalda
+    let d = 0;
+    // Pliegue del ombligo: surco horizontal en la grasa del vientre (la tela ceñida lo marca poco, la suelta nada)
+    if (rolls.navelDepth > 0 && wbe > 0.02) {
+      const garmentK = o.grooves ? 1 : 0.3 * cs * (1 - o.drape);
+      const a = Math.abs(ang) / rolls.navelAng;
+      if (garmentK > 0 && a < 1) {
+        const g = Math.exp(-(((y - rolls.navelY) / rolls.navelSigma) ** 2)) * (1 - a * a) ** 2;
+        d -= rolls.navelDepth * g * Math.min(1, wbe * 2.5) * garmentK;
+      }
+    }
+    // Llantitas (flancos) y rollo lumbar: lóbulos que cuelgan sobre la pretina
+    const roll = (r: { cy: number; up: number; depth: number; R: number }, center: number, halfW: number) => {
+      let da = Math.abs(Math.abs(ang) - center) / halfW;
+      if (da >= 1) return 0;
+      const v = y - r.cy;
+      const vy = v > 0 ? v / r.up : v / (r.up * 0.45);
+      if (Math.abs(vy) >= 1) return 0;
+      da = (1 - da * da) ** 2;
+      const prof = (1 - vy * vy) ** (v > 0 ? 2 : 1.2);
+      const cfR = 1 - cs + cs * creaseProfile(y, belly ? belly.creaseY : r.cy - r.up * 0.45, r.R);
+      return r.depth * da * prof * cfR;
+    };
+    if (rolls.flank) d += roll(rolls.flank, Math.PI * 0.5, 0.95) * k;
+    if (rolls.backRoll) d += roll(rolls.backRoll, Math.PI, 1.0) * k;
+    if (d !== 0) {
+      dx += (d * x) / len;
+      dz += (d * z) / len;
+    }
+  }
   if (anat.relief) {
     const rr = torsoReliefAt(anat.relief, x, y, z, len);
     const d = (rr.mass + (o.grooves ? rr.groove : 0)) * (o.scale ?? 1);
@@ -500,6 +588,42 @@ export function displaceSoftTissue(
   geo.setAttribute('softW', new THREE.BufferAttribute(softW, 3));
   geo.computeVertexNormals();
   if (averageSeams) averageCoincidentNormals(geo);
+}
+
+/**
+ * HBD 4.1 r2: el polo inferior del glúteo sobre las mallas del MUSLO (piel y perneras). `hipX` = posición lateral de
+ * la articulación de la cadera en el espacio de pelvis (la cadera está a la altura del origen de la pelvis). Solo el
+ * glúteo (busto y vientre no llegan al muslo); sin pesos de física (el muslo se deforma con su esqueleto).
+ */
+export function displaceLegSoftTissue(geo: THREE.BufferGeometry, anat: TorsoAnatomy, hipX: number, o: SoftLayerOptions): void {
+  if (!anat.soft.glute) return;
+  const legOnly: TorsoAnatomy = { ...anat, soft: { bust: null, belly: null, glute: anat.soft.glute, rolls: null }, relief: null };
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const tmp = { d: [0, 0, 0] as [number, number, number], w: [0, 0, 0] as [number, number, number] };
+  const top = anat.soft.glute.cy + anat.soft.glute.up;
+  const bottom = anat.soft.glute.cy - anat.soft.glute.down * 1.05;
+  // Bajo la entrepierna ya no hay surco entre glúteos que la tela deba puentear: el puente de la prenda pasa al de la
+  // piel (sin labio en el bajo de la pernera) conservando el de la prenda en la entrepierna (une con la pelvis).
+  const fade = anat.soft.glute.down * 0.5;
+  const oy: SoftLayerOptions = { ...o };
+  let moved = false;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < bottom || y > top) continue;
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const t = smoothstep(0, 1, (anat.crotchY - y) / fade);
+    oy.gluteBridge = o.gluteBridge + (Math.min(o.gluteBridge, 0.3) - o.gluteBridge) * t;
+    softDisplacementAt(legOnly, x + hipX, y, z, oy, tmp);
+    if (tmp.d[0] || tmp.d[1] || tmp.d[2]) {
+      pos.setXYZ(i, x + tmp.d[0], y + tmp.d[1], z + tmp.d[2]);
+      moved = true;
+    }
+  }
+  if (!moved) return;
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  averageCoincidentNormals(geo);
 }
 
 /**

@@ -50,9 +50,10 @@ const R = (
 export const FAT_FACTORS: Record<'m' | 'f', Record<HumanFatDistributionId, RegionalFactors>> = {
   //            abd  lowA  flank waist chest back hips glut thigh calf arms neck face
   m: {
-    manzana: R(1.6, 0.5, 1.0, 1.15, 0.6, 0.7, 0.4, 0.25, 0.35, 0.25, 0.5, 0.55, 0.6),
-    uniforme: R(1.2, 0.6, 0.9, 1.0, 0.5, 0.6, 0.6, 0.45, 0.5, 0.3, 0.6, 0.45, 0.5),
-    pera: R(0.85, 0.7, 0.8, 0.85, 0.35, 0.5, 0.85, 0.7, 0.65, 0.35, 0.55, 0.35, 0.45),
+    // r2 (sonda de perímetros): brazos y pantorrillas del hombre obeso medían 49/49 cm (real ≈40/43)
+    manzana: R(1.6, 0.5, 1.0, 1.15, 0.6, 0.7, 0.4, 0.25, 0.35, 0.15, 0.3, 0.55, 0.6),
+    uniforme: R(1.2, 0.6, 0.9, 1.0, 0.5, 0.6, 0.6, 0.45, 0.5, 0.2, 0.38, 0.45, 0.5),
+    pera: R(0.85, 0.7, 0.8, 0.85, 0.35, 0.5, 0.85, 0.7, 0.65, 0.25, 0.36, 0.35, 0.45),
   },
   f: {
     manzana: R(1.3, 0.85, 1.0, 1.1, 0.6, 0.65, 0.6, 0.5, 0.45, 0.3, 0.65, 0.4, 0.5),

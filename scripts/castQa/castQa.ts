@@ -125,7 +125,7 @@ ctx.fillStyle = '#1b1d22';
 ctx.fillRect(0, 0, sheet.width, sheet.height);
 let tris = 0;
 cells.forEach((cell, col) => {
-  const rig = buildStylizedHumanRig(cell.profile, { lod: (Number(params.get('lod') ?? 0) as 0 | 1 | 2), castShadow: false });
+  const rig = buildStylizedHumanRig(cell.profile, { lod: (Number(params.get('lod') ?? 0) as 0 | 1 | 2), castShadow: false, mannequin: params.get('maniqui') === '1' });
   scene.add(rig.root);
   const tEnd = runSpeed > 0 ? runTimes[col % runTimes.length]! : 1;
   for (let i = 0, n = runSpeed > 0 ? Math.round(tEnd * 30) : 0; i <= n; i++) {

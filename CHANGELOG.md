@@ -4,6 +4,9 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Siluetas reales (r2):** cintura/cadera/muslo femeninos calibrados con cinta, caderas óseas fijas con la grasa,
+  lordosis, glúteo continuo hasta el muslo, grasa por zonas (ombligo, michelines, espalda baja) y modo «Maniquí
+  (forma)» (adultos, sin detalles íntimos) con unión tronco↔piernas sin costura (`humanCrotchJunction.ts`).
 - **Cuerpo liso tipo animación 3D (pedido del usuario):** brazos (hombro → codo → muñeca → palma), piernas
   (cadera → rodilla → tobillo → pie) y dedos son UNA piel deformada por los huesos (`humanLimbSkin.ts`), igual que la
   ropa de la extremidad. Sin esferas ni costuras en codos, rodillas, muñecas, tobillos y nudillos; deltoides sin

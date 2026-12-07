@@ -46,6 +46,18 @@
     hombre_musculoso·correr 103 → 52; los 52 restantes son de la parte alta del hombro (y≈0.60–0.64 del tronco),
     idénticos antes y después, sin defecto visible en el render. Sisas: los vértices bajados siguen la columna
     original (x/z interpolados). 450/450, tsc y build OK.
+  - **Etapa 4 (r2) — siluetas reales (pedido del usuario: grasa por zonas, glúteos «operados», delgados raros,
+    «hazlos desnudos sin detalles íntimos para darles mejor forma»):** causas medidas con cinta (`scripts/.tmp/girth.ts`):
+    cintura femenina 61 cm / ICC 0.64 (aspecto «operado»), glúteo cortado en la entrepierna (bola), caderas que se
+    abrían con la grasa. Cambios: cintura F `waistW 1.13`, muslo/brazo F; `pelvisBone` (la grasa no mueve las
+    articulaciones de cadera: `legColX` desde la pelvis ósea); lordosis (backScale lumbar); glúteo continuo lumbar→muslo
+    (`displaceLegSoftTissue` en piernas y perneras, `gluteFoldBack`); grasa por zonas en `soft.rolls` (ombligo hundido,
+    michelines laterales, rollo de espalda baja, plegados por `creaseProfile`); pliegue del vientre más suave (`creaseR`).
+    Maniquí de forma (`mannequin` en `buildStylizedHumanRig`, botón «Maniquí (forma)» en Human Studio, `maniqui=1` en
+    castQa): solo adultos, piel lisa SIN detalles íntimos, las producciones siguen vestidas; NUEVO
+    `humanCrotchJunction.ts`: piernas que nacen del anillo inferior del tronco (entrepierna en «V», sin costura, también
+    con la cadera flexionada). Cinta: mujer_promedio 86/68/96 (pecho/cintura/cadera), obesa 102/89/141, hombre_obeso
+    137/118/125. Pruebas nuevas `humanBodySilhouette.test.ts` (4). 454/454, tsc y build OK.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

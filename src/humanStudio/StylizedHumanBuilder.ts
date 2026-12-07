@@ -13,12 +13,14 @@ import * as THREE from 'three';
 import { gaitRunness } from './humanPlantedGait';
 import { resolveBodyDefinition, resolveBodyShape, resolveBodyTone } from './humanBodyShape';
 import { applyLimbRelief, applyLimbReliefChain, type LimbKind, type LimbReliefSegment } from './humanMuscleRelief';
-import { extendRingsTo, joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
+import { chainWeightsAt, extendRingsTo, joinChainRings, LimbSkinBinder, skinLimbGeometry, type LimbSkinChain } from './humanLimbSkin';
+import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, type CrotchJunction } from './humanCrotchJunction';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
   buildTorsoAnatomy,
   densifyRings,
+  displaceLegSoftTissue,
   displaceSoftTissue,
   dressRings,
   overlapRings,
@@ -235,14 +237,24 @@ export function buildStylizedHumanRig(
     lod?: HumanLodLevel;
     castShadow?: boolean;
     outline?: boolean;
+    /**
+     * HBD 4.1 r2: MANIQUÍ de forma (pedido del usuario: «desnudos sin añadir detalles íntimos, solo para darles mejor
+     * forma»): sin ropa ni ropa interior, superficies lisas tipo maniquí de arte (sin pezones ni genitales). Solo
+     * adultos (los niños conservan su ropa base). Para esculpir y revisar siluetas; las producciones van vestidas.
+     */
+    mannequin?: boolean;
   }
 ): StylizedHumanRig {
   const lod: HumanLodLevel = options?.lod ?? 0;
   const castShadow = options?.castShadow ?? true;
   const props = computeStylizedHumanProportions(profile);
   const isFem = props.genderHint === 'feminine';
-  const activeOutfit =
-    profile.outfits.find((o) => o.id === profile.activeOutfitId) ?? profile.outfits[0]!;
+  const outfit0 = profile.outfits.find((o) => o.id === profile.activeOutfitId) ?? profile.outfits[0]!;
+  const mannequinReq = options?.mannequin === true;
+  // Maniquí: se construye sobre la capa base (ropa interior) y luego esa capa pasa a ser la propia piel.
+  const activeOutfit = mannequinReq
+    ? { ...outfit0, topStyle: 'ropa_interior' as const, bottomStyle: 'ropa_interior' as const, accessories: { ...outfit0.accessories, belt: false } }
+    : outfit0;
   const segs = lod === 0 ? 14 : lod === 1 ? 10 : 8;
   // HP2.2: calidad de loft por LOD → más segmentos radiales y subdivisión vertical cúbica (siluetas curvas, sin
   // facetas). LOD2 (iPhone/plano lejano) conserva la malla ligera.
@@ -373,7 +385,11 @@ export function buildStylizedHumanRig(
   pelvis.position.set(0, props.hipY, 0);
   root.add(pelvis);
 
-  const wardrobeMask = computeWardrobeBodyMask(activeOutfit, profile.body);
+  const wardrobeMask0 = computeWardrobeBodyMask(activeOutfit, profile.body);
+  const mannequin = mannequinReq && wardrobeMask0.underwearKind !== 'nino';
+  const wardrobeMask = mannequin
+    ? { ...wardrobeMask0, thighCover: 0, torsoBareBelow: 0, necklineBareAbove: 1, straps: false, bareTorso: true }
+    : wardrobeMask0;
   const pelvisH = Math.max(0.11, props.torsoH * 0.28);
   // ── HP2.3: CUERPO BASE ANATÓMICO + CAPAS DE ROPA ──────────────────────────
   // El tronco (entrepierna → cuello) es UNA anatomía (humanTorsoAnatomy) con la forma del perfil (grasa y su
@@ -419,22 +435,29 @@ export function buildStylizedHumanRig(
     const [sx, sz] = ringSurfacePoint(r, ringThetaForX(r, x, front));
     return sz + softDisplacementAt(anat, sx, y + yOffset, sz, soft).d[2];
   };
-  const lowerLayer = lowerGarmentLayer(activeOutfit.bottomStyle, wardrobeMask.underwearKind);
-  const upperLayer = upperGarmentLayer(activeOutfit.topStyle, wardrobeMask.underwearKind, activeOutfit.topFit);
+  // Maniquí: la «prenda» de la pelvis es la piel exacta (sin holgura, sin suavizar, mismos volúmenes) y no hay prenda
+  // superior.
+  const lowerLayer = mannequin
+    ? { ease: 1, loose: 0, smooth: 0, soft: { bridge: 0, drape: 0, gluteBridge: 0.3, grooves: lod < 2 }, support: 0 }
+    : lowerGarmentLayer(activeOutfit.bottomStyle, wardrobeMask.underwearKind);
+  const upperLayer = mannequin ? null : upperGarmentLayer(activeOutfit.topStyle, wardrobeMask.underwearKind, activeOutfit.topFit);
   const underSkirt = wardrobeMask.hideThighsWithSkirt;
   const lowerSoft: SoftLayerOptions = underSkirt ? { bridge: 1, drape: 0, gluteBridge: 1, scale: 0.6 } : lowerLayer.soft;
   const pelvisLayerRings = dressRings(torsoSlice(anat, anat.crotchY, anat.pelvisTopY), underSkirt ? 0.97 : lowerLayer.ease, {
     smooth: lowerLayer.smooth,
   });
-  const pelvisGeo = trackGeo(bodyLoft(pelvisLayerRings));
-  displaceSoftTissue(pelvisGeo, anat, 0, lowerSoft);
-  const pelvisMesh = new THREE.Mesh(pelvisGeo, bottomMat);
-  pelvisMesh.castShadow = castShadow;
-  pelvisMesh.receiveShadow = true;
-  tagRegion(pelvisMesh, 'legs');
-  pelvis.add(pelvisMesh);
-  softMeshes.push(pelvisMesh);
-  if (activeOutfit.bottomStyle === 'ropa_interior') {
+  // Maniquí: la pelvis forma parte de la piel continua del tronco (más abajo); sin pieza aparte ni costura.
+  if (!mannequin) {
+    const pelvisGeo = trackGeo(bodyLoft(pelvisLayerRings));
+    displaceSoftTissue(pelvisGeo, anat, 0, lowerSoft);
+    const pelvisMesh = new THREE.Mesh(pelvisGeo, bottomMat);
+    pelvisMesh.castShadow = castShadow;
+    pelvisMesh.receiveShadow = true;
+    tagRegion(pelvisMesh, 'legs');
+    pelvis.add(pelvisMesh);
+    softMeshes.push(pelvisMesh);
+  }
+  if (activeOutfit.bottomStyle === 'ropa_interior' && !mannequin) {
     // Pretina elástica de la ropa interior / short (algo más gruesa que la tela).
     const bandRings = dressRings(torsoSlice(anat, anat.pelvisTopY - pelvisH * 0.15, anat.pelvisTopY + 0.002), lowerLayer.ease * 1.03, {
       smooth: 0.85,
@@ -587,6 +610,10 @@ export function buildStylizedHumanRig(
       : upperLayer.soft
     : skinSoft;
   const neckTopY = anat.rings[anat.rings.length - 1]!.y; // espacio de pelvis
+  // Maniquí: unión tronco↔piernas (borde inferior del tronco sin deformar) para que las piernas nazcan de él
+  let mannequinJunction: CrotchJunction | null = null;
+  let mannequinSoft: SoftLayerOptions | null = null;
+  let mannequinTorsoGeo: THREE.BufferGeometry | null = null;
   const torsoY0 = untuckedHem ? -0.05 : -0.022; // espacio de la columna
   const torsoY1 = neckTopY - spineY;
   const bodyTorso = torsoSlice(anat, spineY + torsoY0, neckTopY, spineY);
@@ -687,7 +714,28 @@ export function buildStylizedHumanRig(
           bareBelowY === null ? null : [torsoY0, bareBelowY + 0.006, true, false],
           bareAboveY === null ? null : [bareAboveY - armholeBand, torsoY1, false, true],
         ].filter((sp) => sp !== null) as [number, number, boolean, boolean][]);
-  for (const [a, b, capA, capB] of skinSpans) {
+  if (mannequin) {
+    // HBD 4.1 r2 — maniquí: UNA piel de la entrepierna al cuello, deformada por pelvis y columna (skinning, como las
+    // extremidades): sin la costura de la cintura entre la pieza de la pelvis y la del tronco. Sin pretina, el vientre
+    // no se pliega en una línea artificial: solo un pliegue suave del delantal. Abierta abajo: las piernas nacen de su
+    // borde inferior (humanCrotchJunction).
+    const geo = trackGeo(bodyLoft(torsoSlice(anat, anat.crotchY, neckTopY, spineY), false, true));
+    mannequinJunction = junctionFromLoft(geo, bodyRadial, spineY);
+    mannequinSoft = { ...skinSoft, crease: 0.3 };
+    mannequinTorsoGeo = geo;
+    displaceSoftTissue(geo, anat, spineY, mannequinSoft);
+    const torsoChain: LimbSkinChain = {
+      root: spine,
+      joints: [{ bone: pelvis, y: anat.pelvisTopY - spineY - 0.01, blend: props.torsoH * 0.09 }],
+    };
+    skinLimbGeometry(geo, torsoChain);
+    const m = skinBinder.mesh(geo, skinMat, torsoChain);
+    m.castShadow = castShadow;
+    m.receiveShadow = true;
+    tagRegion(m, 'torso');
+    softMeshes.push(m);
+  }
+  for (const [a, b, capA, capB] of mannequin ? [] : skinSpans) {
     const skinGeo = trackGeo(bodyLoft(sliceLoftRings(skinTorso, a, b), capA, capB));
     displaceSoftTissue(skinGeo, anat, spineY, skinSoft);
     const bare = new THREE.Mesh(skinGeo, skinMat);
@@ -1504,11 +1552,8 @@ export function buildStylizedHumanRig(
     const thighMat = wardrobeMask.hideThighsWithSkirt ? skinMat : bottomMat;
     const thighRadiusScale = isCargo ? 1.14 : 1.06;
     const anat: LimbAnatomyParams = { side, ...limbTone };
-    // HP2.3: pliegue del glúteo — el volumen del glúteo continúa en la parte trasera alta del muslo.
-    const tRings = thighRings(anat, props.thighR, props.calfR, tLen, isFem).map((r) => {
-      const w = Math.max(0, 1 - Math.abs(r.y - (torsoAnat.crotchY - pelvisH * 0.08)) / (pelvisH * 0.35));
-      return w > 0 ? { ...r, backScale: (r.backScale ?? 1) * (1 + (torsoAnat.thighGluteBulge - 1) * w) } : r;
-    });
+    // HBD 4.1 r2: el polo inferior del glúteo lo pone `displaceLegSoftTissue` en cada malla del muslo (addLegPart).
+    const tRings = thighRings(anat, props.thighR, props.calfR, tLen, isFem);
     const sLen = props.shinLength;
     const sRings = shinRings(anat, props.calfR, sLen);
     // Articulaciones de la cadena (antes de las mallas: la piel continua de la pierna se enlaza a cadera, rodilla y
@@ -1538,6 +1583,8 @@ export function buildStylizedHumanRig(
     const addLegPart = (rings: LoftRing[], mat: THREE.Material, segsR: LimbReliefSegment[], radial = legRadial) => {
       const geo = trackGeo(loft(rings, radial));
       limbReliefChain(geo, side, segsR);
+      // Glúteo continuo tronco→muslo: misma deformación que el tronco y la prenda inferior (sin escalón ni «bola»)
+      displaceLegSoftTissue(geo, torsoAnat, side * props.legColX, mat === skinMat ? skinSoft : lowerSoft);
       skinLimbGeometry(geo, legChain);
       const m = skinBinder.mesh(geo, mat, legChain);
       m.castShadow = castShadow;
@@ -1550,8 +1597,15 @@ export function buildStylizedHumanRig(
     // cadera en la entrepierna: la prenda pasa de la cadera al muslo sin escalón ni «borde de pañal».
     const crotchRing = torsoAnat.rings[0]!;
     const pelvisEase = wardrobeMask.hideThighsWithSkirt ? 0.97 : lowerLayer.ease;
-    const meetPelvis = (rings: LoftRing[]): LoftRing[] =>
-      rings.map((r) => {
+    const meetPelvis = (rings0: LoftRing[]): LoftRing[] => {
+      // Anillos densos en la zona de unión (los del muslo están espaciados ≈8 cm: la unión caía entre dos anillos)
+      const z0 = torsoAnat.crotchY - pelvisH * 0.5;
+      const yTop = rings0[rings0.length - 1]!.y;
+      const rings =
+        yTop > z0 + 0.01
+          ? [...rings0.filter((r) => r.y < z0 - 1e-4), ...densifyRings(sliceLoftRings(rings0, Math.max(z0, rings0[0]!.y), yTop), pelvisH * 0.1)]
+          : rings0;
+      return rings.map((r) => {
         const t = THREE.MathUtils.smoothstep(r.y, torsoAnat.crotchY - pelvisH * 0.4, torsoAnat.crotchY);
         if (t <= 0) return r;
         const out = { ...r };
@@ -1561,12 +1615,21 @@ export function buildStylizedHumanRig(
           out.rx = r.rx + dx * t * 0.5;
           out.offsetX = (r.offsetX ?? 0) + side * dx * t * 0.5;
         }
-        // Por delante también; por detrás NO: el pequeño escalón bajo el glúteo es el pliegue glúteo natural.
+        // Por delante también.
         const zf = crotchRing.rz * (crotchRing.frontScale ?? 1) * pelvisEase * 0.995;
         const curF = r.rz * (r.frontScale ?? 1);
         if (zf > curF) out.frontScale = (curF + (zf - curF) * t) / r.rz;
+        // HBD 4.1 r2: y por detrás: el polo inferior del glúteo sigue en el muslo (displaceLegSoftTissue), así que la
+        // pernera continúa la parte trasera de la pelvis a la altura del muslo (antes un escalón de ≈1 cm marcaba una
+        // raya horizontal bajo los glúteos).
+        // Bajo la entrepierna la pernera queda 1 % por FUERA (el borde de la prenda de la pelvis se mete en ella: sin
+        // arista ni raya) y por encima 1.5 % por dentro (queda oculta bajo la prenda de la pelvis).
+        const zb = -ringSurfacePoint(crotchRing, ringThetaForX(crotchRing, props.legColX, false))[1] * pelvisEase * (r.y > torsoAnat.crotchY ? 0.985 : 1.01);
+        const curB = r.rz * (r.backScale ?? 1) - (r.offsetZ ?? 0);
+        if (zb > curB) out.backScale = (curB + (zb - curB) * t + (r.offsetZ ?? 0)) / r.rz;
         return out;
       });
+    };
     // Pierna desnuda: la piel entra en el pie. Con sandalias se abre hasta el empeine (sin tapa ni «calcetín» en el
     // tobillo); dentro de un zapato solo baja un poco (sin asomar por el cuello del calzado).
     const ankleY = -tLen - sLen;
@@ -1641,11 +1704,61 @@ export function buildStylizedHumanRig(
       }
     }
 
+    // Maniquí: la pierna nace del borde inferior del tronco (topología de pantalón): sin cruce de mallas en la cadera
+    // ni tapa en la entrepierna.
+    if (mannequin && mannequinJunction && mannequinTorsoGeo && mannequinSoft) {
+      const J = mannequinJunction;
+      const soft = mannequinSoft;
+      const transition = pelvisH * 0.45;
+      const { geo } = buildBifurcatedLegGeometry({
+        junction: J,
+        side,
+        hipX: side * props.legColX,
+        legRings: intoFoot(joinChainRings(tRings, sRings, -tLen, kneeGap)),
+        transition,
+        rowStep: lod === 0 ? 0.011 : lod === 1 ? 0.016 : 0.03,
+        innerCount: Math.round(bodyRadial * 0.25),
+        displace: (x, y, z, out) => softDisplacementAt(torsoAnat, x, y, z, soft, out),
+      });
+      trackGeo(geo);
+      // Relieve muscular de la pierna, desvanecido hacia la unión (el borde coincide exacto con el tronco)
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const before = Float32Array.from(pos.array as Float32Array);
+      limbReliefChain(geo, side, legSegs('skin'));
+      for (let i = 0; i < pos.count; i++) {
+        const k = 1 - THREE.MathUtils.smoothstep(J.y - pos.getY(i), 0, transition);
+        if (k > 0) pos.setXYZ(i, pos.getX(i) + (before[i * 3]! - pos.getX(i)) * k, pos.getY(i) + (before[i * 3 + 1]! - pos.getY(i)) * k, pos.getZ(i) + (before[i * 3 + 2]! - pos.getZ(i)) * k);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      averageJunctionNormals(mannequinTorsoGeo, geo, J.segs, side);
+      // Pesos: la cadena de la pierna, con el borde de la unión fijo a la pelvis (como el tronco) y soltándose al bajar
+      const lockLen = pelvisH * 0.6;
+      const sIdx = new Uint16Array(pos.count * 4);
+      const sW = new Float32Array(pos.count * 4);
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const lock = 1 - THREE.MathUtils.smoothstep(J.y - y, 0, lockLen);
+        const acc = new Map<number, number>();
+        for (const [b, w] of chainWeightsAt(legChain, y)) acc.set(b, (acc.get(b) ?? 0) + w * (1 - lock));
+        acc.set(0, (acc.get(0) ?? 0) + lock);
+        [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([b, w], k) => {
+          sIdx[i * 4 + k] = b;
+          sW[i * 4 + k] = w;
+        });
+      }
+      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sIdx, 4));
+      geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sW, 4));
+      const m = skinBinder.mesh(geo, skinMat, legChain);
+      m.castShadow = castShadow;
+      m.receiveShadow = true;
+      tagRegion(m, 'legs');
+    }
     // Piel desnuda continua: muslo descubierto (short/falda) → rodilla → pierna → pie, sin tapas ni esferas.
-    {
+    if (!mannequin) {
       const thighBare = isShorts;
       const legSkin = thighBare
-        ? joinChainRings(tRings, sRings, -tLen, kneeGap)
+        ? joinChainRings(mannequin ? meetPelvis(tRings) : tRings, sRings, -tLen, kneeGap)
         : sRings.map((r) => ({ ...r, y: r.y - tLen }));
       if (thighBare || bareShin) {
         const cover = wardrobeMask.thighCover;

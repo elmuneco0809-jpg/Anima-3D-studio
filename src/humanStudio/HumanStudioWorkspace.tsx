@@ -711,6 +711,8 @@ export default function HumanStudioWorkspace({
   );
   const [lodLevel, setLodLevel] = useState<HumanLodLevel>(0);
   const [outlineEnabled, setOutlineEnabled] = useState(false);
+  // HBD 4.1 r2: maniquí de forma (sin ropa ni detalles íntimos; adultos) para revisar y esculpir siluetas
+  const [mannequinPreview, setMannequinPreview] = useState(false);
   const [animPlaying, setAnimPlaying] = useState(true);
   const [windStrength, setWindStrength] = useState(0.25);
   const [compareClassic, setCompareClassic] = useState(false);
@@ -3189,6 +3191,7 @@ export default function HumanStudioWorkspace({
         qualityProfile={qualityProfile}
         lodLevel={lodLevel}
         outlineEnabled={outlineEnabled}
+        mannequin={mannequinPreview}
         animPlaying={animPlaying}
         windStrength={windStrength}
         compareClassic={compareClassic}
@@ -3371,6 +3374,18 @@ export default function HumanStudioWorkspace({
             className="px-2 py-1 rounded-lg text-[11px] font-semibold hover:bg-slate-200 dark:hover:bg-slate-800 capitalize"
           >
             {displayMode}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMannequinPreview((v) => !v)}
+            aria-pressed={mannequinPreview}
+            title="Maniquí liso para ver la forma del cuerpo (sin ropa ni detalles íntimos; los niños conservan su ropa)"
+            className={`px-2 py-1 rounded-lg text-[11px] font-semibold ${
+              mannequinPreview ? 'bg-violet-600 text-white' : 'hover:bg-slate-200 dark:hover:bg-slate-800'
+            }`}
+          >
+            {isDesktop ? 'Maniquí (forma)' : 'Maniquí'}
           </button>
 
           <button

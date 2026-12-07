@@ -50,6 +50,8 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HP3-09 | Al activar «Peso y % de grasa» con complexión ≠ Promedio el cuerpo cambia algo (cintura hasta −20 %): el modelo físico no ensancha cintura/pelvis con el músculo como hacía la complexión | ⚪ | DOCUMENTADO | aviso en el panel |
 | HP3-04 | «Carrera en la banqueta»: Daniel gira el cuerpo en el sitio (sin pasos) al seguir a Elena; giro limitado a ±0.9 rad y el resto lo hace la cabeza | ⚪ | DOCUMENTADO | sin marcha de giro en el sitio |
 | HP3-05 | Plática conserva su evaluador de actor propio (no usa aún `sceneActorPerformance`) | ⚪ | PENDIENTE | migrar sin cambiar su resultado |
+| HBD-01 | Línea tenue de sombreado a la altura del trocánter (frente/costados) y banda en la cadera masculina | ⚪ | ABIERTO | anillos del tronco cerca de la entrepierna |
+| HBD-02 | Unión sin costura (`humanCrotchJunction`) solo en el maniquí; ropa interior/pantalón siguen con pernera que entra en la pelvis (línea fina de sombreado) | ⚪ | ABIERTO | extender la unión a prendas |
 
 ## Decisiones pendientes del usuario
 | ID | Tema |
