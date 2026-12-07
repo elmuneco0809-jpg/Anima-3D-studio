@@ -31,6 +31,19 @@ import {
   type StudioProjectRecord,
   type StudioProjectType,
 } from './projects/projectManager';
+import {
+  EXPORTING_WORKSPACES,
+  isWorkspaceMounted,
+  planWorkspaceSwitch,
+  releaseFinishedExports,
+  setWorkspaceActive,
+  workspaceStateFromFlags,
+  type StudioWorkspaceId,
+  type WorkspaceControllerState,
+} from './app/workspaceController';
+import { universalExportManager } from './export/universalExportManager';
+import { useExportJobs } from './export/useExportManager';
+import { RetainedWorkspaceSlot } from './ui/RetainedWorkspaceSlot';
 import UnifiedNavShell from './ui/UnifiedNavShell';
 import UniversalInspector from './ui/UniversalInspector';
 import InicioWorkspace from './workspaces/InicioWorkspace';
@@ -5261,21 +5274,141 @@ export default function App() {
     }
     return 'inicio';
   });
-  const [planetStudioActive, setPlanetStudioActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return Boolean(params.get('planetDemo') || params.get('tool') === 'planet_studio');
-  });
-  const [actionCinemaActive, setActionCinemaActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('production') === 'ultimo_golpe' || params.get('section') === 'cine_accion';
-  });
-  const [frecuencia404Active, setFrecuencia404Active] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const prod = new URLSearchParams(window.location.search).get('production');
-    return prod === 'frecuencia_404' || prod === 'voz_viva' || prod === 'platica_entrada';
-  });
+  // INF3.0 #22: controlador único de workspaces (src/app/workspaceController.ts) en lugar de 10 booleanos.
+  // Un workspace con una exportación en curso queda RETENIDO (montado y oculto) al cerrar o cambiar de área.
+  const [workspaceState, setWorkspaceState] = useState<WorkspaceControllerState>(() =>
+    workspaceStateFromFlags({
+      planetStudio: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return Boolean(params.get('planetDemo') || params.get('tool') === 'planet_studio');
+      })(),
+      actionCinema: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return params.get('production') === 'ultimo_golpe' || params.get('section') === 'cine_accion';
+      })(),
+      frecuencia404: (() => {
+        if (typeof window === 'undefined') return false;
+        const prod = new URLSearchParams(window.location.search).get('production');
+        return prod === 'frecuencia_404' || prod === 'voz_viva' || prod === 'platica_entrada';
+      })(),
+      algoAprendiendo: (() => {
+        if (typeof window === 'undefined') return false;
+        return new URLSearchParams(window.location.search).get('production') === 'algo_aprendiendo';
+      })(),
+      ultimoTren: (() => {
+        if (typeof window === 'undefined') return false;
+        return new URLSearchParams(window.location.search).get('production') === 'ultimo_tren';
+      })(),
+      saltoMirador: (() => {
+        if (typeof window === 'undefined') return false;
+        return new URLSearchParams(window.location.search).get('production') === 'salto_mirador';
+      })(),
+      filmoteca: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return params.get('section') === 'filmoteca' || params.get('studio') === 'filmoteca';
+      })(),
+      audioStudio: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return params.get('section') === 'audio_studio' || params.get('tool') === 'audio_studio';
+      })(),
+      voiceStudio: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return params.get('section') === 'voice_studio' || params.get('tool') === 'voice_studio';
+      })(),
+      musicStudio: (() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        return params.get('section') === 'music_studio' || params.get('tool') === 'music_studio';
+      })(),
+    })
+  );
+  const workspaceStateRef = useRef(workspaceState);
+  workspaceStateRef.current = workspaceState;
+  const isOwnerExporting = useCallback((id: StudioWorkspaceId) => universalExportManager.hasActiveJobFor(id), []);
+  const exportJobsSnapshot = useExportJobs();
+  useEffect(() => {
+    // Al terminar una exportación, el workspace retenido se desmonta y libera su WebGL/memoria.
+    setWorkspaceState((st) => releaseFinishedExports(st, isOwnerExporting));
+  }, [exportJobsSnapshot, isOwnerExporting]);
+  const cinematicProductionActive = workspaceState.active !== null && EXPORTING_WORKSPACES.has(workspaceState.active);
+  const planetStudioActive = workspaceState.active === 'planetStudio';
+  const setPlanetStudioActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'planetStudio', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const actionCinemaActive = workspaceState.active === 'actionCinema';
+  const setActionCinemaActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'actionCinema', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const frecuencia404Active = workspaceState.active === 'frecuencia404';
+  const setFrecuencia404Active = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'frecuencia404', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const algoAprendiendoActive = workspaceState.active === 'algoAprendiendo';
+  const setAlgoAprendiendoActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'algoAprendiendo', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const ultimoTrenActive = workspaceState.active === 'ultimoTren';
+  const setUltimoTrenActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'ultimoTren', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const saltoMiradorActive = workspaceState.active === 'saltoMirador';
+  const setSaltoMiradorActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'saltoMirador', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const filmotecaActive = workspaceState.active === 'filmoteca';
+  const setFilmotecaActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'filmoteca', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const audioStudioActive = workspaceState.active === 'audioStudio';
+  const setAudioStudioActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'audioStudio', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const voiceStudioActive = workspaceState.active === 'voiceStudio';
+  const setVoiceStudioActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'voiceStudio', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const musicStudioActive = workspaceState.active === 'musicStudio';
+  const setMusicStudioActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'musicStudio', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  /** Confirmación antes de abrir un workspace pesado mientras otro exporta (nunca cancela en silencio). */
+  const confirmWorkspaceSwitch = useCallback(
+    (target: StudioWorkspaceId, remountsTarget = false): boolean => {
+      const plan = planWorkspaceSwitch(workspaceStateRef.current, target, isOwnerExporting, {
+        remountsTarget,
+        progressLabel: (id) => {
+          const job = universalExportManager.activeJobs().find((j) => j.ownerId === id);
+          return job ? ` (${Math.round(job.percent)} %)` : '';
+        },
+      });
+      if (plan.kind === 'proceed') return true;
+      if (typeof window === 'undefined' || !window.confirm(plan.message)) return false;
+      if (plan.kind === 'confirm_cancel') {
+        for (const job of universalExportManager.activeJobs()) {
+          if (job.ownerId === plan.exportingId) {
+            universalExportManager.cancel(job.id, 'Cancelada al abrir otra versión de la producción (confirmado por el usuario)');
+          }
+        }
+      }
+      return true;
+    },
+    [isOwnerExporting]
+  );
   // Voice Engine 2.0: la demo «Voz Viva» reutiliza el workspace del observatorio como variante.
   // Human Presence 2.1: «Plática antes de entrar» también es una variante (exterior cálido, mismo workspace).
   const [frecuencia404Variant, setFrecuencia404Variant] = useState<'frecuencia_404' | 'voz_viva' | 'platica_entrada'>(() => {
@@ -5283,6 +5416,8 @@ export default function App() {
     const prod = new URLSearchParams(window.location.search).get('production');
     return prod === 'voz_viva' ? 'voz_viva' : prod === 'platica_entrada' ? 'platica_entrada' : 'frecuencia_404';
   });
+  const frecuencia404VariantRef = useRef(frecuencia404Variant);
+  frecuencia404VariantRef.current = frecuencia404Variant;
   const [frecuencia404InitialTimeSec, setFrecuencia404InitialTimeSec] = useState<number>(() => {
     if (typeof window === 'undefined') return 26.5;
     const sp = new URLSearchParams(window.location.search);
@@ -5291,29 +5426,17 @@ export default function App() {
     const parsed = raw !== null ? Number(raw) : fallback;
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   });
-  const [algoAprendiendoActive, setAlgoAprendiendoActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('production') === 'algo_aprendiendo';
-  });
   const [algoAprendiendoInitialTimeSec, setAlgoAprendiendoInitialTimeSec] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
     const raw = new URLSearchParams(window.location.search).get('time');
     const parsed = raw !== null ? Number(raw) : 0;
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   });
-  const [ultimoTrenActive, setUltimoTrenActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('production') === 'ultimo_tren';
-  });
   const [ultimoTrenInitialTimeSec, setUltimoTrenInitialTimeSec] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
     const raw = new URLSearchParams(window.location.search).get('time');
     const parsed = raw !== null ? Number(raw) : 0;
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  });
-  const [saltoMiradorActive, setSaltoMiradorActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('production') === 'salto_mirador';
   });
   const [saltoMiradorInitialTimeSec, setSaltoMiradorInitialTimeSec] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
@@ -5342,16 +5465,6 @@ export default function App() {
         : 'revision_01';
     });
   const [actionCinemaLaunchNonce, setActionCinemaLaunchNonce] = useState<number>(0);
-  const [filmotecaActive, setFilmotecaActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('section') === 'filmoteca' || params.get('studio') === 'filmoteca';
-  });
-  const [audioStudioActive, setAudioStudioActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('section') === 'audio_studio' || params.get('tool') === 'audio_studio';
-  });
   const [audioStudioInitialTab, setAudioStudioInitialTab] = useState<AudioStudioTabId>(() => {
     if (typeof window === 'undefined') return 'library';
     const tab = new URLSearchParams(window.location.search).get('tab');
@@ -5369,16 +5482,6 @@ export default function App() {
     return 'library';
   });
   const [audioStudioLaunchNonce, setAudioStudioLaunchNonce] = useState<number>(0);
-  const [voiceStudioActive, setVoiceStudioActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('section') === 'voice_studio' || params.get('tool') === 'voice_studio';
-  });
-  const [musicStudioActive, setMusicStudioActive] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('section') === 'music_studio' || params.get('tool') === 'music_studio';
-  });
   const [voiceStudioInitial, setVoiceStudioInitial] = useState<{
     text?: string;
     profileId?: string;
@@ -5494,6 +5597,7 @@ export default function App() {
 
   const handleOpenActionCinema = useCallback(
     (initialTimeSec = 0, revision: ProductionRevisionId = 'revision_01') => {
+      if (!confirmWorkspaceSwitch('actionCinema', true)) return;
       setPlanetStudioActive(false);
       setAudioStudioActive(false);
       setVoiceStudioActive(false);
@@ -5510,11 +5614,12 @@ export default function App() {
       setActionCinemaActive(true);
       setActiveArea('estudio');
     },
-    []
+    [confirmWorkspaceSwitch]
   );
 
   const handleOpenFrecuencia404 = useCallback(
     (initialTimeSec = 26.5, variant: 'frecuencia_404' | 'voz_viva' | 'platica_entrada' = 'frecuencia_404') => {
+    if (!confirmWorkspaceSwitch('frecuencia404', variant !== frecuencia404VariantRef.current)) return;
     setFrecuencia404Variant(variant);
     setPlanetStudioActive(false);
     setAudioStudioActive(false);
@@ -5529,10 +5634,11 @@ export default function App() {
     setFrecuencia404Active(true);
     setActiveArea('estudio');
   },
-    []
+    [confirmWorkspaceSwitch]
   );
 
   const handleOpenAlgoAprendiendo = useCallback((initialTimeSec = 0) => {
+    if (!confirmWorkspaceSwitch('algoAprendiendo')) return;
     setPlanetStudioActive(false);
     setAudioStudioActive(false);
     setVoiceStudioActive(false);
@@ -5545,9 +5651,10 @@ export default function App() {
     setAlgoAprendiendoInitialTimeSec(initialTimeSec);
     setAlgoAprendiendoActive(true);
     setActiveArea('estudio');
-  }, []);
+  }, [confirmWorkspaceSwitch]);
 
   const handleOpenUltimoTren = useCallback((initialTimeSec = 0) => {
+    if (!confirmWorkspaceSwitch('ultimoTren')) return;
     setPlanetStudioActive(false);
     setAudioStudioActive(false);
     setVoiceStudioActive(false);
@@ -5560,9 +5667,10 @@ export default function App() {
     setUltimoTrenInitialTimeSec(initialTimeSec);
     setUltimoTrenActive(true);
     setActiveArea('estudio');
-  }, []);
+  }, [confirmWorkspaceSwitch]);
 
   const handleOpenSaltoMirador = useCallback((initialTimeSec = 0) => {
+    if (!confirmWorkspaceSwitch('saltoMirador')) return;
     setPlanetStudioActive(false);
     setAudioStudioActive(false);
     setVoiceStudioActive(false);
@@ -5575,7 +5683,7 @@ export default function App() {
     setSaltoMiradorInitialTimeSec(initialTimeSec);
     setSaltoMiradorActive(true);
     setActiveArea('estudio');
-  }, []);
+  }, [confirmWorkspaceSwitch]);
 
   const handleOpenAudioStudio = useCallback((tab: AudioStudioTabId = 'library') => {
     setPlanetStudioActive(false);
@@ -5652,10 +5760,7 @@ export default function App() {
         if (
           currentArea !== 'estudio' &&
           !filmotecaActive &&
-          !actionCinemaActive &&
-          !frecuencia404Active &&
-          !algoAprendiendoActive &&
-          !ultimoTrenActive
+          !cinematicProductionActive
         ) {
           handleSelectSection('video');
           setActiveEstudioTab('proyecto');
@@ -6157,15 +6262,7 @@ export default function App() {
           showInspectorToggle={
             isViewportInteractiveArea &&
             activeSection !== 'subtitulos' &&
-            !filmotecaActive &&
-            !ultimoTrenActive &&
-            !actionCinemaActive &&
-            !frecuencia404Active &&
-            !algoAprendiendoActive &&
-            !audioStudioActive &&
-            !voiceStudioActive &&
-            !musicStudioActive &&
-            !planetStudioActive
+            workspaceState.active === null
           }
         />
       )}
@@ -6333,7 +6430,7 @@ export default function App() {
         />
       )}
 
-      {activeArea === 'estudio' && !ultimoTrenActive && !actionCinemaActive && !frecuencia404Active && !algoAprendiendoActive && !cleanScreen && !isNarrativeRenderMode && !isHeadlessCaptureMode && (
+      {activeArea === 'estudio' && !cinematicProductionActive && !cleanScreen && !isNarrativeRenderMode && !isHeadlessCaptureMode && (
         <EstudioWorkspaceBar
           activeSection={activeSection}
           activeEngine={activeEngine}
@@ -6379,6 +6476,7 @@ export default function App() {
           isActionCinemaActive={actionCinemaActive}
           isFrecuencia404Active={frecuencia404Active}
           isAlgoAprendiendoActive={algoAprendiendoActive}
+          isCinemaProductionActive={cinematicProductionActive}
           onOpenFilmoteca={handleOpenFilmoteca}
           onOpenActionCinema={() => handleOpenActionCinema(0)}
           onOpenFrecuencia404={() => handleOpenFrecuencia404(26.5)}
@@ -6470,117 +6568,17 @@ export default function App() {
           />
         </Suspense>
       ) : saltoMiradorActive ? (
-        <div
-          className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
-            isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
-          } z-30 flex flex-col overflow-hidden bg-slate-950`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-slate-950 text-sm font-medium text-amber-200">
-                Cargando «Salto en el Mirador»…
-              </div>
-            }
-          >
-            <SaltoMiradorWorkspace
-              initialTimeSec={saltoMiradorInitialTimeSec}
-              onBack={() => {
-                setSaltoMiradorActive(false);
-                setFilmotecaActive(true);
-                setActiveArea('estudio');
-              }}
-              onOpenHumanStudio={() => {
-                setSaltoMiradorActive(false);
-                setTallerKindOverride('human');
-                handleSelectSection('creador');
-                setActiveArea('taller');
-              }}
-            />
-          </Suspense>
-        </div>
+        // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
+        null
       ) : ultimoTrenActive ? (
-        <div
-          className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
-            isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
-          } z-30 flex flex-col overflow-hidden bg-[#070b14]`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#070b14] text-sm font-medium text-amber-200">
-                Cargando «Último Tren a las 00:04»…
-              </div>
-            }
-          >
-            <UltimoTrenWorkspace
-              initialTimeSec={ultimoTrenInitialTimeSec}
-              onBack={() => {
-                setUltimoTrenActive(false);
-                setFilmotecaActive(true);
-                setActiveArea('estudio');
-              }}
-              onOpenHumanStudio={() => {
-                setUltimoTrenActive(false);
-                setTallerKindOverride('human');
-                handleSelectSection('creador');
-                setActiveArea('taller');
-              }}
-            />
-          </Suspense>
-        </div>
+        // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
+        null
       ) : algoAprendiendoActive ? (
-        <div
-          className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
-            isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
-          } z-30 flex flex-col overflow-hidden bg-[#07090f]`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#07090f] text-sm font-medium text-rose-200">
-                Cargando «Algo está aprendiendo a ser humano»…
-              </div>
-            }
-          >
-            <AlgoAprendiendoWorkspace
-              initialTimeSec={algoAprendiendoInitialTimeSec}
-              onBack={() => {
-                setAlgoAprendiendoActive(false);
-                setFilmotecaActive(true);
-                setActiveArea('estudio');
-              }}
-              onOpenAudioStudio={(tab) => handleOpenAudioStudio(tab ?? 'voice')}
-            />
-          </Suspense>
-        </div>
+        // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
+        null
       ) : frecuencia404Active ? (
-        <div
-          className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
-            isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
-          } z-30 flex flex-col overflow-hidden bg-[#080d17]`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#080d17] text-sm font-medium text-violet-200">
-                {frecuencia404Variant === 'voz_viva'
-                  ? 'Cargando «Voz Viva» · Voice Engine 2.0…'
-                  : frecuencia404Variant === 'platica_entrada'
-                    ? 'Cargando «Plática antes de entrar» · Human Presence 2.1…'
-                    : 'Cargando «Frecuencia 404: El Inventario Nocturno»…'}
-              </div>
-            }
-          >
-            <Frecuencia404Workspace
-              key={frecuencia404Variant}
-              variant={frecuencia404Variant}
-              initialTimeSec={frecuencia404InitialTimeSec}
-              onBack={() => {
-                setFrecuencia404Active(false);
-                setFilmotecaActive(true);
-                setActiveArea('estudio');
-              }}
-              onOpenAudioStudio={(tab) => handleOpenAudioStudio(tab ?? 'library')}
-            />
-          </Suspense>
-        </div>
+        // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
+        null
       ) : audioStudioActive ? (
         <div
           className={`fixed inset-x-0 top-[calc(6rem+env(safe-area-inset-top))] ${
@@ -6603,35 +6601,8 @@ export default function App() {
           </Suspense>
         </div>
       ) : actionCinemaActive ? (
-        <div
-          className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
-            isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
-          } z-30 flex flex-col overflow-hidden bg-[#0a0c10]`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#0a0c10] text-sm font-medium text-amber-200">
-                Cargando «El último golpe» — Estudio de Acción y Física…
-              </div>
-            }
-          >
-            <ElUltimoGolpeWorkspace
-              key={`cinema-${actionCinemaLaunchNonce}`}
-              initialTimeSec={actionCinemaInitialTimeSec}
-              initialPaused={actionCinemaInitialPaused}
-              initialRevision={actionCinemaInitialRevision}
-              incomingVoiceLine={pendingCinemaVoiceLine}
-              incomingMusicComposition={pendingCinemaMusicComposition}
-              onBack={() => {
-                setActionCinemaActive(false);
-                setFilmotecaActive(true);
-                setActiveArea('estudio');
-              }}
-              onOpenVoiceStudio={(init) => handleOpenVoiceStudio(init)}
-              onOpenMusicStudio={() => handleOpenMusicStudio()}
-            />
-          </Suspense>
-        </div>
+        // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
+        null
       ) : activeSection === 'subtitulos' ? (
         <Suspense
           fallback={
@@ -6928,6 +6899,165 @@ export default function App() {
         onCommitElementMove={handleCommitElementMove}
         onCommitSurfacePlacement={handleCommitSurfacePlacement}
       />
+      )}
+      {/* INF3.0 #22: ranuras estables de las producciones cinematográficas. Visibles cuando están activas; retenidas
+          (montadas y ocultas) mientras poseen una exportación en curso, aunque el usuario cambie de área. */}
+      {isWorkspaceMounted(workspaceState, 'saltoMirador') && (
+        <RetainedWorkspaceSlot slotId="saltoMirador" visible={workspaceState.active === 'saltoMirador'}>
+            <div
+              className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+                isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+              } z-30 flex flex-col overflow-hidden bg-slate-950`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-slate-950 text-sm font-medium text-amber-200">
+                    Cargando «Salto en el Mirador»…
+                  </div>
+                }
+              >
+                <SaltoMiradorWorkspace
+                  initialTimeSec={saltoMiradorInitialTimeSec}
+                  onBack={() => {
+                    setSaltoMiradorActive(false);
+                    setFilmotecaActive(true);
+                    setActiveArea('estudio');
+                  }}
+                  onOpenHumanStudio={() => {
+                    setSaltoMiradorActive(false);
+                    setTallerKindOverride('human');
+                    handleSelectSection('creador');
+                    setActiveArea('taller');
+                  }}
+                />
+              </Suspense>
+            </div>
+        </RetainedWorkspaceSlot>
+      )}
+      {isWorkspaceMounted(workspaceState, 'ultimoTren') && (
+        <RetainedWorkspaceSlot slotId="ultimoTren" visible={workspaceState.active === 'ultimoTren'}>
+            <div
+              className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+                isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+              } z-30 flex flex-col overflow-hidden bg-[#070b14]`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-[#070b14] text-sm font-medium text-amber-200">
+                    Cargando «Último Tren a las 00:04»…
+                  </div>
+                }
+              >
+                <UltimoTrenWorkspace
+                  initialTimeSec={ultimoTrenInitialTimeSec}
+                  onBack={() => {
+                    setUltimoTrenActive(false);
+                    setFilmotecaActive(true);
+                    setActiveArea('estudio');
+                  }}
+                  onOpenHumanStudio={() => {
+                    setUltimoTrenActive(false);
+                    setTallerKindOverride('human');
+                    handleSelectSection('creador');
+                    setActiveArea('taller');
+                  }}
+                />
+              </Suspense>
+            </div>
+        </RetainedWorkspaceSlot>
+      )}
+      {isWorkspaceMounted(workspaceState, 'algoAprendiendo') && (
+        <RetainedWorkspaceSlot slotId="algoAprendiendo" visible={workspaceState.active === 'algoAprendiendo'}>
+            <div
+              className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+                isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+              } z-30 flex flex-col overflow-hidden bg-[#07090f]`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-[#07090f] text-sm font-medium text-rose-200">
+                    Cargando «Algo está aprendiendo a ser humano»…
+                  </div>
+                }
+              >
+                <AlgoAprendiendoWorkspace
+                  initialTimeSec={algoAprendiendoInitialTimeSec}
+                  onBack={() => {
+                    setAlgoAprendiendoActive(false);
+                    setFilmotecaActive(true);
+                    setActiveArea('estudio');
+                  }}
+                  onOpenAudioStudio={(tab) => handleOpenAudioStudio(tab ?? 'voice')}
+                />
+              </Suspense>
+            </div>
+        </RetainedWorkspaceSlot>
+      )}
+      {isWorkspaceMounted(workspaceState, 'frecuencia404') && (
+        <RetainedWorkspaceSlot slotId="frecuencia404" visible={workspaceState.active === 'frecuencia404'}>
+            <div
+              className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+                isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+              } z-30 flex flex-col overflow-hidden bg-[#080d17]`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-[#080d17] text-sm font-medium text-violet-200">
+                    {frecuencia404Variant === 'voz_viva'
+                      ? 'Cargando «Voz Viva» · Voice Engine 2.0…'
+                      : frecuencia404Variant === 'platica_entrada'
+                        ? 'Cargando «Plática antes de entrar» · Human Presence 2.1…'
+                        : 'Cargando «Frecuencia 404: El Inventario Nocturno»…'}
+                  </div>
+                }
+              >
+                <Frecuencia404Workspace
+                  key={frecuencia404Variant}
+                  variant={frecuencia404Variant}
+                  initialTimeSec={frecuencia404InitialTimeSec}
+                  onBack={() => {
+                    setFrecuencia404Active(false);
+                    setFilmotecaActive(true);
+                    setActiveArea('estudio');
+                  }}
+                  onOpenAudioStudio={(tab) => handleOpenAudioStudio(tab ?? 'library')}
+                />
+              </Suspense>
+            </div>
+        </RetainedWorkspaceSlot>
+      )}
+      {isWorkspaceMounted(workspaceState, 'actionCinema') && (
+        <RetainedWorkspaceSlot slotId="actionCinema" visible={workspaceState.active === 'actionCinema'}>
+            <div
+              className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+                isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+              } z-30 flex flex-col overflow-hidden bg-[#0a0c10]`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-[#0a0c10] text-sm font-medium text-amber-200">
+                    Cargando «El último golpe» — Estudio de Acción y Física…
+                  </div>
+                }
+              >
+                <ElUltimoGolpeWorkspace
+                  key={`cinema-${actionCinemaLaunchNonce}`}
+                  initialTimeSec={actionCinemaInitialTimeSec}
+                  initialPaused={actionCinemaInitialPaused}
+                  initialRevision={actionCinemaInitialRevision}
+                  incomingVoiceLine={pendingCinemaVoiceLine}
+                  incomingMusicComposition={pendingCinemaMusicComposition}
+                  onBack={() => {
+                    setActionCinemaActive(false);
+                    setFilmotecaActive(true);
+                    setActiveArea('estudio');
+                  }}
+                  onOpenVoiceStudio={(init) => handleOpenVoiceStudio(init)}
+                  onOpenMusicStudio={() => handleOpenMusicStudio()}
+                />
+              </Suspense>
+            </div>
+        </RetainedWorkspaceSlot>
       )}
       <VideoViewfinderOverlay
         visible={activeSection === 'video'}

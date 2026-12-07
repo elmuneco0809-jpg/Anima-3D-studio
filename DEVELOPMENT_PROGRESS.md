@@ -2,25 +2,23 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~25 %
-- **Completado:** Memory 1.0; auditoría #20 (12/12 CONFIRMADOS + A-01..A-03); 21a audio obligatorio (#3),
-  finally/un solo vuelo (#6), timeout de sondeo (#8); 21b **Universal Export Manager**
-  (`src/export/universalExportManager.ts`: trabajos con id, dueño, proyecto, revisión, estado, resolución,
-  orientación, FPS, modo, rango, progreso, cuadros, fps de render, velocidad ×, ETA, cancelación con motivo, error,
-  archivo; historial en localStorage; recarga → «interrumpido»; éxito solo con archivo no vacío) +
-  `useExportManager.ts` (useSyncExternalStore). Conectados: F404/Voz Viva/Plática, Último Tren, Salto al Mirador,
-  Algo Aprendiendo, El Último Golpe y Video Studio (dentro de `exportTimelineVideo`).
-- **Pendiente #21:** liberar memoria (#5 paquetes fuera del heap), segmentos recuperables (#4) o limitación,
-  Subtitle Studio/Narrativa Urbana al gestor + A-03. Luego #22 controlador de navegación (retener workspace que
-  exporta, confirmar antes de cancelar) → #23 → #24 → #25.
-- **Archivos modificados (21b):** `universalExportManager.ts` (+test, 5 pruebas), `useExportManager.ts`,
-  5 workspaces cinematográficos (`exportJobRef` + `universalExportManager.run`), `src/video/videoRecorder.ts`.
-- **Errores abiertos:** críticos #1, #2 (la navegación desmonta y cancela) → #22 (ahora la cancelación queda
-  registrada con motivo «Se cerró el espacio de trabajo…», ya no es silenciosa, pero sigue ocurriendo).
-- **Última prueba:** tsc OK; suite 391/391 (dic-07, tras 21b).
-- **Siguiente acción exacta:** #22 — crear `src/app/workspaceController.ts` (reducer puro: `active`, `retained`,
-  acciones open/close/selectArea con consulta a `universalExportManager.hasActiveJobFor`) + pruebas; luego sustituir
-  en App.tsx los 10 booleanos por shims derivados (`xActive = isWorkspaceVisible(state,'x')`).
+- **Avance estimado INF3.0:** ~35 %
+- **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; **22a controlador de
+  workspaces** (#1, #2, #9, #10, A-02 corregidos; exportación sobrevive al cambio de área — verificado en navegador).
+- **Pendiente:** #21 resto (memoria #5, segmentos #4 o limitación, Subtitle Studio/Narrativa al gestor, A-03);
+  #22 resto (Video Studio al cambiar de área; prueba móvil); #23 descriptor ANIMA por producción (#7, #11);
+  #24 Centro de Exportación (lista de trabajos del gestor, terminados con reproductor/descarga/compartir/borrar con
+  confirmación, historial, otras salidas, diagnóstico; «Exportar sin audio» explícito para producciones),
+  Filmoteca 2.0, móvil, BASE_URL (#12); #25 pruebas reales + informes + ZIP.
+- **Archivos modificados (22a):** `src/app/workspaceController.ts` (+test), `src/ui/RetainedWorkspaceSlot.tsx`,
+  `src/App.tsx` (estado único, shims, confirmaciones, ranuras), `src/workspaces/EstudioWorkspace.tsx`
+  (`isCinemaProductionActive`), `scripts/navQa/exportSurvivesNavigation.cjs`.
+- **Errores abiertos:** ninguno crítico conocido. Altos: #4, #5, #7.
+- **Última prueba:** tsc OK; suite 396/396; vite build OK; navegador: exportación de Plática sobrevive a «Inicio»
+  (completed, 12.0 MB, audio) (dic-07).
+- **Siguiente acción exacta:** #23 — `src/cinema/productionDescriptor.ts` (id, título, revisión/etiqueta de motor,
+  set, reparto, actos, tomas, SFX, prefijo de archivo) para las 3 variantes de F404 y uso en
+  `exportFrecuencia404AnimaBundle` + `VARIANT_META` + `filmotecaCatalog` (corrige #7 y #11).
 
 ---
 # Historial (no borrar)

@@ -6,16 +6,16 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 ## INF3.0 — 12 hallazgos externos
 | # | Hallazgo | Sev. | Estado | Evidencia / causa | Corrección propuesta |
 |---|---|---|---|---|---|
-| 1 | App.tsx desactiva workspaces cinematográficos al cambiar de área | 🔴 | CONFIRMADO | `handleSelectArea` pone todos en false si area≠'estudio' (≈l.5620) → desmonta y aborta exportación | Controlador único; retener workspace que exporta |
-| 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | CONFIRMADO | efecto de limpieza l.256–262 `exportAbortRef.current?.abort()`; mismo patrón en UltimoTren (l.150), SaltoMirador (l.158), AlgoAprendiendo (l.164), ElUltimoGolpe (l.246) | Trabajo en gestor central; el desmontaje no aborta si el workspace queda retenido |
+| 1 | App.tsx desactiva workspaces cinematográficos al cambiar de área | 🔴 | CORREGIDO (etapa 22a) | `handleSelectArea` pone todos en false si area≠'estudio' (≈l.5620) → desmonta y aborta exportación | Controlador único; retener workspace que exporta |
+| 2 | Frecuencia404Workspace cancela la exportación al desmontar | 🔴 | CORREGIDO (etapa 22a) | efecto de limpieza l.256–262 `exportAbortRef.current?.abort()`; mismo patrón en UltimoTren (l.150), SaltoMirador (l.158), AlgoAprendiendo (l.164), ElUltimoGolpe (l.246) | Trabajo en gestor central; el desmontaje no aborta si el workspace queda retenido |
 | 3 | Video Studio pierde audio obligatorio si `decodeAudioBlobToMasterMix` devuelve null | 🔴 | CORREGIDO (etapa 21a) | `videoRecorder.ts` l.155–156 `catch { return null }`; l.191–199: si `includeAudio && audioBlob` y falla → `masterMix=null` → `exportUniversalVideo` exporta mudo sin aviso. `UniversalExportRequest` no tiene noción de audio obligatorio | `requireAudio` en la petición (desde la config del proyecto) + error `AUDIO_REQUIRED`; silencio solo con `allowSilentFallback` explícito |
 | 4 | Segmentos sin puntos de recuperación independientes | 🟠 | CONFIRMADO | WebCodecs (l.870) y MediaRecorder (l.1320) recorren todos los segmentos en una sola sesión de codificador/muxer; un fallo pierde todo | Segmentos codificados aparte + manifiesto + ensamblado por paquetes, o limitación documentada |
 | 5 | WebCodecs retiene paquetes comprimidos en memoria hasta finalizar | 🟠 | CONFIRMADO | `videoPackets`/`audioPackets` (l.660–766) en `Uint8Array` hasta l.1068; el muxer construye el Blob final → pico ≈ 2× tamaño del video | Volcar paquetes a Blob por bloques durante la codificación (memoria gestionada por el navegador) |
 | 6 | Compilación de audio F404 síncrona y costosa; `compilingAudio` sin finally | 🟠 | CORREGIDO (etapa 21a) | `ensureCompiledAudio` l.264–277: `renderFrecuencia404MasterAudio` síncrono; si lanza, `compilingAudio` queda en true y el estado nunca se limpia | try/finally + mensaje de error; caché por firma de proyecto |
 | 7 | Exportador ANIMA compartido usa escenas/reparto/actos/cámaras de F404 | 🟠 | CONFIRMADO | `exportFrecuencia404AnimaBundle` (frecuencia404Timeline.ts l.1352) fija `setId 'observatorio_nocturno_404'`, reparto con ENTIDAD-01, `FRECUENCIA_404_ACTS/SHOTS/SFX_CUES` para las 3 variantes | Descriptor de producción reutilizable por variante |
 | 8 | `VideoEncoder.isConfigSupported` sin timeout efectivo | 🟠 | CORREGIDO (etapa 21a) | sondeo de capacidades l.338 sí tiene 3 s; pero dentro de la exportación l.735 y l.741 se esperan sin timeout ni señal de cancelación | Envolver con `withTimeoutAndAbort` + señal |
-| 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | CONFIRMADO | l.6323 (barra) omite `saltoMiradorActive`, `filmotecaActive`, estudios de audio; l.5638 y l.6147 omiten `saltoMiradorActive` | Derivar de un controlador único (`isHeavyWorkspaceOpen`) |
-| 10 | Audio/Voice/Music Studio no desactivan todas las producciones | 🟡 | CONFIRMADO | sus `handleOpen*` no llaman `setUltimoTrenActive`/`setSaltoMiradorActive` | Controlador único |
+| 9 | La barra de Estudio no detecta todas las producciones activas | 🟡 | CORREGIDO (etapa 22a) | l.6323 (barra) omite `saltoMiradorActive`, `filmotecaActive`, estudios de audio; l.5638 y l.6147 omiten `saltoMiradorActive` | Derivar de un controlador único (`isHeavyWorkspaceOpen`) |
+| 10 | Audio/Voice/Music Studio no desactivan todas las producciones | 🟡 | CORREGIDO (etapa 22a) | sus `handleOpen*` no llaman `setUltimoTrenActive`/`setSaltoMiradorActive` | Controlador único |
 | 11 | Etiquetas antiguas de motor/revisión | ⚪ | CONFIRMADO | `filmotecaCatalog.ts`: Plática «Human Presence 2.1 / V2.1» (actual HP2.2 r2). Las revisiones de El Último Golpe (Rev 01 / v1.0) son históricas y correctas | Etiquetas desde una fuente única (descriptor de producción) |
 | 12 | URLs absolutas de raíz rompen subrutas de GitHub Pages | 🟡 | CONFIRMADO | 12 rutas `'/renders/…'`: App.tsx l.1040, FinishedProductionOverlay.tsx l.30/32, subtitles/demos.ts (5), narrative/laCiudadEp01.ts (4) | Helper `publicAssetUrl()` con `import.meta.env.BASE_URL` |
 
@@ -23,7 +23,7 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | ID | Problema | Sev. | Estado | Notas |
 |---|---|---|---|---|
 | A-01 | El cleanup de Video Studio en App.tsx (l.1664–1671) depende de `[videoExportResult]`: aborta/revoca cada vez que cambia el resultado | ⚪ | CONFIRMADO | Inofensivo hoy (el resultado cambia al terminar), frágil |
-| A-02 | Salto al Mirador ausente en varias condiciones combinadas de App.tsx | 🟡 | CONFIRMADO | Síntoma del diseño de booleanos sueltos (#9/#10) |
+| A-02 | Salto al Mirador ausente en varias condiciones combinadas de App.tsx | 🟡 | CORREGIDO (22a) | Síntoma del diseño de booleanos sueltos (#9/#10) |
 
 ## Human Presence 2.2 (limitaciones abiertas)
 | ID | Problema | Sev. | Estado | Notas |
@@ -52,6 +52,22 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 - Pruebas: `src/export/exportAudioPolicy.test.ts` (5). Suite 386/386.
 - A-03 (nuevo, 🟡): Subtitle Studio (`subtitles/exporter.ts` l.309–331) continúa sin audio si el AudioContext no
   arranca, sin avisar. Pendiente de aplicar la misma política.
+
+## Notas de corrección (etapa 22a)
+- `src/app/workspaceController.ts` (estado único `active` + `retained`, exclusión total, retención de quien
+  exporta, liberación al terminar, `planWorkspaceSwitch` con confirmación) + 5 pruebas.
+- App.tsx: los 10 booleanos son derivados del controlador (shims `xActive`/`setXActive`); aperturas de producciones
+  con `confirmWorkspaceSwitch` (window.confirm: continuar en segundo plano, o cancelar SOLO si la acción remonta el
+  workspace — otra variante de F404 / relanzar El Último Golpe); las 5 producciones se renderizan en ranuras
+  estables `RetainedWorkspaceSlot` (montadas y ocultas mientras exportan). #9: barra de Estudio, inspector y
+  `handleSelectArea` usan `cinematicProductionActive` / `workspaceState.active`.
+- Prueba de navegador `scripts/navQa/exportSurvivesNavigation.cjs`: Plática, Rápido, cambio a «Inicio» a mitad de
+  render → ranura retenida (visibility hidden) → trabajo `completed` (WebM VP9+Opus, 12 024 702 B, con audio,
+  223.6 s en SwiftShader) → ranura liberada; sin errores de página.
+- Limitación: mientras un workspace está retenido y el usuario está en otra área con visor 3D, hay 2 contextos WebGL.
+  Abrir otro workspace pesado pide confirmación. El render ocurre en esta pestaña: no continúa con la pestaña en
+  segundo plano prolongado ni con el iPhone bloqueado (Safari suspende la página).
+- Pendiente de verificar: exportación de Video Studio (vive en App, visor principal) al cambiar de área.
 
 ## Regresiones conocidas
 - Ninguna registrada a la fecha (381/381 tests, tsc OK, dic-06).

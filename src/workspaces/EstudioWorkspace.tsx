@@ -37,6 +37,8 @@ export interface EstudioWorkspaceBarProps {
   isActionCinemaActive?: boolean;
   isFrecuencia404Active?: boolean;
   isAlgoAprendiendoActive?: boolean;
+  /** INF3.0 #9: cualquier producción cinematográfica activa (incluye Último Tren y Salto al Mirador). */
+  isCinemaProductionActive?: boolean;
   onOpenFilmoteca?: () => void;
   onOpenActionCinema?: () => void;
   onOpenFrecuencia404?: () => void;
@@ -77,6 +79,7 @@ export default function EstudioWorkspaceBar({
   isActionCinemaActive = false,
   isFrecuencia404Active = false,
   isAlgoAprendiendoActive = false,
+  isCinemaProductionActive = false,
   onOpenFilmoteca,
   onOpenAudioStudio,
 }: EstudioWorkspaceBarProps) {
@@ -85,7 +88,11 @@ export default function EstudioWorkspaceBar({
   const engineMeta = ENGINE_CAPABILITIES[activeEngine];
 
   const isOverlayCinemaOrLibrary =
-    isFilmotecaActive || isActionCinemaActive || isFrecuencia404Active || isAlgoAprendiendoActive;
+    isFilmotecaActive ||
+    isCinemaProductionActive ||
+    isActionCinemaActive ||
+    isFrecuencia404Active ||
+    isAlgoAprendiendoActive;
 
   return (
     <>
