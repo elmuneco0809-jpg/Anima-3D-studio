@@ -1,0 +1,1 @@
+function e(){return`./`}function t(t,n=e()){if(/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(t))return t;let r=t.replace(/^\.?\/+/,``);return`${n===``?`./`:n.endsWith(`/`)?n:`${n}/`}${r}`}export{t};
