@@ -73,6 +73,10 @@ if (outfitParam) {
   if (preset) for (const c of cells) c.profile = applyOutfitPresetPreservingIdentity(c.profile, preset);
 }
 const bend = params.get('pose') === 'bend';
+// HP2.3 #33: ?run=3.2&times=1,1.05,1.1 trota cuadro a cuadro (30 fps) hasta el tiempo de cada celda (física de
+// tejido blando en marcha: rebote real, no una pose estática).
+const runSpeed = Number(params.get('run') ?? 0);
+const runTimes = (params.get('times') ?? '1').split(',').map(Number);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -100,6 +104,9 @@ let tris = 0;
 cells.forEach((cell, col) => {
   const rig = buildStylizedHumanRig(cell.profile, { lod: 0, castShadow: false });
   scene.add(rig.root);
+  const tEnd = runSpeed > 0 ? runTimes[col % runTimes.length]! : 1;
+  for (let i = 0, n = runSpeed > 0 ? Math.round(tEnd * 30) : 0; i <= n; i++) {
+    const t = runSpeed > 0 ? i / 30 : 1;
   rig.applyPhysicalActorFrame(
     {
       rootPos: [0, 0, 0],
@@ -114,11 +121,14 @@ cells.forEach((cell, col) => {
       rightHandPose: 'relajada',
       expression: 'sonrisa_leve',
       expressionWeight: 0.6,
+      ...(runSpeed > 0 ? { locomotionOverride: 'trotar' as const, locomotionSpeed: runSpeed } : {}),
     },
-    1,
+    t,
     0
   );
   rig.root.updateMatrixWorld(true);
+  rig.softTissue?.update(t);
+  }
   tris = Math.max(tris, rig.triangleCount);
   const p = rig.proportions;
   views.forEach((view, row) => {
@@ -149,7 +159,7 @@ cells.forEach((cell, col) => {
       ctx.drawImage(renderer.domElement, col * cellW, y0T + labelH);
       ctx.fillStyle = '#e5e7eb';
       ctx.font = '12px system-ui, sans-serif';
-      ctx.fillText(`${cell.label} · ${view}`, col * cellW + 6, y0T + 13);
+      ctx.fillText(`${cell.label} · ${view}${runSpeed > 0 ? ` · t=${tEnd}` : ''}`, col * cellW + 6, y0T + 13);
       return;
     }
     const head = view === 'head' || view === 'back' || view === 'side' || view === 'headthree';

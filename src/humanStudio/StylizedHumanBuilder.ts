@@ -417,7 +417,7 @@ export function buildStylizedHumanRig(
   softMeshes.push(pelvisMesh);
   if (activeOutfit.bottomStyle === 'ropa_interior') {
     // Pretina elástica de la ropa interior / short (algo más gruesa que la tela).
-    const bandRings = dressRings(torsoSlice(anat, anat.pelvisTopY - pelvisH * 0.15, anat.pelvisTopY + 0.002), lowerLayer.ease * 1.016, {
+    const bandRings = dressRings(torsoSlice(anat, anat.pelvisTopY - pelvisH * 0.15, anat.pelvisTopY + 0.002), lowerLayer.ease * 1.03, {
       smooth: 0.85,
     });
     const bandGeo = trackGeo(bodyLoft(bandRings, false, true));
@@ -569,14 +569,16 @@ export function buildStylizedHumanRig(
   // Traslape con la prenda inferior (robusto al giro de la columna): la piel y la prenda metida se estrechan bajo la
   // pretina; la prenda suelta (fuera del pantalón) gana holgura sobre él.
   const waistEdgeY = anat.pelvisTopY;
-  const skinTorso = overlapRings(bodyTorso, waistEdgeY - 0.004, 0.022, -0.085, spineY);
+  // El estrechamiento empieza justo en el borde de la pretina y es firme (12 % en 1,4 cm): con poses de reposo que
+  // giran la columna unos grados la piel ya no asoma (medido con varias fases de pose, prueba humanBodyLayers).
+  const skinTorso = overlapRings(bodyTorso, waistEdgeY + 0.001, 0.014, -0.12, spineY);
   const outsideLower = untuckedHem;
   const torsoRings: LoftRing[] = upperLayer
     ? overlapRings(
         dressRings(bodyTorso, upperLayer.ease, { smooth: upperLayer.smooth, loose: upperLayer.loose }),
-        outsideLower ? waistEdgeY + 0.012 : waistEdgeY - 0.004,
-        outsideLower ? 0.035 : 0.022,
-        outsideLower ? Math.max(0, (lowerLayer.ease * 1.04) / upperLayer.ease - 1) : -0.085,
+        outsideLower ? waistEdgeY + 0.012 : waistEdgeY + 0.001,
+        outsideLower ? 0.035 : 0.014,
+        outsideLower ? Math.max(0, (lowerLayer.ease * 1.04) / upperLayer.ease - 1) : -0.12,
         spineY
       )
     : skinTorso;
