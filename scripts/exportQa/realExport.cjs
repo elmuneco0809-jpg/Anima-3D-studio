@@ -3,7 +3,8 @@
  * Uso (vite preview en :4173):
  *   node scripts/exportQa/realExport.cjs <production> <highlight|full> <16:9|9:16|1:1> <modo> <carpetaSalida> [acción]
  *   acción opcional: navigate (cambia de área a mitad), reload-cancel (recarga a mitad → «interrumpido»),
- *   cancel-retry (cancela desde el workspace y reintenta).
+ *   cancel-retry (cancela desde el workspace y reintenta), storage-fail (IndexedDB lanza QuotaExceededError: el
+ *   archivo debe entregarse igual, marcado «solo en memoria»).
  * Imprime una línea JSON con el trabajo del gestor, el tiempo y la ruta del archivo; ffprobe se ejecuta aparte.
  */
 const { chromium } = require('playwright');
@@ -36,6 +37,13 @@ async function waitJob(p, predicate, timeoutSec) {
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 760 }, acceptDownloads: true });
+  if (action === 'storage-fail') {
+    await ctx.addInitScript(() => {
+      IDBFactory.prototype.open = function () {
+        throw new DOMException('Cuota agotada (simulado)', 'QuotaExceededError');
+      };
+    });
+  }
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -95,6 +103,8 @@ async function waitJob(p, predicate, timeoutSec) {
     range: [done.rangeStartSec, done.rangeEndSec],
     frames: `${done.renderedFrames}/${done.totalFrames}`,
     error: done.error,
+    persistedInIndexedDb: done.persistedInIndexedDb,
+    storageWarning: done.storageWarning,
   };
   if (done?.state === 'completed') {
     if (action === 'navigate') {

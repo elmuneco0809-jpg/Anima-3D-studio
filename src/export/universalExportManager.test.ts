@@ -124,3 +124,21 @@ test('INF3.0 gestor: si el almacenamiento falla, la exportación sigue y el resu
   mgr.remove(j.id);
   assert.equal(mgr.getSnapshot().jobs.length, 0);
 });
+
+test('INF3.0 gestor: el progreso se guarda (máx. cada 2 s) → tras recargar, «interrumpido» conserva el % real', () => {
+  let t = 0;
+  const store = memStorage();
+  const a = new UniversalExportManager({ storage: store, now: () => t });
+  const job = a.begin(meta({ ownerId: 'saltoMirador' }));
+  const evt = (percent: number) => ({ state: 'rendering' as const, stateLabel: 'Renderizando', percent, message: '', renderedFrames: percent, totalFrames: 100, currentTimeSec: 0, backend: 'webcodecs_webm' as const });
+  const saved = () => JSON.parse(store.m.get('pedro_export_jobs_v1')!).jobs[0].percent;
+  t = 100; job.progress(evt(10));
+  assert.equal(saved(), 10, 'el primer progreso se guarda');
+  t = 900; job.progress(evt(20));
+  assert.equal(saved(), 10, 'no se escribe en cada cuadro');
+  t = 2200; job.progress(evt(42));
+  assert.equal(saved(), 42);
+  const b = new UniversalExportManager({ storage: store, now: () => 9999 }); // «recarga»
+  assert.equal(b.getSnapshot().jobs[0]!.state, 'interrupted');
+  assert.equal(b.getSnapshot().jobs[0]!.percent, 42);
+});

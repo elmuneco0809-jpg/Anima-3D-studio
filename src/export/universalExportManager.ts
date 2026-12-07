@@ -129,6 +129,9 @@ function errorInfoFrom(err: unknown): ExportErrorInfo {
   };
 }
 
+/** Intervalo mínimo entre guardados del progreso en el historial (ms). */
+export const PROGRESS_PERSIST_INTERVAL_MS = 2000;
+
 export class UniversalExportManager {
   private jobs: ExportJob[] = [];
   private readonly controllers = new Map<string, AbortController>();
@@ -140,6 +143,8 @@ export class UniversalExportManager {
   private readonly storageKey: string;
   private readonly maxHistory: number;
   private seq = 0;
+  /** Último guardado del progreso: se persiste como mucho cada PROGRESS_PERSIST_INTERVAL_MS. */
+  private lastProgressPersistMs = Number.NEGATIVE_INFINITY;
 
   constructor(opts: ExportManagerOptions = {}) {
     this.storage = opts.storage === undefined ? defaultStorage() : opts.storage;
@@ -287,7 +292,7 @@ export class UniversalExportManager {
         speedX: producedSec / elapsed,
         etaSec: renderFps > 0 && rendered > 0 ? Math.max(0, (total - rendered) / renderFps) : null,
       };
-    }, false);
+    }, this.shouldPersistProgress());
   }
 
   complete(id: string, result: UniversalExportResult): void {
@@ -365,6 +370,17 @@ export class UniversalExportManager {
   }
 
   // ── Interno ──────────────────────────────────────────────────────────────────────────────────────
+  /**
+   * El progreso se guarda con límite de frecuencia: así una recarga a mitad deja el trabajo «Interrumpido» con el %
+   * realmente alcanzado (antes quedaba en 0 %), sin escribir en localStorage en cada cuadro.
+   */
+  private shouldPersistProgress(): boolean {
+    const t = this.now();
+    if (t - this.lastProgressPersistMs < PROGRESS_PERSIST_INTERVAL_MS) return false;
+    this.lastProgressPersistMs = t;
+    return true;
+  }
+
   private patch(id: string, fn: (j: ExportJob) => ExportJob, persist = true): void {
     let changed = false;
     this.jobs = this.jobs.map((j) => {
