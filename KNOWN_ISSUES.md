@@ -115,6 +115,23 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   `SECTION_EXPORT_OWNERS` (workspaceController) en vez de un caso especial por dueño.
 - A-03 corregido (ver tabla). `SubtitleExportResult.audioWarning` informa la salida sin sonido elegida.
 
+## Notas de corrección (etapa 4K / fMP4)
+- **Nueva función (pedida por el usuario): exportar en 4K UHD (2160p).** Preset `ultra4k` (3840×2160, 24/30 FPS,
+  26 Mbps) junto a 720p y 1080p en el Universal Export Engine, Video Studio, Narrativa y Subtitle Studio (todas las
+  dimensiones salen de `resolveExportDimensions`, sin tablas duplicadas). El códec se elige por macrobloques
+  (`videoCodecCandidates`: H.264 nivel 3.1/4.2/5.1, VP9 nivel 1.0/5.x) y se confirma con `isConfigSupported`;
+  si el equipo no lo admite → `UNSUPPORTED_CODEC` con sugerencia de 1080p. `probeMaxRenderDimension()` comprueba
+  el límite WebGL antes de empezar (`UNSUPPORTED_RESOLUTION`). **No es apto para iPhone** (`iphoneSafe:false`):
+  memoria y codificador de Safari móvil suelen no admitir 4K; el selector lo indica.
+- **H-07 (corregido):** el validador estricto rechazaba todo MP4 FRAGMENTADO (el que graba MediaRecorder en
+  Chrome/Safari: `moov` vacío + `moof`/`mdat`), así que Subtitle Studio y el respaldo MediaRecorder fallaban con
+  VALIDATION_FAILED aunque el archivo era bueno. `parseMoofBox` (tfhd/trun + trex) cuenta muestras y duración por
+  pista; un fMP4 sin muestras de video sigue siendo inválido (rigor del Hotfix 01.4.1 intacto).
+- **H-08 (corregido):** en Chromium sin AAC, el candidato MediaRecorder caía en `video/mp4` genérico, que mete VP9
+  dentro del MP4 (poco compatible con iPhone). Se añade `video/mp4;codecs=avc1.42E01E,opus` (H.264 + Opus) antes.
+- **El Último Golpe:** al exportar, el renderer se dimensiona a la resolución de salida (pixel ratio 1) y el
+  ResizeObserver no lo pisa; antes se escalaba el lienzo de pantalla (borroso en 1080p/4K).
+
 ## Limitación #4 — segmentos recuperables (decisión INF3.0)
 - **Qué pasa hoy:** una exportación segmentada («Segmentar largo») es UNA sesión de codificador; si falla el
   segmento 3 de 5, se reintenta todo. Recargar la página a mitad también obliga a empezar de nuevo (el trabajo queda

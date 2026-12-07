@@ -3,16 +3,18 @@
 Actualizado: 2026-12-07 · Misión: INFRASTRUCTURE 3.0 · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
-- Memory 1.0 implementado. INF3.0: auditoría completa (KNOWN_ISSUES), 21a/21b/22a hechos y con commit.
-- Ver bloque «Estado actual» de DEVELOPMENT_PROGRESS.md para lo pendiente y la siguiente acción exacta.
+- INF3.0 ~85 %: gestor de exportación, controlador de workspaces, descriptores ANIMA, Centro de Exportación,
+  Filmoteca 2.0, memoria (#5/H-06), audio obligatorio (A-03), 4K UHD, validador fMP4 (H-07), H.264+Opus (H-08).
+- Ver bloque «Estado actual» de DEVELOPMENT_PROGRESS.md (fuente única de pendientes y siguiente acción).
 
 ## Último punto estable
-- Último commit de etapa verificada (ver `git log --oneline -5`). Pruebas: suite completa verde + build OK.
+- Último commit de etapa verificada (ver `git log --oneline -5`). Suite completa verde + tsc OK.
+- gh-pages publicado desde esta rama con `vite build --base ./` (worktree temporal; conservar `.nojekyll`).
 
 ## Trabajo incompleto
-- #21: memoria (#5), segmentos (#4), Subtitle Studio/Narrativa al gestor, A-03.
-- #22: Video Studio al cambiar de área; prueba móvil.
-- #23, #24, #25 sin empezar.
+- #4 segmentos recuperables: LIMITACIÓN DOCUMENTADA con diseño (KNOWN_ISSUES).
+- Prueba móvil real en iPhone 11 Safari: solo emulación Chromium (`scripts/mobileQa/iphone11.cjs`).
+- Informe final INF3.0 + ZIP con raíz `vizualisador 3D`.
 
 ## Decisiones tomadas
 - Controlador de workspaces único: estado `active: StudioWorkspaceId | null` + `retained` (montado y oculto

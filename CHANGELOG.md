@@ -9,6 +9,13 @@ Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Hi
 - Git: el directorio del proyecto pasa a ser repositorio enlazado a `claude/vizualisador-3d-hp22`
   (punto de recuperación 4164a09; medios pesados de `docs/` y ZIP fuera de git).
 - Auditoría de los 12 hallazgos externos: ver KNOWN_ISSUES.md.
+- Universal Export Manager (trabajos centrales, persistidos, progreso cada 2 s), controlador de workspaces (la
+  exportación sobrevive al cambio de área), ANIMA por producción (descriptores), Centro de Exportación,
+  Filmoteca 2.0 (estado real de exportación por ficha), BASE_URL para GitHub Pages.
+- Memoria: `PacketSpool` (bloques Blob de 4 MB, muxers sin copias) — corrige #5; H-06 (AVCC tomado por Annex-B).
+- Audio obligatorio real en Subtitle Studio (A-03) con opción explícita «Exportar sin audio».
+- **Exportación 4K UHD (2160p)** además de 720p y 1080p; códec por resolución con comprobación real.
+- Validador: acepta MP4 fragmentado de MediaRecorder (H-07); MediaRecorder prefiere H.264 + Opus en MP4 (H-08).
 
 ## [HP2.2 r2] Human Presence 2.2 — «sin papada» + reutilización · 2026-12-06
 - Mejoras: escultor de cabeza compartido con canon Loomis (`HEAD_FACE_LAYOUT`, `headMouthY`, `headNeckColumn`);
