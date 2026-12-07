@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Clapperboard, Clock, Film, Play, Search, Sparkles, Users, X } from 'lucide-react';
+import { useExportJobs } from '../export/useExportManager';
+import { formatBytesHuman } from '../export/exportPersistence';
 import {
   FILMOTECA_CATALOG,
   FILMOTECA_CATEGORY_OPTIONS,
+  filmotecaExportStatus,
   filterFilmotecaCatalog,
   type FilmotecaCategoryId,
   type FilmotecaEntry,
@@ -13,6 +16,8 @@ export interface FilmotecaWorkspaceProps {
   isDesktop: boolean;
   onLaunchFilm: (launchKey: FilmotecaLaunchKey) => void;
   onClose?: () => void;
+  /** Filmoteca 2.0: abre el Centro de Exportación (trabajos en curso e historial). */
+  onOpenExportCenter?: () => void;
 }
 
 const ACCENT_STYLES: Record<
@@ -55,8 +60,10 @@ export const FilmotecaWorkspace: React.FC<FilmotecaWorkspaceProps> = ({
   isDesktop,
   onLaunchFilm,
   onClose,
+  onOpenExportCenter,
 }) => {
   const [category, setCategory] = useState<FilmotecaCategoryId>('todos');
+  const { jobs } = useExportJobs();
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => filterFilmotecaCatalog(category, query), [category, query]);
@@ -204,6 +211,29 @@ export const FilmotecaWorkspace: React.FC<FilmotecaWorkspaceProps> = ({
                     <div className="rounded-lg bg-slate-900/90 border border-slate-800/90 px-2.5 py-1.5 text-[10px] font-medium text-slate-400 truncate">
                       {entry.engineBadge}
                     </div>
+                    {(() => {
+                      // Filmoteca 2.0: estado REAL de exportación (gestor de trabajos), nunca supuesto.
+                      const st = filmotecaExportStatus(entry, jobs);
+                      if (!st.active && !st.lastCompleted) return null;
+                      return (
+                        <button
+                          type="button"
+                          data-testid={`filmoteca-export-status-${entry.launchKey}`}
+                          onClick={onOpenExportCenter}
+                          disabled={!onOpenExportCenter}
+                          className="w-full text-left rounded-lg border border-sky-500/25 bg-sky-500/5 px-2.5 py-1.5 text-[10px] text-sky-200 truncate hover:bg-sky-500/10 disabled:cursor-default"
+                          title="Abrir el Centro de Exportación"
+                        >
+                          {st.active
+                            ? `Exportando · ${Math.round(st.active.percent)} % · ${st.active.resolution} ${st.active.aspectRatio}`
+                            : `Último video: ${st.lastCompleted!.resolution} ${st.lastCompleted!.aspectRatio} · ${
+                                st.lastCompleted!.formatLabel ?? '—'
+                              } · ${st.lastCompleted!.hasAudio ? 'con audio' : 'sin audio'}${
+                                st.lastCompleted!.sizeBytes ? ` · ${formatBytesHuman(st.lastCompleted!.sizeBytes)}` : ''
+                              }`}
+                        </button>
+                      );
+                    })()}
                   </div>
 
                   <button

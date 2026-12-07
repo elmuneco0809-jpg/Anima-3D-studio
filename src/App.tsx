@@ -6590,6 +6590,7 @@ export default function App() {
             isDesktop={isDesktopStudio}
             onLaunchFilm={handleLaunchFilmotecaEntry}
             onClose={() => setFilmotecaActive(false)}
+            onOpenExportCenter={() => handleSelectArea('exportar')}
           />
         </Suspense>
       ) : saltoMiradorActive ? (

@@ -460,7 +460,8 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
       const result = await universalExportManager.run(
         {
           ownerId: EXPORT_OWNER_ID,
-          projectId: project.id,
+          // Id estable de la producción (descriptor): lo usan la Filmoteca y el Centro de Exportación.
+          projectId: PRODUCTION_DESCRIPTORS[variant].id,
           productionLabel: PRODUCTION_DESCRIPTORS[variant].title,
           revision: PRODUCTION_DESCRIPTORS[variant].revisionLabel,
           resolution: preset.resolution,

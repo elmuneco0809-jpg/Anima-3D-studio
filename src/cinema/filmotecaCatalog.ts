@@ -6,6 +6,8 @@
  * para que la barra superior de Estudio no se sature a medida que crece el catálogo.
  */
 
+import { getProductionDescriptor } from './productionDescriptors';
+
 export type FilmotecaCategoryId =
   | 'todos'
   | 'accion'
@@ -40,6 +42,29 @@ export interface FilmotecaEntry {
   description: string;
   accentColor: 'amber' | 'violet' | 'rose' | 'emerald' | 'sky' | 'orange';
   featured?: boolean;
+  /**
+   * Filmoteca 2.0 (INF3.0): id del descriptor de producción. Si existe, título, revisión, motores y reparto salen
+   * del descriptor (fuente única compartida con el workspace, el paquete ANIMA y los trabajos de exportación).
+   */
+  productionId?: string;
+  /** `projectId` con el que la producción registra sus trabajos en el Universal Export Manager. */
+  exportProjectId?: string;
+}
+
+/** Entrada tal como se declara: las que tienen descriptor no repiten título/revisión/motores/reparto. */
+type FilmotecaEntrySource = Omit<FilmotecaEntry, 'title' | 'revisionLabel' | 'engineBadge' | 'castLabel'> &
+  Partial<Pick<FilmotecaEntry, 'title' | 'revisionLabel' | 'engineBadge' | 'castLabel'>>;
+
+export function resolveFilmotecaEntry(src: FilmotecaEntrySource): FilmotecaEntry {
+  const d = src.productionId ? getProductionDescriptor(src.productionId) : undefined;
+  const title = d?.title ?? src.title;
+  const revisionLabel = d?.revisionLabel ?? src.revisionLabel;
+  const engineBadge = d?.engineBadge ?? src.engineBadge;
+  const castLabel = d ? d.cast.map((c) => c.name).join(' · ') : src.castLabel;
+  if (!title || !revisionLabel || !engineBadge || !castLabel) {
+    throw new Error(`Filmoteca: la entrada ${src.id} no tiene descriptor ni título/revisión/motores/reparto propios.`);
+  }
+  return { ...src, title, revisionLabel, engineBadge, castLabel };
 }
 
 export const FILMOTECA_CATEGORY_OPTIONS: readonly {
@@ -53,10 +78,11 @@ export const FILMOTECA_CATEGORY_OPTIONS: readonly {
   { id: 'demos_editables', label: 'Demos editables' },
 ];
 
-export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
+const FILMOTECA_SOURCES: readonly FilmotecaEntrySource[] = [
   {
     id: 'film-salto-mirador',
     launchKey: 'salto_mirador',
+    exportProjectId: 'salto_mirador',
     title: 'Salto en el Mirador',
     subtitle: 'Episodio de 1 minuto · Humanos Estilizados & Animaciones Complejas',
     category: 'accion',
@@ -73,6 +99,7 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-ultimo-tren-0004',
     launchKey: 'ultimo_tren',
+    exportProjectId: 'ultimo_tren',
     title: 'Último Tren a las 00:04',
     subtitle: 'Episodio de 1 minuto · Humanos Low-Poly Realistas',
     category: 'accion',
@@ -89,6 +116,7 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-el-ultimo-golpe-rev01',
     launchKey: 'el_ultimo_golpe_rev01',
+    exportProjectId: 'el_ultimo_golpe',
     title: 'El último golpe',
     subtitle: 'Revisión 01 · Edición definitiva',
     category: 'accion',
@@ -105,14 +133,12 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-frecuencia-404',
     launchKey: 'frecuencia_404',
-    title: 'Frecuencia 404: El Inventario Nocturno',
+    productionId: 'frecuencia_404',
+    exportProjectId: 'frecuencia_404',
     subtitle: 'Producción oficial de AUDIO STUDIO 2.0',
     category: 'ciencia_ficcion',
     categoryLabel: 'Ciencia ficción',
     durationLabel: '~106 s',
-    castLabel: 'Elena · Daniel · ENTIDAD-01',
-    engineBadge: 'AUDIO STUDIO 2.0 · Dialogue Engine 2.1',
-    revisionLabel: 'V2.1',
     description:
       'Elena y Daniel investigan una transmisión anómala en el observatorio cuando ENTIDAD-01 responde desde la consola holográfica. 11 diálogos sincronizados sin solapamientos.',
     accentColor: 'violet',
@@ -121,14 +147,12 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-voz-viva-v2',
     launchKey: 'voz_viva_demo',
-    title: 'Voz Viva · Voice Engine 2.0',
+    productionId: 'voz_viva',
+    exportProjectId: 'voz_viva',
     subtitle: 'Demo audiovisual de voz humana ES-MX',
     category: 'demos_editables',
     categoryLabel: 'Demo de voz',
     durationLabel: '~42 s',
-    castLabel: 'Elena · Daniel',
-    engineBadge: 'Voice Engine 2.0 · Dialogue Engine 2.1',
-    revisionLabel: 'V2.0',
     description:
       'Elena y Daniel en el observatorio: humor, sorpresa, nerviosismo, afecto y tranquilidad con la nueva voz humana (fuente glotal LF, prosodia ES-MX y actuación emocional). Lip sync, subtítulos, mezcla y exportación de video con audio.',
     accentColor: 'emerald',
@@ -137,14 +161,12 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-platica-entrada-hp21',
     launchKey: 'platica_entrada',
-    title: 'Plática antes de entrar',
+    productionId: 'platica_entrada',
+    exportProjectId: 'platica_entrada',
     subtitle: 'Human Presence 2.2 · actuación humana semirrealista',
     category: 'demos_editables',
     categoryLabel: 'Human Presence 2.2',
     durationLabel: '~55 s',
-    castLabel: 'Elena · Daniel',
-    engineBadge: 'Human Presence 2.2 · Voice Engine 2.0',
-    revisionLabel: 'HP2.2 r2',
     description:
       'Daniel espera nervioso junto a la entrada de La Aurora; Elena llega tranquila y sonriente. Rostro con boca integrada, miradas y parpadeo natural, manos y gestos pequeños, humor ligero, pausas y entrada final juntos. Lip sync, subtítulos, mezcla y exportación de video.',
     accentColor: 'orange',
@@ -153,6 +175,7 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
   {
     id: 'film-algo-aprendiendo',
     launchKey: 'algo_aprendiendo',
+    exportProjectId: 'algo_aprendiendo',
     title: 'Algo está aprendiendo a ser humano',
     subtitle: 'Cortometraje experimental de terror psicológico',
     category: 'terror',
@@ -227,6 +250,21 @@ export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = [
     accentColor: 'orange',
   },
 ];
+
+export const FILMOTECA_CATALOG: readonly FilmotecaEntry[] = FILMOTECA_SOURCES.map(resolveFilmotecaEntry);
+
+/** Filmoteca 2.0: trabajos del gestor que pertenecen a una ficha (activo en curso y último completado). */
+export function filmotecaExportStatus<J extends { projectId: string; state: string; createdAtMs: number }>(
+  entry: Pick<FilmotecaEntry, 'exportProjectId'>,
+  jobs: readonly J[]
+): { active: J | null; lastCompleted: J | null } {
+  if (!entry.exportProjectId) return { active: null, lastCompleted: null };
+  const mine = jobs.filter((j) => j.projectId === entry.exportProjectId).sort((a, b) => b.createdAtMs - a.createdAtMs);
+  return {
+    active: mine.find((j) => j.state === 'running' || j.state === 'queued') ?? null,
+    lastCompleted: mine.find((j) => j.state === 'completed') ?? null,
+  };
+}
 
 export function filterFilmotecaCatalog(
   category: FilmotecaCategoryId,

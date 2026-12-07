@@ -2,20 +2,26 @@
 
 ## Estado actual (actualizar en cada etapa)
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
-- **Avance estimado INF3.0:** ~62 %
-- **Completado:** Memory 1.0; auditoría #20; 21a (#3, #6, #8); 21b Universal Export Manager; 22a controlador de
-  workspaces (#1, #2, #9, #10, A-02); 23 descriptores + ANIMA por producción (#7, #11); 24a BASE_URL (#12) + Centro
-  de Exportación; **21c memoria (#5) con `PacketSpool` + muxers sin copias + H-06 (AVCC corrupto) corregido**.
-- **Pendiente:** #21 resto (segmentos #4 o limitación documentada, Subtitle Studio/Narrativa al gestor, A-03);
-  #22 resto (Video Studio al cambiar de área; prueba móvil); #24 Filmoteca 2.0 + móvil (iPhone 11 vertical/
-  horizontal, Simple/Pro); #25 exportaciones reales + ffprobe + tiempos + informes + ZIP.
-- **Archivos modificados (21c):** `src/export/packetSpool.ts` (+test), `isoMp4Muxer.ts` (`PacketData`,
-  `isWellFormedAvcc`), `ebmlWebmMuxer.ts` (bloques/clústeres por trozos), `universalExportEngine.ts`
-  (`runWebCodecsExport`: spool + `dispose` en `finally`).
-- **Errores abiertos:** ninguno crítico conocido. Altos: #4.
-- **Última prueba:** tsc OK; suite 404/404; build OK (dic-07, tras 21c).
-- **Siguiente acción exacta:** #25 exportación real en navegador que pase por el spool (descargar el Blob y
-  `ffprobe`), luego #4 (decidir: limitación documentada), y el resto de #25 + móvil.
+- **Avance estimado INF3.0:** ~72 %
+- **Completado:** Memory 1.0; #20; 21a; 21b gestor; 22a controlador; 23 descriptores + ANIMA; 24a BASE_URL +
+  Centro de Exportación; 21c memoria (#5) + H-06; **21d** Subtitle Studio y Narrativa al gestor, A-03, A-05, A-06;
+  **24b Filmoteca 2.0** (fichas desde descriptores + estado real de exportación; F404 registra trabajos con el id
+  del descriptor).
+- **Exportaciones reales verificadas (#25, build 21c, SwiftShader):** Voz Viva 16 s 16:9 480p (26,5 s de render),
+  9:16 (32,7 s), completa 41,6 s (67,1 s), Plática 21,5 s 720p equilibrado (187,3 s): todas WebM VP9+Opus,
+  ffprobe OK, cuadros = esperados, 0 errores de decodificación, audio real (pico −0,4/−0,8 dB).
+- **Pendiente:** F404 con cambio de área (se quedó sin avanzar >270 s: diagnosticar con
+  `scratchpad/f404probe.cjs`); recarga y cancelar‑reintentar (cola en curso); Subtitle Studio normal/fallo de audio
+  (`scripts/exportQa/subtitleAudio.cjs`); fallo de almacenamiento simulado; móvil (`scripts/mobileQa/iphone11.cjs`);
+  #4 limitación documentada; informes finales + ZIP.
+- **Archivos modificados (21d/24b):** `src/subtitles/exporter.ts`, `types.ts`, `components/subtitles/*`,
+  `src/video/narrativeExporter.ts`, `src/app/workspaceController.ts` (`SECTION_EXPORT_OWNERS`), `src/App.tsx`,
+  `src/export/universalExportEngine.ts` (`countSegmentFrames`), `src/cinema/filmotecaCatalog.ts`,
+  `FilmotecaWorkspace.tsx`, `Frecuencia404Workspace.tsx`.
+- **Errores abiertos:** #4 (segmentos sin recuperación independiente: se documentará). F404 export a investigar.
+- **Última prueba:** tsc OK; suite 409/409 (dic-07, tras 24b). Build pendiente (no recompilar con la cola activa).
+- **Siguiente acción exacta:** al terminar la cola: `vite build`, ejecutar f404probe, subtitleAudio (normal y
+  fail-audio), storage-fail, móvil; documentar resultados en KNOWN_ISSUES/informe; commit.
 
 ---
 # Historial (no borrar)

@@ -23,7 +23,17 @@ App 100 % cliente (sin backend), offline, objetivo móvil iPhone 11 Safari.
   `detectUniversalExportCapabilities` (l.285), `exportUniversalVideo` (l.1487, WebCodecs → MP4/WebM o
   MediaRecorder), `buildAutoExportSegments` (l.1877), `createLiveCanvasRecorderSession` (l.1948).
 - `universalExportTypes.ts`: tipos y presets `rapido` / `equilibrado` / `cinematografico`.
-- `isoMp4Muxer.ts` (MP4 H.264+AAC), `ebmlWebmMuxer.ts` (WebM VP8/VP9+Opus).
+- `isoMp4Muxer.ts` (MP4 H.264+AAC; `ensureAvccFormat` + `isWellFormedAvcc`), `ebmlWebmMuxer.ts` (WebM
+  VP8/VP9+Opus). Ambos aceptan `data: Uint8Array | Blob` y ensamblan el archivo por trozos, sin copias (INF3.0 #5).
+- `packetSpool.ts` (INF3.0): paquetes comprimidos → bloques `Blob` de 4 MB durante la codificación; refs
+  {bloque, desplazamiento, tamaño}; `dispose()` en `finally` de `runWebCodecsExport`.
+- `exportAudioPolicy.ts` (INF3.0): `evaluateExportAudioPolicy` (`requireAudio` / `allowSilentExport`) →
+  AUDIO_REQUIRED / AUDIO_DECODE_FAILED; `segmentFrameCount`/`countSegmentFrames` en el motor (total de cuadros).
+- `universalExportManager.ts` (INF3.0): Universal Export Manager — trabajos (`run`, `begin`, `progress`,
+  `cancel` con motivo, `complete` = archivo no vacío), historial en localStorage `pedro_export_jobs_v1`, recarga →
+  «interrumpido». `useExportManager.ts` (hooks), `ExportJobsPanel.tsx` (Centro de Exportación + indicador global).
+  Dueños: los 5 workspaces cinematográficos, `videoStudio`, `subtitleStudio`, `urbanNarrative`
+  (`SECTION_EXPORT_OWNERS` en `src/app/workspaceController.ts` para los de sección).
 - `videoValidator.ts` (≈1290 l.): validación estricta del archivo resultante (Hotfix 01.4.1).
 - `exportPersistence.ts` (≈780 l.): IndexedDB `pedro_unified_studio_exports_v1`; guardar/listar/borrar,
   `requestVideoDownload`, `shareExportedVideo`.
@@ -64,7 +74,8 @@ App 100 % cliente (sin backend), offline, objetivo móvil iPhone 11 Safari.
 - Informes: `docs/human_presence_2_1/INFORME_HUMAN_PRESENCE_2_1.md`, `docs/human_presence_2_2/`.
 
 ## Otros sistemas
-- `src/subtitles/` (ANIMA Subtitle Studio: parsers, director, renderer, exporter).
+- `src/subtitles/` (ANIMA Subtitle Studio: parsers, director, renderer, exporter — trabajo del gestor; A-03:
+  `subtitleAudioRequiredError` + `allowSilentExport`).
 - `src/projects/projectManager.ts`, `src/engines/engineAdapters.ts`, `src/sceneEditor/`, `src/planetStudio/`,
   criaturas (`creatures`, `aquatic`, `arthropods`, `herps`, `flight`, `anatomy`, `physics`).
 
@@ -76,3 +87,14 @@ App 100 % cliente (sin backend), offline, objetivo móvil iPhone 11 Safari.
 - ANIMA 3D Studio: `docs/ANIMA_3D_COMPATIBILIDAD.md`.
 - GitHub Pages: build con `--base ./`; las rutas de recursos deben usar `import.meta.env.BASE_URL` (ver KI #12).
 - Navegadores: WebCodecs (Chrome/Edge/Safari 16.4+ parcial) con respaldo MediaRecorder.
+
+## Navegación y producciones (INF3.0)
+- `src/app/workspaceController.ts`: estado `{active, retained}` de los 10 workspaces pesados; retención durante la
+  exportación; `planWorkspaceSwitch`; `SECTION_EXPORT_OWNERS`. `src/ui/RetainedWorkspaceSlot.tsx`.
+- `src/cinema/productionDescriptors.ts`: descriptor por producción (título, revisión, motores, set, reparto,
+  prefijo, audio obligatorio). Lo leen el workspace F404, `animaProductionBundle.ts`, los trabajos de exportación
+  (`projectId` = id del descriptor) y la Filmoteca (`filmotecaCatalog.ts`: `resolveFilmotecaEntry`,
+  `filmotecaExportStatus`).
+- `src/utils/publicAssetUrl.ts`: rutas de `public/` compatibles con GitHub Pages (`BASE_URL`).
+- QA de navegador: `scripts/navQa/*.cjs` (navegación/cancelación), `scripts/exportQa/realExport.cjs` (exportación
+  real + descarga), `scripts/exportQa/subtitleAudio.cjs` (Subtitle Studio con/sin fallo de audio).
