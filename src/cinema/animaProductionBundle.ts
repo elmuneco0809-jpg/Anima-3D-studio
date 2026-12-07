@@ -8,6 +8,7 @@
  * - Plática: su set, su reparto, sus efectos propios y el plan de tomas real (`describePlaticaPlan`).
  * El formato base (`exportAudioProductionBundleForAnima`) no cambia: compatible con ANIMA 3D Studio.
  */
+import { describeCarreraPlan } from './carreraBanqueta/carreraBanquetaProduction';
 import { exportAudioProductionBundleForAnima } from '../audio/audioLibrary';
 import { computeStylizedHumanProportions } from '../humanStudio/humanPresets';
 import { resolveCastCharacterProfile } from './elUltimoGolpe/elUltimoGolpeProduction';
@@ -61,6 +62,14 @@ export function buildAnimaProductionBundle(
       computeStylizedHumanProportions(resolveCastCharacterProfile('daniel'))
     );
     shots = plan.shots.map((s, i): AnimaSceneShot => ({
+      id: `${descriptor.id}_shot_${String(i + 1).padStart(2, '0')}_${s.kind}`,
+      label: s.label,
+      startSec: s.start,
+      endSec: s.end,
+    }));
+    shotsSource = 'plan_de_produccion';
+  } else if (descriptor.id === 'carrera_banqueta') {
+    shots = describeCarreraPlan(compiled.schedulePlan.entries).shots.map((s, i): AnimaSceneShot => ({
       id: `${descriptor.id}_shot_${String(i + 1).padStart(2, '0')}_${s.kind}`,
       label: s.label,
       startSec: s.start,

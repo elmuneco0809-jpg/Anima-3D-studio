@@ -14,8 +14,21 @@
     `humanHairBuilder.ts` (respaldo en scratchpad). Referencia del cuerpo pasada desde `StylizedHumanBuilder.ts`.
     QA visual: `scripts/castQa` (`hairs=all`, `cast=...`). Pruebas: 424/424 (nuevas: `humanHairLibrary.test.ts` 5,
     `humanFaceAge.test.ts` 3). Pendiente visual: manchas en mejillas de pieles oscuras; rizados algo ruidosos.
-  - **Siguiente:** cuerpos (lofts anatómicos de brazos/piernas, rodilla/codo), ropa atlética, carrera con fase de
-    vuelo, video Elena atlética.
+  - **Hecho (verificado, commits b768a16 · 6d3c27a):** (c) extremidades anatómicas `humanLimbAnatomy.ts` (anillos
+    deltoides/bíceps/tríceps/epicóndilos/rótula/gemelos, casquetes de codo y rodilla, tono por complexión/edad);
+    (d) ropa atlética (`tirantes`, `top_deportivo`, `shorts_deportivo`, `leggings`, presets «Atlético · Correr» y
+    «Gimnasio»; `hugRings` = prenda que sigue la anatomía); (e) carrera con fase de vuelo en `humanPlantedGait.ts`
+    (`gaitRunness`, apoyo 0.31, muelle-masa, talón al glúteo, inclinación 0.21) — QA `scripts/gaitQa`.
+  - **Hecho (video, #29):** producción «Carrera en la banqueta» `src/cinema/carreraBanqueta/` (variante
+    `carrera_banqueta`: descriptor, Filmoteca, `?production=carrera_banqueta`, ANIMA). Sistemas NUEVOS compartidos:
+    `humanRootPath.ts` (curva por distancia + perfil de velocidad exacto), `plantedGaitContactTimes` (pisadas de
+    audio = contactos reales de los pies), `src/cinema/shared/sceneActorPerformance.ts` (voz→visemas→cuerpo→
+    prosodia→parpadeo→mirada→locomoción por régimen, encuadres OTS/primer plano, guion desde semillas, tiempos de
+    línea). Fábrica: el tronco de la marcha/carrera ahora llega también por la ruta de frames físicos
+    (`StylizedHumanBuilder.applyPhysicalFrame`, peso de tronco 0.55→1 con la carrera); el visor viste al elenco por
+    producción (`castOutfits` → `applyOutfitPresetPreservingIdentity`). Pruebas nuevas: `humanRootPath.test.ts` 3,
+    `carreraBanquetaProduction.test.ts` 4. Plática conserva su evaluador propio (migrarla al compartido = pendiente).
+  - **Siguiente:** #30 docs/commit/push/gh-pages; luego #33 variedad corporal.
   - **Pedido nuevo (después de lo anterior):** tipos de cuerpo: sobrepeso, torso/piernas desproporcionados, glúteos
     grandes/atléticos, pechos de varios tamaños con física secundaria (ver CLAUDE.md).
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07

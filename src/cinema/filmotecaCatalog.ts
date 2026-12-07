@@ -23,6 +23,7 @@ export type FilmotecaLaunchKey =
   | 'frecuencia_404'
   | 'voz_viva_demo'
   | 'platica_entrada'
+  | 'carrera_banqueta'
   | 'algo_aprendiendo'
   | 'demo_hormiga'
   | 'demo_ciudad'
@@ -170,6 +171,20 @@ const FILMOTECA_SOURCES: readonly FilmotecaEntrySource[] = [
     description:
       'Daniel espera nervioso junto a la entrada de La Aurora; Elena llega tranquila y sonriente. Rostro con boca integrada, miradas y parpadeo natural, manos y gestos pequeños, humor ligero, pausas y entrada final juntos. Lip sync, subtítulos, mezcla y exportación de video.',
     accentColor: 'orange',
+    featured: true,
+  },
+  {
+    id: 'film-carrera-banqueta-hp23',
+    launchKey: 'carrera_banqueta',
+    productionId: 'carrera_banqueta',
+    exportProjectId: 'carrera_banqueta',
+    subtitle: 'Human Presence 2.3 · ropa atlética y carrera',
+    category: 'demos_editables',
+    categoryLabel: 'Human Presence 2.3',
+    durationLabel: '~25 s',
+    description:
+      'Elena, con ropa atlética, llega corriendo por la banqueta y frena junto a Daniel (correr → trotar → caminar con pie plantado). Plática corta con humor, respiración agitada, y se va corriendo otra vez. Música, pasos sincronizados con los pies, lip sync, subtítulos y exportación de video.',
+    accentColor: 'violet',
     featured: true,
   },
   {

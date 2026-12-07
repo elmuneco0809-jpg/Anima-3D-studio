@@ -3,6 +3,15 @@
 Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
+## [HP2.3 — en curso] Human Presence 2.3 · 2026-12-07
+- Biblioteca de peinados «groomed» (31 estilos; se eliminó el constructor de mechones de picos), rostros por edad
+  (niños, adolescentes, mayores), tonos de piel corregidos (sRGB), extremidades anatómicas con articulaciones,
+  ropa atlética reutilizable y carrera con fase de vuelo (pie plantado, régimen por velocidad real).
+- Producción nueva «Carrera en la banqueta» (~25 s): Elena atlética llega corriendo, platica con Daniel y se va
+  corriendo; música «Mañana activa», pisadas sincronizadas con los pies, respiración agitada, brisa/aves/autos.
+- Arquitectura: `humanRootPath.ts`, `plantedGaitContactTimes`, `cinema/shared/sceneActorPerformance.ts`,
+  `castOutfits` en el visor de producciones, tronco de la marcha en la ruta de frames físicos.
+
 ## [INF3.0 — en curso] Infrastructure 3.0 · 2026-12-07
 - Arquitectura: protocolo Persistent Development Memory 1.0 (CLAUDE.md con recuperación y Compact Instructions,
   SESSION_HANDOFF.md, ARCHITECTURE.md, KNOWN_ISSUES.md, ROADMAP.md, este CHANGELOG).

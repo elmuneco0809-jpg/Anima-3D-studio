@@ -38,6 +38,15 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | H-04 | Pulgar del teléfono / visema O más ancho que alto | ⚪ | DOCUMENTADO | HP2.2 |
 | H-05 | `jawLength` del perfil sin uso en el escultor | ⚪ | DOCUMENTADO | el test de sliders cubre los del editor |
 
+## Human Presence 2.3 (limitaciones abiertas)
+| ID | Descripción | Gravedad | Estado | Nota |
+|---|---|---|---|---|
+| HP3-01 | Peinados rizados algo ruidosos (mechones helicoidales) | ⚪ | DOCUMENTADO | biblioteca groomed |
+| HP3-02 | Torso aún tubular y cintura muy fina con el top corto | 🟡 | ABIERTO | se ataca en #33 (cuerpo base por capas) |
+| HP3-03 | Pequeños huecos en la pretina con leggings; muesca en el escote de la camiseta de tirantes | ⚪ | ABIERTO | #33 |
+| HP3-04 | «Carrera en la banqueta»: Daniel gira el cuerpo en el sitio (sin pasos) al seguir a Elena; giro limitado a ±0.9 rad y el resto lo hace la cabeza | ⚪ | DOCUMENTADO | sin marcha de giro en el sitio |
+| HP3-05 | Plática conserva su evaluador de actor propio (no usa aún `sceneActorPerformance`) | ⚪ | PENDIENTE | migrar sin cambiar su resultado |
+
 ## Decisiones pendientes del usuario
 | ID | Tema |
 |---|---|

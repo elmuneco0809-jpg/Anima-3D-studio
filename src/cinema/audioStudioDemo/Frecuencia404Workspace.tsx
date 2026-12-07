@@ -64,12 +64,13 @@ import {
 } from './frecuencia404Timeline';
 import { createVozVivaProject, evaluateVozVivaScene } from '../vozViva/vozVivaProduction';
 import { createPlaticaEntradaProject, evaluatePlaticaEntradaScene } from '../platicaEntrada/platicaEntradaProduction';
+import { CARRERA_ELENA_OUTFIT, createCarreraBanquetaProject, evaluateCarreraBanquetaScene } from '../carreraBanqueta/carreraBanquetaProduction';
 import {
   Frecuencia404Viewport,
   type Frecuencia404ViewportHandle,
 } from './Frecuencia404Viewport';
 
-export type Frecuencia404Variant = 'frecuencia_404' | 'voz_viva' | 'platica_entrada';
+export type Frecuencia404Variant = 'frecuencia_404' | 'voz_viva' | 'platica_entrada' | 'carrera_banqueta';
 
 /** INF3.0: dueño de los trabajos de exportación (mismo id que el workspace en el controlador de navegación). */
 const EXPORT_OWNER_ID = 'frecuencia404';
@@ -91,6 +92,8 @@ interface VariantMeta {
   dialogueChips: boolean;
   environment?: 'observatorio' | 'entrada_calida';
   characterLod?: 0 | 1 | 2;
+  /** HP2.3: atuendo por personaje (ids de UNIVERSAL_OUTFIT_PRESETS). */
+  castOutfits?: Partial<Record<'elena' | 'daniel', string>>;
 }
 
 const VARIANT_META: Record<Frecuencia404Variant, VariantMeta> = {
@@ -136,6 +139,23 @@ const VARIANT_META: Record<Frecuencia404Variant, VariantMeta> = {
     dialogueChips: true,
     environment: 'entrada_calida',
     characterLod: 0,
+  },
+  carrera_banqueta: {
+    filePrefix: PRODUCTION_DESCRIPTORS.carrera_banqueta.filePrefix,
+    createProject: createCarreraBanquetaProject,
+    evaluateScene: evaluateCarreraBanquetaScene,
+    productionKind: 'custom',
+    title: productionDisplayTitle(PRODUCTION_DESCRIPTORS.carrera_banqueta),
+    idleSubtitle: '~25 s · Elena atlética y Daniel · carrera con pie plantado, música y voz 2.0 ES-MX',
+    masterName: 'Carrera en la banqueta — Mezcla Master (Human Presence 2.3)',
+    tags: ['carrera-banqueta', 'human-presence-2-3', 'voice-engine-2', 'master'],
+    subtitlesTitle: 'Subtítulos · Carrera en la banqueta',
+    highlight: [3, 18],
+    defaultRange: 'full',
+    dialogueChips: true,
+    environment: 'entrada_calida',
+    characterLod: 0,
+    castOutfits: { elena: CARRERA_ELENA_OUTFIT },
   },
 };
 
@@ -636,6 +656,7 @@ export const Frecuencia404Workspace: React.FC<Frecuencia404WorkspaceProps> = ({
               productionKind={meta.productionKind}
               environment={meta.environment}
               characterLod={meta.characterLod}
+              castOutfits={meta.castOutfits}
               onAdvanceTime={(nextT) => {
                 setTimeSec(nextT);
                 if (nextT < 0.2 && timeSec > effectiveDurationSec - 1) {

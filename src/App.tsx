@@ -5248,7 +5248,7 @@ export default function App() {
       frecuencia404: (() => {
         if (typeof window === 'undefined') return false;
         const prod = new URLSearchParams(window.location.search).get('production');
-        return prod === 'frecuencia_404' || prod === 'voz_viva' || prod === 'platica_entrada';
+        return prod === 'frecuencia_404' || prod === 'voz_viva' || prod === 'platica_entrada' || prod === 'carrera_banqueta';
       })(),
       algoAprendiendo: (() => {
         if (typeof window === 'undefined') return false;
@@ -5306,6 +5306,7 @@ export default function App() {
       params.get('production') === 'frecuencia_404' ||
       params.get('production') === 'voz_viva' ||
       params.get('production') === 'platica_entrada' ||
+      params.get('production') === 'carrera_banqueta' ||
       params.get('production') === 'algo_aprendiendo' ||
       params.get('production') === 'ultimo_tren' ||
       params.get('production') === 'salto_mirador'
@@ -5421,10 +5422,10 @@ export default function App() {
   );
   // Voice Engine 2.0: la demo «Voz Viva» reutiliza el workspace del observatorio como variante.
   // Human Presence 2.1: «Plática antes de entrar» también es una variante (exterior cálido, mismo workspace).
-  const [frecuencia404Variant, setFrecuencia404Variant] = useState<'frecuencia_404' | 'voz_viva' | 'platica_entrada'>(() => {
+  const [frecuencia404Variant, setFrecuencia404Variant] = useState<'frecuencia_404' | 'voz_viva' | 'platica_entrada' | 'carrera_banqueta'>(() => {
     if (typeof window === 'undefined') return 'frecuencia_404';
     const prod = new URLSearchParams(window.location.search).get('production');
-    return prod === 'voz_viva' ? 'voz_viva' : prod === 'platica_entrada' ? 'platica_entrada' : 'frecuencia_404';
+    return prod === 'voz_viva' ? 'voz_viva' : prod === 'platica_entrada' ? 'platica_entrada' : prod === 'carrera_banqueta' ? 'carrera_banqueta' : 'frecuencia_404';
   });
   const frecuencia404VariantRef = useRef(frecuencia404Variant);
   frecuencia404VariantRef.current = frecuencia404Variant;
@@ -5432,7 +5433,7 @@ export default function App() {
     if (typeof window === 'undefined') return 26.5;
     const sp = new URLSearchParams(window.location.search);
     const raw = sp.get('time');
-    const fallback = sp.get('production') === 'platica_entrada' ? 0 : 26.5;
+    const fallback = sp.get('production') === 'platica_entrada' || sp.get('production') === 'carrera_banqueta' ? 0 : 26.5;
     const parsed = raw !== null ? Number(raw) : fallback;
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   });
@@ -5628,7 +5629,7 @@ export default function App() {
   );
 
   const handleOpenFrecuencia404 = useCallback(
-    (initialTimeSec = 26.5, variant: 'frecuencia_404' | 'voz_viva' | 'platica_entrada' = 'frecuencia_404') => {
+    (initialTimeSec = 26.5, variant: 'frecuencia_404' | 'voz_viva' | 'platica_entrada' | 'carrera_banqueta' = 'frecuencia_404') => {
     if (!confirmWorkspaceSwitch('frecuencia404', variant !== frecuencia404VariantRef.current)) return;
     setFrecuencia404Variant(variant);
     setPlanetStudioActive(false);
@@ -6183,6 +6184,9 @@ export default function App() {
           return;
         case 'platica_entrada':
           handleOpenFrecuencia404(0, 'platica_entrada');
+          return;
+        case 'carrera_banqueta':
+          handleOpenFrecuencia404(0, 'carrera_banqueta');
           return;
         case 'algo_aprendiendo':
           handleOpenAlgoAprendiendo(0);
@@ -7040,6 +7044,8 @@ export default function App() {
                       ? 'Cargando «Voz Viva» · Voice Engine 2.0…'
                       : frecuencia404Variant === 'platica_entrada'
                         ? 'Cargando «Plática antes de entrar» · Human Presence 2.1…'
+                        : frecuencia404Variant === 'carrera_banqueta'
+                          ? 'Cargando «Carrera en la banqueta» · Human Presence 2.3…'
                         : 'Cargando «Frecuencia 404: El Inventario Nocturno»…'}
                   </div>
                 }

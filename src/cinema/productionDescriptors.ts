@@ -80,6 +80,20 @@ export const PRODUCTION_DESCRIPTORS = {
     filePrefix: 'platica_antes_de_entrar',
     requiresAudio: true,
   },
+  carrera_banqueta: {
+    id: 'carrera_banqueta',
+    workspaceId: 'frecuencia404',
+    variant: 'carrera_banqueta',
+    title: 'Carrera en la banqueta',
+    revisionLabel: 'HP2.3',
+    engineBadge: 'Human Presence 2.3 · Voice Engine 2.0',
+    // Reutiliza la banqueta de «La Aurora» (decisión de la producción).
+    setId: 'entrada_calida_la_aurora',
+    setLabel: 'Banqueta de La Aurora (mañana)',
+    cast: [ELENA, DANIEL],
+    filePrefix: 'carrera_en_la_banqueta',
+    requiresAudio: true,
+  },
 } as const satisfies Record<string, ProductionDescriptor>;
 
 export type Frecuencia404VariantId = keyof typeof PRODUCTION_DESCRIPTORS;

@@ -413,6 +413,39 @@ export function plantedGaitFromRootPath(
   return { locomotionPhase: phase, locomotionSpeed: Math.max(0.05, v), locomotionBlend: smooth01(v / stand) };
 }
 
+/**
+ * HP2.3: instantes de contacto de los pies (talón/mediopié) a lo largo de una trayectoria, con la MISMA integración
+ * de fase que `plantedGaitFromRootPath` (fase 0 = pie izquierdo, 0.5 = derecho). Sirve para sincronizar pisadas de
+ * audio con lo que se ve, en cualquier producción.
+ */
+export function plantedGaitContactTimes(
+  props: Pick<HumanComputedProportions, 'legLength'>,
+  posAt: (t: number) => readonly [number, number],
+  tStart: number,
+  tEnd: number,
+  opts: { dt?: number; phase0?: number; minSpeed?: number } = {}
+): { t: number; foot: 'L' | 'R'; speed: number }[] {
+  const dt = opts.dt ?? 1 / 60;
+  const minSpeed = opts.minSpeed ?? 0.35;
+  const out: { t: number; foot: 'L' | 'R'; speed: number }[] = [];
+  let phase = opts.phase0 ?? 0.8;
+  for (let t = tStart; t < tEnd; t += dt) {
+    const a = posAt(t);
+    const b = posAt(t + dt);
+    const v = Math.hypot(b[0] - a[0], b[1] - a[1]) / dt;
+    const next = phase + (v / gaitCycleLength(props, Math.max(0.05, v))) * dt;
+    const k0 = Math.floor(phase * 2);
+    const k1 = Math.floor(next * 2);
+    if (k1 > k0 && v >= minSpeed) {
+      const cross = k1 / 2;
+      const u = (cross - phase) / Math.max(1e-9, next - phase);
+      out.push({ t: t + u * dt, foot: k1 % 2 === 0 ? 'L' : 'R', speed: v });
+    }
+    phase = next;
+  }
+  return out;
+}
+
 /** Marcha en el sitio o sin trayectoria conocida: fase por tiempo a velocidad dada (cinta de correr). */
 export function plantedGaitFromTime(
   props: Pick<HumanComputedProportions, 'legLength'>,

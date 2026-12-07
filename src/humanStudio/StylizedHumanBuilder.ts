@@ -10,6 +10,7 @@ import {
   type LimbAnatomyParams,
 } from './humanLimbAnatomy';
 import * as THREE from 'three';
+import { gaitRunness } from './humanPlantedGait';
 import {
   actionAt,
   ease,
@@ -2272,7 +2273,8 @@ export function buildStylizedHumanRig(
         fatigue: 0,
         locomotionWeight: 1,
         armsWeight: frame.locomotionArmsWeight ?? 0,
-        torsoWeight: 0.55,
+        // HP2.3: al correr el tronco se inclina de verdad (peso completo); caminando se conserva el 0.55 de HP2.2
+        torsoWeight: 0.55 + 0.45 * gaitRunness(frame.locomotionSpeed ?? 0, props.legLength),
         seedOffset: charSeed,
         phaseCycles: frame.locomotionPhase,
         groundSpeed: frame.locomotionSpeed,
@@ -2289,6 +2291,17 @@ export function buildStylizedHumanRig(
         rightArm.elbow.rotation.set(gait.elbowR[0] * aw, gait.elbowR[1], gait.elbowR[2]);
       }
       pelvis.rotation.set(gait.pelvisRot[0], gait.pelvisRot[1], gait.pelvisRot[2]);
+      // HP2.3: tronco de la marcha/carrera (inclinación, contrarrotación) también por esta ruta (antes solo la del
+      // Human Studio): las producciones heredan la carrera completa. Los overrides del cuerpo lo sustituyen o, con
+      // `jointOverrideWeights` < 1, se mezclan desde él.
+      spine.rotation.x += gait.spineRot[0];
+      spine.rotation.y += gait.spineRot[1];
+      spine.rotation.z += gait.spineRot[2];
+      chest.rotation.x += gait.chestRot[0];
+      chest.rotation.y += gait.chestRot[1];
+      head.rotation.x += gait.headRot[0];
+      head.rotation.y += gait.headRot[1];
+      head.rotation.z += gait.headRot[2];
       leftLeg.hip.rotation.set(gait.hipL[0], gait.hipL[1], gait.hipL[2]);
       leftLeg.knee.rotation.set(gait.kneeL[0], gait.kneeL[1], gait.kneeL[2]);
       leftLeg.ankle.rotation.set(gait.ankleL[0], gait.ankleL[1], gait.ankleL[2]);

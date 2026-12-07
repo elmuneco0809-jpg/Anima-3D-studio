@@ -19,6 +19,8 @@ import {
   type StylizedHumanRig,
 } from '../../humanStudio/StylizedHumanBuilder';
 import { resolveCastCharacterProfile } from '../elUltimoGolpe/elUltimoGolpeProduction';
+import { UNIVERSAL_OUTFIT_PRESETS, applyOutfitPresetPreservingIdentity } from '../../humanStudio/humanPresets';
+import type { HumanCharacterProfile } from '../../humanStudio/humanTypes';
 import type { VoiceVisemeCue } from '../../audio/voiceEngine';
 import type { RenderedMasterMix } from '../../audio/audioMixer';
 import type { ScheduledDialogueEntry } from '../../audio/dialogueScheduler';
@@ -78,6 +80,11 @@ export interface Frecuencia404ViewportProps {
   environment?: 'observatorio' | 'entrada_calida';
   /** LOD de los personajes (se fija al montar). Por defecto 0, o 1 con GL por software. */
   characterLod?: 0 | 1 | 2;
+  /**
+   * HP2.3: atuendo por producción (id de `UNIVERSAL_OUTFIT_PRESETS`, se fija al montar). Se aplica con
+   * `applyOutfitPresetPreservingIdentity`: cambia la ropa sin tocar rostro, pelo ni voz del personaje.
+   */
+  castOutfits?: Partial<Record<'elena' | 'daniel', string>>;
 }
 
 interface ObservatorySetHandle {
@@ -451,6 +458,7 @@ export const Frecuencia404Viewport = forwardRef<
     productionKind,
     environment,
     characterLod,
+    castOutfits,
   },
   ref
 ) {
@@ -481,6 +489,7 @@ export const Frecuencia404Viewport = forwardRef<
     productionKind,
     environment,
     characterLod,
+    castOutfits,
   });
   propsRef.current = {
     project,
@@ -495,6 +504,7 @@ export const Frecuencia404Viewport = forwardRef<
     productionKind,
     environment,
     characterLod,
+    castOutfits,
   };
 
   const renderAtTime = useRef<(tSec: number) => EvaluatedFrecuencia404Scene | null>(() => null);
@@ -604,7 +614,12 @@ export const Frecuencia404Viewport = forwardRef<
 
     // Human Evolution 2.0 Rigs: Elena & Daniel
     const lod = propsRef.current.characterLod ?? (isSoftwareGl ? 1 : 0);
-    const elenaRig = buildStylizedHumanRig(resolveCastCharacterProfile('elena-adult-f'), {
+    const dress = (profile: HumanCharacterProfile, presetId?: string): HumanCharacterProfile => {
+      const preset = presetId ? UNIVERSAL_OUTFIT_PRESETS.find((o) => o.id === presetId) : undefined;
+      return preset ? applyOutfitPresetPreservingIdentity(profile, preset) : profile;
+    };
+    const outfits = propsRef.current.castOutfits ?? {};
+    const elenaRig = buildStylizedHumanRig(dress(resolveCastCharacterProfile('elena-adult-f'), outfits.elena), {
       lod,
       castShadow: enableShadows,
       outline: false,
@@ -612,7 +627,7 @@ export const Frecuencia404Viewport = forwardRef<
     scene.add(elenaRig.root);
     elenaRigRef.current = elenaRig;
 
-    const danielRig = buildStylizedHumanRig(resolveCastCharacterProfile('daniel'), {
+    const danielRig = buildStylizedHumanRig(dress(resolveCastCharacterProfile('daniel'), outfits.daniel), {
       lod,
       castShadow: enableShadows,
       outline: false,

@@ -1,8 +1,11 @@
 # SESSION_HANDOFF.md
 
-Actualizado: 2026-12-07 · Misión: INFRASTRUCTURE 3.0 · Rama: `claude/vizualisador-3d-hp22`
+Actualizado: 2026-12-07 · Misión: HUMAN PRESENCE 2.3 (tras INF3.0) · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
+- HP2.3: (1)–(4) hechos; (5) video «Carrera en la banqueta» hecho (`src/cinema/carreraBanqueta/`, variante
+  `carrera_banqueta`); exportación real: WebM determinista → MP4 H.264/AAC con ffmpeg (para iPhone).
+  Siguiente: #33 variedad corporal con cuerpo base en ropa interior + prendas por capas (CLAUDE.md).
 - INF3.0 ~85 %: gestor de exportación, controlador de workspaces, descriptores ANIMA, Centro de Exportación,
   Filmoteca 2.0, memoria (#5/H-06), audio obligatorio (A-03), 4K UHD, validador fMP4 (H-07), H.264+Opus (H-08).
 - Ver bloque «Estado actual» de DEVELOPMENT_PROGRESS.md (fuente única de pendientes y siguiente acción).
@@ -30,4 +33,5 @@ Actualizado: 2026-12-07 · Misión: INFRASTRUCTURE 3.0 · Rama: `claude/vizualis
 ## Cómo continuar sin repetir trabajo
 - No re-auditar los 12 hallazgos (todos verificados; ver KNOWN_ISSUES). No rehacer 21a/21b/22a. No rehacer HP2.2. No volver a subir el ZIP ni gh-pages salvo cambio.
 - Herramientas QA del scratchpad (pueden perderse): `faceqa_shot.cjs`, `platica_shots.cjs`,
-  `export_platica22.cjs` (preview :4173), `make_zip.sh`. Si faltan, recrearlas a partir de `scripts/`.
+  `export_platica22.cjs` / `export_carrera.cjs` (preview :4173), `carrera_probe.cjs` (vista previa por tiempos,
+  dev :5174), `make_zip.sh`. Si faltan, recrearlas a partir de `scripts/`.
