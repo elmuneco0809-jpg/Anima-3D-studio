@@ -42,8 +42,12 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | ID | Descripción | Gravedad | Estado | Nota |
 |---|---|---|---|---|
 | HP3-01 | Peinados rizados algo ruidosos (mechones helicoidales) | ⚪ | DOCUMENTADO | biblioteca groomed |
-| HP3-02 | Torso aún tubular y cintura muy fina con el top corto | 🟡 | ABIERTO | se ataca en #33 (cuerpo base por capas) |
-| HP3-03 | Pequeños huecos en la pretina con leggings; muesca en el escote de la camiseta de tirantes | ⚪ | ABIERTO | #33 |
+| HP3-02 | Torso aún tubular y cintura muy fina con el top corto | 🟡 | MITIGADO | #33: tronco = anatomía única (`humanTorsoAnatomy`) con busto/vientre/glúteos |
+| HP3-03 | Piel que asomaba por la pretina al girar la columna (pelvis y torso son piezas distintas) | ⚪ | MITIGADO | #33: `overlapRings` (estrechamiento 12 % en 1,4 cm bajo la pretina); prueba con 4 fases de pose |
+| HP3-06 | Física de tejido blando: la sombra no sigue el rebote, las normales no se recalculan y el giro del tronco no excita los resortes (solo la traslación del ancla) | ⚪ | DOCUMENTADO | `humanSoftTissue.ts` |
+| HP3-07 | Vestido en cuerpos obesos: pequeño labio en la cintura entre cuerpo y falda; línea fina en el elástico de la pierna de la ropa interior | ⚪ | ABIERTO | capas de ropa |
+| HP3-08 | Peso + % de grasa: modelo VISUAL aproximado (no clínico). Obesidad extrema (≥150 kg) da un perfil de abdomen algo anguloso; los contornos se calibran solo entre ×0.8 y ×1.25 | ⚪ | DOCUMENTADO | `humanBodyComposition.ts` |
+| HP3-09 | Al activar «Peso y % de grasa» con complexión ≠ Promedio el cuerpo cambia algo (cintura hasta −20 %): el modelo físico no ensancha cintura/pelvis con el músculo como hacía la complexión | ⚪ | DOCUMENTADO | aviso en el panel |
 | HP3-04 | «Carrera en la banqueta»: Daniel gira el cuerpo en el sitio (sin pasos) al seguir a Elena; giro limitado a ±0.9 rad y el resto lo hace la cabeza | ⚪ | DOCUMENTADO | sin marcha de giro en el sitio |
 | HP3-05 | Plática conserva su evaluador de actor propio (no usa aún `sceneActorPerformance`) | ⚪ | PENDIENTE | migrar sin cambiar su resultado |
 

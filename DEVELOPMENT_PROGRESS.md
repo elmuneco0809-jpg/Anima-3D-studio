@@ -33,9 +33,23 @@
     −18,8 dB, pico −0,5 dB. Revisión de fotogramas: carrera con vuelo y brazos doblados, frenado, primeros planos en
     3/4, salida por delante de Daniel. Suite completa 433/433, tsc OK. gh-pages 3b081fa (verificado sirviendo
     `git archive origin/gh-pages`: la producción carga sin errores).
-  - **Siguiente:** #33 variedad corporal (cuerpo base con ropa interior + prendas por capas).
-  - **Pedido nuevo (después de lo anterior):** tipos de cuerpo: sobrepeso, torso/piernas desproporcionados, glúteos
-    grandes/atléticos, pechos de varios tamaños con física secundaria (ver CLAUDE.md).
+  - **Hecho #33 (commits fef8d60 · 6424863):** cuerpo base en ropa interior + prendas por capas
+    (`humanTorsoAnatomy.ts`, `humanGarmentLayers.ts`), física de tejido blando (`humanSoftTissue.ts`: un resorte
+    amortiguado por región, desplazamiento en GPU con `softW`), controles «Forma del cuerpo» en Human Studio.
+    Medido al trotar 3,2 m/s: busto grande 25 mm (3,5 Hz) en ropa interior, 10,8 mm con top deportivo; LOD2 ≈11–11,7k
+    triángulos. Prueba `humanBodyLayers.test.ts` (7).
+  - **Hecho #34 (commit e32bdde):** peso + % de grasa (pedido: «si pesa 100 kilos pero su porcentaje de grasa es 10
+    debe verse bien dependiendo de su altura»). `humanBodyComposition.ts`: FM/LBM, FFMI/FMI vs referencia (hombre
+    19/5, mujer 15.5/6.5, niño 12.5/3.5, mayores −1/+1.2), músculo → `wMul/dMul/limbMul` (sustituyen a la complexión) y
+    tono; grasa → `bodyFat` de forma; deltas de busto/glúteos sobre la forma BASE (`resolveBodyShapeBase` vs
+    `resolveBodyShape`); `solveBodyCompositionCalibration` (humanPresets) calibra los contornos al volumen real
+    (Siri) frente a la referencia de la misma estatura: error <0,3 % medido, k ∈ [0.8, 1.25]. Pliegue del vientre
+    (`creaseY/creaseR`, opción `crease` por capa: prendas sueltas por fuera caen sobre la panza). Reparto de grasa
+    recalibrado (mujer 60→90 kg: cintura ×1,39, cadera ×1,24, muslo ×1,18). UI: casilla «Peso y % de grasa
+    reales», deslizadores, lecturas (IMC, masas, FFMI/FMI, referencia, contorno). castQa `id:100kg@10@1.80m`.
+    Pruebas: `humanBodyComposition.test.ts` (7). Suite 447/447, tsc OK. Visor de Human Studio verificado: se
+    reconstruye al cambiar peso/% (antes parecía que no por la espera de SwiftShader).
+  - **Siguiente:** publicar gh-pages; luego INF3.0 informe final + ZIP; HP3-05 (Plática al evaluador compartido).
 - **Actualización:** INFRASTRUCTURE 3.0 (mantenimiento estructural) · 2026-12-07
 - **Avance estimado INF3.0:** ~88 %
 - **Completado:** Memory 1.0; #20; 21a; 21b gestor; 22a controlador; 23 descriptores + ANIMA; 24a BASE_URL +

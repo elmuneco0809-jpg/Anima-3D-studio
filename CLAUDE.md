@@ -43,7 +43,10 @@ Arquitectura acordada para esa fase (idea del usuario): **cuerpo base anatómico
 como capas** generadas desde la forma del cuerpo (holgura por prenda, máscaras que ocultan el cuerpo tapado para
 rendimiento móvil, cambio de ropa sin reconstruir el cuerpo). Precedente: `hugRings` (leggings) en humanLimbAnatomy.
 Regla: el cuerpo base NUNCA va desnudo — capa mínima obligatoria de ropa interior (short/bóxer + top en mujeres;
-playera+short en niños), cuerpo liso tipo maniquí sin detalles íntimos; normalmente oculto bajo la ropa. Pedro clásico del
+playera+short en niños), cuerpo liso tipo maniquí sin detalles íntimos; normalmente oculto bajo la ropa.
+**Peso + % de grasa (pedido del usuario, hecho en #34):** `humanBodyComposition.ts` — con `body.shape.weightKg` el
+músculo (masa magra/estatura²) y la grasa (masa grasa/estatura²) deciden la forma; la geometría se calibra al
+volumen real. Sin peso, la forma sigue derivándose de la complexión (sin cambios para perfiles existentes). Pedro clásico del
 visor: NO migrar todavía (el usuario dijo «aún no»).
 
 ### Misión anterior
@@ -95,7 +98,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 381/381 tests OK (dic-06, HP2.2), tsc OK.
+- Línea base: 447/447 tests OK (dic-07, HP2.3 #34), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git

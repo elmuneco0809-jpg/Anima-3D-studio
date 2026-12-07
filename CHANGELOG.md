@@ -4,6 +4,14 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HP2.3 — en curso] Human Presence 2.3 · 2026-12-07
+- **Variedad corporal (#33):** cuerpo base anatómico siempre en ropa interior (mujer top+short, hombre bóxer, niños
+  playera+short) y TODA la ropa del tronco generada desde él por capas con holgura (`humanTorsoAnatomy`,
+  `humanGarmentLayers`); busto, vientre y glúteos con física de tejido blando en GPU (`humanSoftTissue`); controles
+  «Forma del cuerpo» en Human Studio con 11 presets.
+- **Peso + % de grasa (#34):** `humanBodyComposition` separa masa grasa/magra con la estatura, el sexo y la edad
+  (FFMI/FMI frente a una referencia); el músculo da anchura y tono, la grasa se reparte por la distribución; la
+  geometría se calibra al volumen real (densidad de Siri). 100 kg con 10 % de grasa a 1,80 m = musculoso; con 35 % =
+  sobrepeso; a 2,00 m se ve más delgado. Pliegue del vientre sobre la pretina (sin rampa de tela).
 - Biblioteca de peinados «groomed» (31 estilos; se eliminó el constructor de mechones de picos), rostros por edad
   (niños, adolescentes, mayores), tonos de piel corregidos (sRGB), extremidades anatómicas con articulaciones,
   ropa atlética reutilizable y carrera con fase de vuelo (pie plantado, régimen por velocidad real).
