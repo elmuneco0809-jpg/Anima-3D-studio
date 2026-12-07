@@ -1150,10 +1150,25 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const baseColor = new THREE.Color(skin.skinColor || '#e4a373');
-  const warmTint = baseColor.clone().lerp(new THREE.Color('#e07b62'), 0.24);
-  const aoTint = baseColor.clone().multiplyScalar(0.84);
-  const hiTint = baseColor.clone().lerp(new THREE.Color('#fff4e8'), 0.16);
+  // HP2.3: tonos RELATIVOS a la piel y en sRGB (el canvas es sRGB). Antes: colores fijos (rubor rosa, brillo
+  // blanco, pecas naranja) y valores LINEALES de THREE.Color escritos como sRGB → «máscara» y manchas rosadas en
+  // pieles oscuras. Ahora rubor, sombras, brillo, pecas y arrugas se derivan del color de cada personaje.
+  const srgbOf = (hex: string): [number, number, number] => {
+    const o = { r: 0, g: 0, b: 0 };
+    new THREE.Color(hex).getRGB(o, THREE.SRGBColorSpace);
+    return [o.r * 255, o.g * 255, o.b * 255];
+  };
+  const base = srgbOf(skin.skinColor || '#e4a373');
+  const tone = (k: [number, number, number], lift = 0): [number, number, number] =>
+    [0, 1, 2].map((i) => Math.max(0, Math.min(255, base[i]! * k[i]! + (255 - base[i]!) * lift))) as [number, number, number];
+  const rgba = (c: [number, number, number], a: number) =>
+    `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${a})`;
+  const hiTint = tone([1.06, 1.05, 1.04], 0.08);
+  const aoTint = tone([0.82, 0.8, 0.8]);
+  const warmTint = tone([1.03, 0.9, 0.86]);
+  const blushTint = tone([1.02, 0.8, 0.76]);
+  const freckleTint = tone([0.66, 0.52, 0.44]);
+  const lineTint = tone([0.64, 0.52, 0.46]);
 
   // Base warm skin fill
   ctx.fillStyle = skin.skinColor;
@@ -1165,8 +1180,8 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
 
   // 1. Soft luminous forehead & nose-bridge glow
   const hiGrad = ctx.createRadialGradient(faceCenterX, faceCenterY - 46, 6, faceCenterX, faceCenterY - 40, 68);
-  hiGrad.addColorStop(0, `rgba(${Math.round(hiTint.r * 255)}, ${Math.round(hiTint.g * 255)}, ${Math.round(hiTint.b * 255)}, 0.30)`);
-  hiGrad.addColorStop(1, 'rgba(255, 240, 224, 0)');
+  hiGrad.addColorStop(0, rgba(hiTint, 0.3));
+  hiGrad.addColorStop(1, rgba(hiTint, 0));
   ctx.fillStyle = hiGrad;
   ctx.fillRect(faceCenterX - 80, faceCenterY - 115, 160, 115);
 
@@ -1175,7 +1190,7 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
     const ex = faceCenterX + side * 26;
     const ey = faceCenterY - 12;
     const eyeAo = ctx.createRadialGradient(ex, ey, 4, ex, ey, 22);
-    eyeAo.addColorStop(0, `rgba(${Math.round(aoTint.r * 255)}, ${Math.round(aoTint.g * 255)}, ${Math.round(aoTint.b * 255)}, 0.16)`);
+    eyeAo.addColorStop(0, rgba(aoTint, 0.16));
     eyeAo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = eyeAo;
     ctx.beginPath();
@@ -1185,8 +1200,8 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
 
   // 3. Warm subsurface glow across nose tip & upper cheeks
   const noseWarm = ctx.createRadialGradient(faceCenterX, faceCenterY + 14, 2, faceCenterX, faceCenterY + 14, 40);
-  noseWarm.addColorStop(0, `rgba(${Math.round(warmTint.r * 255)}, ${Math.round(warmTint.g * 255)}, ${Math.round(warmTint.b * 255)}, 0.28)`);
-  noseWarm.addColorStop(1, 'rgba(220, 115, 95, 0)');
+  noseWarm.addColorStop(0, rgba(warmTint, 0.28));
+  noseWarm.addColorStop(1, rgba(warmTint, 0));
   ctx.fillStyle = noseWarm;
   ctx.beginPath();
   ctx.arc(faceCenterX, faceCenterY + 14, 40, 0, Math.PI * 2);
@@ -1194,7 +1209,7 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
 
   // 4. Gentle under-lip & sub-jaw warm shadow
   const underLipAo = ctx.createRadialGradient(faceCenterX, faceCenterY + 56, 2, faceCenterX, faceCenterY + 56, 18);
-  underLipAo.addColorStop(0, `rgba(${Math.round(aoTint.r * 255)}, ${Math.round(aoTint.g * 255)}, ${Math.round(aoTint.b * 255)}, 0.24)`);
+  underLipAo.addColorStop(0, rgba(aoTint, 0.24));
   underLipAo.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = underLipAo;
   ctx.beginPath();
@@ -1203,8 +1218,8 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
 
   const jawShadow = ctx.createLinearGradient(0, faceCenterY + 78, 0, 445);
   jawShadow.addColorStop(0, 'rgba(0,0,0,0)');
-  jawShadow.addColorStop(0.55, `rgba(${Math.round(aoTint.r * 255)}, ${Math.round(aoTint.g * 255)}, ${Math.round(aoTint.b * 255)}, 0.18)`);
-  jawShadow.addColorStop(1, `rgba(${Math.round(aoTint.r * 255)}, ${Math.round(aoTint.g * 255)}, ${Math.round(aoTint.b * 255)}, 0.30)`);
+  jawShadow.addColorStop(0.55, rgba(aoTint, 0.18));
+  jawShadow.addColorStop(1, rgba(aoTint, 0.3));
   ctx.fillStyle = jawShadow;
   ctx.fillRect(0, faceCenterY + 78, 512, 190);
 
@@ -1215,8 +1230,8 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
       const cx = faceCenterX + side * 36;
       const cy = faceCenterY + 18;
       const grad = ctx.createRadialGradient(cx, cy, 3, cx, cy, 32);
-      grad.addColorStop(0, `rgba(224, 108, 92, ${alpha})`);
-      grad.addColorStop(1, 'rgba(224, 108, 92, 0)');
+      grad.addColorStop(0, rgba(blushTint, alpha));
+      grad.addColorStop(1, rgba(blushTint, 0));
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, 32, 0, Math.PI * 2);
@@ -1246,7 +1261,7 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
         dx = side * (30 + Math.cos(ang) * rr * 17);
         dy = 18 + Math.sin(ang) * rr * 9;
       }
-      ctx.fillStyle = `rgba(150, 86, 52, ${(baseA * (0.45 + frnd() * 0.75)).toFixed(3)})`;
+      ctx.fillStyle = rgba(freckleTint, Number((baseA * (0.45 + frnd() * 0.75)).toFixed(3)));
       ctx.beginPath();
       ctx.arc(faceCenterX + dx, faceCenterY + dy, 0.6 + frnd() * 0.9, 0, Math.PI * 2);
       ctx.fill();
@@ -1276,7 +1291,7 @@ export function createStylizedFaceSkinTexture(skin: HumanSkinConfig): THREE.Canv
 
   // Subtle forehead & nasolabial expression lines (age / senior)
   if (skin.wrinkles > 0.02) {
-    ctx.strokeStyle = `rgba(110, 72, 52, ${Math.min(0.45, skin.wrinkles * 0.46)})`;
+    ctx.strokeStyle = rgba(lineTint, Math.min(0.45, skin.wrinkles * 0.46));
     ctx.lineWidth = 1.8;
     for (const offsetY of [-46, -38]) {
       ctx.beginPath();
