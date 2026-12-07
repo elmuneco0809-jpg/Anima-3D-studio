@@ -31,6 +31,14 @@ estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
 - No eliminar cambios pendientes del usuario. No sobrescribir versiones funcionales sin punto de recuperación.
 
 ## Misión actual
+**HUMAN PRESENCE 2.3 (dic 2026, pedido del usuario tras INF3.0):** (1) quitar los peinados feos (mechones de picos)
+y dejar una biblioteca completa de peinados con el sistema «groomed»; (2) rostros variados por edad y forma (niños
+reales: cráneo grande, rasgos bajos, ojos grandes, nariz pequeña; adolescentes; mayores); (3) cuerpos más humanos
+(brazos, piernas, manos, articulaciones); (4) ropa atlética + carrera reutilizables; (5) video corto: Elena atlética,
+conversación sencilla con Daniel y se va corriendo por la banqueta. Todo en la fábrica compartida. Pedro clásico del
+visor: NO migrar todavía (el usuario dijo «aún no»).
+
+### Misión anterior
 INFRASTRUCTURE 3.0 (dic 2026): mantenimiento estructural — Universal Export Manager (trabajos centrales sobre
 Universal Export Engine 2.0), exportación independiente de la navegación, audio obligatorio real, segmentos
 recuperables (si viable), memoria, ANIMA por producción (descriptor reutilizable), Centro de Exportación,
