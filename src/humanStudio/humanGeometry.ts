@@ -575,8 +575,15 @@ export function makeHeadSculptor(
       y *= 1 + (face.foreheadHeight - 1) * 0.18 * topT + (vaultH - 1) * 0.22 * topT * topT;
       if (uz < -0.05) {
         const occ = Math.sin(topT * Math.PI) * Math.min(1, (-uz - 0.05) / 0.82);
-        z -= occ * rz * (0.03 + 0.05 * (occP - 1));
+        z -= occ * rz * 0.03;
       }
+    }
+    // 1a. dic-08 (medido): occipucio prominente ↔ nuca plana en el polo posterior (opistocráneo, algo por encima de la
+    //     línea de los ojos), no en la coronilla: antes el largo máximo apenas cambiaba (22.9 → 22.8 cm).
+    if (occP !== 1 && uz < -0.4) {
+      const wb = smoothstep01(0.4, 0.92, -uz);
+      const wv = Math.exp(-(((uy - 0.12) / 0.42) ** 2));
+      z -= rz * 0.075 * (occP - 1) * wb * wv;
     }
     // 1b. dic-08: índice cefálico — bóveda larga y estrecha (dolicocéfalo) o corta y ancha (braquicéfalo). Solo la
     //     caja craneal por detrás de la cara y por encima de la nuca; la cara queda igual.

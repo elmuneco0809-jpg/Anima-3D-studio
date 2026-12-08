@@ -280,7 +280,9 @@ export const HUMAN_POSE_PRESETS: readonly {
   { id: 'neutral', label: 'Neutral', joints: {} },
   { id: 't_pose', label: 'T-Pose', joints: { shoulderL: [0, 0, 1.48], shoulderR: [0, 0, -1.48], elbowL: [0, 0, 0], elbowR: [0, 0, 0] } },
   { id: 'a_pose', label: 'A-Pose', joints: { shoulderL: [0, 0, 0.46], shoulderR: [0, 0, -0.46], elbowL: [0, 0, 0.04], elbowR: [0, 0, -0.04] } },
-  { id: 'brazos_cruzados', label: 'Brazos cruzados', joints: { shoulderL: [-0.45, 0.35, 0.22], elbowL: [-1.45, 0.4, -0.42], shoulderR: [-0.42, -0.35, -0.22], elbowR: [-1.42, -0.4, 0.42] } },
+  // dic-08: resuelto numéricamente (scripts/.tmp/crosssolve.ts): codos a los lados, antebrazos horizontales que se cruzan
+  // delante del pecho (izquierdo por delante), cada mano junto al brazo contrario. El anterior dejaba las manos al frente.
+  { id: 'brazos_cruzados', label: 'Brazos cruzados', joints: { shoulderL: [-0.13, -1.2, 0.19], elbowL: [-1.81, 0, 0], shoulderR: [0.13, 1.29, -0.4], elbowR: [-1.79, 0, 0] } },
   { id: 'manos_cintura', label: 'Manos en cintura', joints: { shoulderL: [0.05, 0, 0.58], elbowL: [-0.35, 0, -1.25], shoulderR: [0.05, 0, -0.58], elbowR: [-0.35, 0, 1.25] } },
   { id: 'sentado', label: 'Sentado', joints: { hipL: [-1.42, 0, 0], kneeL: [1.42, 0, 0], hipR: [-1.42, 0, 0], kneeR: [1.42, 0, 0], shoulderL: [-0.25, 0, 0.12], elbowL: [-0.45, 0, 0], shoulderR: [-0.25, 0, -0.12], elbowR: [-0.45, 0, 0] } },
   { id: 'pensativo', label: 'Pensativo', joints: { head: [0.12, -0.15, 0.08], shoulderR: [-0.72, -0.2, -0.14], elbowR: [-1.62, 0, 0.25], shoulderL: [-0.2, 0.15, 0.14], elbowL: [-0.9, 0, -0.25] } },

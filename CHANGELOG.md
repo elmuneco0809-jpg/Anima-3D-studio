@@ -4,6 +4,10 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Rostros variados + barba real (dic-08):** generador con un tipo por rasgo y variación amplia (distancia media
+  0.107 → 0.399), cráneos con índice cefálico real (dolico 70 · meso 78 · braqui 84), orejas con medidas reales,
+  arquetipo «Galán cincelado», barba como capa de la piel que sigue la cara y la boca (6 estilos), brazos cruzados
+  corregidos en la biblioteca de poses.
 - **Cuerpo por categorías en Human Studio:** Edad y sexo · Tipo de cuerpo · Proporciones · Composición · Forma local ·
   Física. Cambiar sexo o edad conserva rostro, ropa, grasa y músculo. Niños y adolescentes solo ven tipos de
   complexión y nunca reciben busto o glúteos adultos (también desde perfiles guardados).

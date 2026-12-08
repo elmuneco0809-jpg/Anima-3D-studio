@@ -18,6 +18,7 @@ import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, t
 import { buildNippleDecal, nippleSpecFor } from './humanNipples';
 import { filletAgainst, loftRingsSdf, unionSdf } from './humanSkinFillet';
 import { bareFootSockRings, capSockSole, shapeBareFootSock } from './humanFootAnatomy';
+import { applyBeardGrazingDensity, beardMaterialParams, buildBeardShellGeometry, createBeardStubbleTexture } from './humanBeardShell';
 import { attachEarToHead, createHeadSideSurface, earProportions } from './humanEarAnatomy';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
@@ -1386,8 +1387,39 @@ export function buildStylizedHumanRig(
   beardAnchor.position.copy(faceMouth.hinge).multiplyScalar(-1);
   jawPivot.add(beardAnchor);
 
+  // Barba como capa de la piel (humanBeardShell): sigue la cara esculpida y sus morphs. El constructor antiguo solo
+  // añade el volumen colgante de la barba larga.
+  const fhStyle = profile.facialHair.style;
+  if (fhStyle !== 'ninguna') {
+    const shellGeo = buildBeardShellGeometry(
+      headGeo,
+      fhStyle,
+      {
+        rx: props.headW / 2,
+        ry: props.headH / 2,
+        rz: props.headD / 2,
+        mouthCenter: faceMouth.center,
+        mouthHalfWidth: faceMouth.halfWidth,
+        lipThickness: faceMouth.lipThickness,
+      },
+      { length: profile.facialHair.length, density: profile.facialHair.density },
+    );
+    if (shellGeo) {
+      const stubbleTex = createBeardStubbleTexture(profile.facialHair.length, fhStyle);
+      if (stubbleTex) disposableTexs.push(stubbleTex);
+      const beardMat = makeMat(beardMaterialParams(profile.facialHair.color, stubbleTex));
+      applyBeardGrazingDensity(beardMat);
+      const beardShell = new THREE.Mesh(trackGeo(shellGeo), beardMat);
+      beardShell.name = 'BeardShell';
+      beardShell.receiveShadow = true;
+      beardShell.morphTargetInfluences = headMesh.morphTargetInfluences;
+      beardShell.morphTargetDictionary = headMesh.morphTargetDictionary;
+      tagRegion(beardShell, 'face');
+      head.add(beardShell);
+    }
+  }
   const facialHairGroup = buildStylizedFacialHair({
-    facialHair: profile.facialHair,
+    facialHair: fhStyle === 'barba_larga' ? profile.facialHair : { ...profile.facialHair, style: 'ninguna' },
     headW: props.headW,
     headH: props.headH,
     headD: props.headD,

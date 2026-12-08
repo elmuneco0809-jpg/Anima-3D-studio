@@ -393,10 +393,13 @@ test('universal 3D facial rig articulates Pedro, Elena, Daniel, Leo, Rosa, and c
     const beardAnchor = handle.group.getObjectByName('beard_anchor');
     assert.ok(jawObj && mustacheAnchor && beardAnchor);
     if (template === 'hombre_adulto') {
-      assert.ok(
-        beardAnchor.children.length > 0 && mustacheAnchor.children.length > 0,
-        'Full beard should attach chin beard to jaw anchor and mustache to upper-lip anchor'
-      );
+      // dic-08: la barba (con bigote) es una capa de la piel de la cara (humanBeardShell) que comparte los morphs de la
+      // cara (jawOpen, visemas, sonrisa): sigue a la mandíbula y a la boca sin colgar de los anclajes.
+      const beardShell = handle.group.getObjectByName('BeardShell') as THREE.Mesh | undefined;
+      const faceMesh = handle.group.getObjectByName('HeadFaceMesh') as THREE.Mesh | undefined;
+      assert.ok(beardShell && faceMesh, 'Full beard should build a skin-layer beard shell');
+      assert.equal(beardShell.morphTargetInfluences, faceMesh.morphTargetInfluences, 'beard follows jaw/mouth morphs');
+      assert.ok(beardShell.morphTargetDictionary && 'jawOpen' in beardShell.morphTargetDictionary);
     }
     handle.setFacialState(openSurprise);
     assert.ok(jawObj.rotation.x > 0.05, `${template} custom human jaw must open`);

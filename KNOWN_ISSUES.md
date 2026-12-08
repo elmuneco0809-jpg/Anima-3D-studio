@@ -57,6 +57,8 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HBD-05 | Pliegues por postura: se desplazan los vértices en la GPU pero las normales y la sombra no se recalculan; en cuerpos delgados el pliegue es mínimo; con mucha grasa y flexión fuerte el borde inferior de la panza se marca algo | ⚪ | DOCUMENTADO | `postureFoldAt` + `softFold × uSpineFlex` |
 | HBD-06 | Pie descalzo: borde de la planta algo cuadrado; dedos son mallas aparte (sin dedos en LOD 2) | ⚪ | DOCUMENTADO | `humanFootAnatomy.ts` |
 | HBD-07 | Mujeres musculosas: bulto algo brusco a media altura del muslo; capuchón del hombro visible en la vista de espalda; entrepierna del maniquí en forma de «V» | ⚪ | ABIERTO | relieve de extremidades / fillets |
+| HBD-08 | Barba: mapa de vello en canvas (en Node/pruebas queda alfa uniforme); la barba larga mantiene el volumen antiguo bajo el mentón; cuello/nuca sin vello. Cabeza neutra (sin preset de cráneo) mide índice 85.5 (braquicéfala) — se conservó para no alterar a los personajes existentes | ⚪ | ABIERTO | humanBeardShell / escultor |
+| HBD-09 | Calvos: collar dentado visible entre cuello y cabeza; gafas con aspecto de goggles | ⚪ | ABIERTO | escultor / accesorios |
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

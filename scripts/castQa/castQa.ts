@@ -20,6 +20,7 @@ import {
   createHumanProfileFromBaseMesh,
   generateRandomHumanProfile,
   HUMAN_HAIR_STYLES,
+  HUMAN_POSE_PRESETS,
   UNIVERSAL_OUTFIT_PRESETS,
   applyOutfitPresetPreservingIdentity,
 } from '../../src/humanStudio/humanPresets';
@@ -50,7 +51,7 @@ const CAST: Record<string, () => HumanCharacterProfile> = {
     p.eyes.browColor = '#2b1f18';
     p.facialHair.style = 'barba_corta';
     p.facialHair.color = '#2f2219';
-    p.skin.skinColor = '#e3a98a';
+    p.skin.skinColor = '#9c6648';
     p.eyes.irisColor = '#7d8fa3';
     p.performance.posePreset = 'brazos_cruzados';
     const o = p.outfits.find((x) => x.id === p.activeOutfitId)!;
@@ -160,6 +161,13 @@ if (craneoQa) cells.forEach((c, i) => { const id = craneoQa[i % craneoQa.length]
 // ?pelo=calvo|rapado|… peinado para todo el elenco (QA de orejas)
 const peloQa = params.get('pelo');
 if (peloQa) for (const c of cells) c.profile.hair.style = peloQa as HumanHairStyleId;
+// dic-08: ?barba=estilo,estilo… por celda (capa de barba humanBeardShell)
+const barbaQa = params.get('barba')?.split(',');
+if (barbaQa) cells.forEach((c, i) => {
+  c.profile.facialHair.style = barbaQa[i % barbaQa.length] as HumanCharacterProfile['facialHair']['style'];
+  c.profile.facialHair.density = 0.9;
+  if (c.profile.facialHair.color === '#000000' || !c.profile.facialHair.color) c.profile.facialHair.color = c.profile.hair.color;
+});
 // HP2.3 #33: ?run=3.2&times=1,1.05,1.1 trota cuadro a cuadro (30 fps) hasta el tiempo de cada celda (física de
 // tejido blando en marcha: rebote real, no una pose estática).
 const runSpeed = Number(params.get('run') ?? 0);
@@ -208,7 +216,8 @@ cells.forEach((cell, col) => {
             const a = kind === 'flexion' ? 0.32 : kind === 'extension' ? -0.14 : 0;
             return { spine: [a, 0, 0], chest: [a, 0, 0] } as Record<string, [number, number, number]>;
           })()
-        : {},
+        : // dic-08: la pose de la ficha (performance.posePreset, p. ej. brazos cruzados) también en la QA
+          { ...(HUMAN_POSE_PRESETS.find((pp) => pp.id === cell.profile.performance.posePreset)?.joints ?? {}) },
       leftArmIK: null,
       rightArmIK: null,
       leftHandPose: 'relajada',

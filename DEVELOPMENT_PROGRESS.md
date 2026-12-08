@@ -121,7 +121,7 @@
     tipo y limita el músculo a ×1.1. Guarda en `resolveBodyShapeBase`: si `!isAdultBody`, busto y glúteos ≤ los de su
     edad (también perfiles guardados y presets clásicos). Verificado con Playwright (escritorio 1400×900 e iPhone 11):
     0 errores de consola. Prueba nueva `humanBodyCategories.test.ts` (5). **470/470, tsc OK.**
-  - **Etapa 10 (EN CURSO) — rostros muy variados + orejas pegadas (pedido dic-08):** «has rostros completamente
+  - **Etapa 10 (HECHA) — rostros muy variados + orejas pegadas (pedido dic-08):** «has rostros completamente
     diferentes… las orejas no están pegadas al cráneo… que no todos los rostros se parezcan»; aclaración: en los
     humanos nuevos variar labios, nariz, cejas, estructura ósea, ojos, separación, «todos los cambios que puede haber
     entre humanos»; pelo rizado, afro, largo, corto. Diagnóstico orejas (`scripts/.tmp/ear.ts`): se colocan a
@@ -143,11 +143,18 @@
     pómulos «altos y hundidos»; arquetipo «Galán cincelado»; fila «Arquetipos» en el editor de rostro. castQa:
     `?gen=N&seed=&base=`, `?craneo=`, elenco `galan`, `rizado` (foto de referencia del usuario). Pruebas
     `humanFaceVariety.test.ts`. Suite 474/474 antes de cráneo/arquetipos.
-    **En curso:** barba como capa de la piel (`humanBeardShell.ts`, nuevo): la barba actual (`buildStylizedFacialHair`,
-    humanHairBuilder ~l.141) es media esfera/cápsulas a headW fijo → queda DENTRO de la cara esculpida (no se ve).
-    Plan: copiar los vértices de la cara (HeadFaceMesh, indexada, morphs relativos) en la zona de barba, elevarlos
-    sobre la normal según estilo/largo, copiar morphs y compartir `morphTargetInfluences` con la cara. También: castQa
-    no aplica `performance.posePreset` (brazos cruzados) — usar jointOverrides de HUMAN_POSE_PRESETS.
+    **Hecho (cierre Etapa 10):** barba como capa de la piel (`humanBeardShell.ts`): copia la zona de barba de la
+    HeadFaceMesh (máscara anatómica: bigote, mejillas bajo la línea de la mejilla, patillas, mentón, mandíbula, bajo la
+    mandíbula; sin labios), la eleva 0.4–8 mm según estilo/largo, copia los morphs y comparte `morphTargetInfluences`
+    (sigue jawOpen/visemas). Material semitransparente: alfa por vértice (0 en el borde) × mapa de vello procedural
+    (`createBeardStubbleTexture`) + densidad por ángulo de visión (Beer-Lambert, `applyBeardGrazingDensity`: quitó el
+    borde gris de la silueta). El constructor antiguo solo añade el volumen colgante de `barba_larga`.
+    Cráneos medidos (índice cefálico, `scripts/.tmp/cephalic.ts`): neutro 85.5; dolicocéfalo 70.2; mesocéfalo 77.8;
+    braquicéfalo 84.3; occipucio movido al polo posterior (antes la longitud no cambiaba: 22.9→22.8 cm; ahora
+    occipucio prominente 23.6 vs nuca plana 22.3 cm). Rango del deslizador 0.92–1.24.
+    Pose `brazos_cruzados` (compartida) resuelta numéricamente (`scripts/.tmp/crosssolve.ts`): la anterior dejaba las
+    manos al frente. castQa aplica `performance.posePreset`, `?barba=`. Pruebas `humanBeardShell.test.ts` (4);
+    facialEngine.test actualizado a la nueva arquitectura de barba. Suite 478/478.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de
