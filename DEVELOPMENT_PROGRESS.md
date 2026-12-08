@@ -91,6 +91,23 @@
     entrepierna con el volumen alto del muslo (`limbReliefAt` en u de la entrepierna: frente, costado y sección más
     cuadrada `thighBox`). Resultado: perfil continuo 12.6 → 16.1 (+8) → 21.0 (+14) → 26.7 cm; surco ≤ 0.9 cm repartido
     en 8 cm. Pruebas nuevas (2): «vientre (r5)» y «entrepierna (r5)». 459/459, tsc OK.
+  - **Etapa 8 (r6) — pedidos con fotos de referencia (dic-07/08):** (1) grasa aún más abajo (caderas, muslos, bajo
+    vientre); (2) hombros como piezas propias + transición cuello/trapecio/clavículas con fillets SDF
+    (`humanSkinFillet.ts`: `filletAgainst`, `loftRingsSdf`, `unionSdf`); (3) codos menos marcados; (4) rostro con
+    volumen según la composición (`faceWithBodyFat` → `bodyFat`: mejillas/grasa bucal, papada submandibular, carrillos
+    con grasa, hueco bajo el pómulo si es delgado); (5) PIE DESCALZO como continuación de la piel de la pierna
+    (NUEVO `humanFootAnatomy.ts`, arquitectura «calcetín»: `bareFootSockRings` + `shapeBareFootSock` + `capSockSole`
+    en la misma malla y skinning de la pierna → sin línea en el tobillo; dedos `buildBareToesGeometry`, sin dedos en
+    LOD 2); opción «Descalzo» (`footwearStyle: 'descalzo'`) para cualquier perfil vestido; descartados (z-fight o
+    escalón): pie separado, columna de tobillo, fillet unilateral; (6) PULGAR: metacarpiano cónico dentro de la palma,
+    CMC con menos flexión, dirección más hacia abajo, fillet de la membrana tenar (`humanHandBuilder.ts`); abultamientos
+    de la palma con fillet; (7) PLIEGUES POR POSTURA: `postureFoldAt` (humanTorsoAnatomy) calcula por vértice el
+    desplazamiento por unidad de flexión de columna (pliegue sobre el ombligo, abultamiento arriba/abajo que se apaga en
+    el pliegue suprapúbico, rollo de flancos con grasa, acortamiento vertical) → atributo `softFold`; en la GPU
+    `softFold × uSpineFlex` (humanSoftTissue: flexión = ángulo columna-pecho respecto al reposo, rango −0.45..1.3).
+    castQa: vistas `feet*`, `hand*`, `?calzado=`, `?postura=neutral|flexion|extension`. Pruebas nuevas:
+    `humanFootAnatomy.test.ts` (5), `humanPostureFolds.test.ts` (1). **465/465, tsc OK.** main = rama (merge `-s
+    ours`, fast-forward desde c68c2ee).
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

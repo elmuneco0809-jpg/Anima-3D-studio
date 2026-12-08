@@ -112,12 +112,14 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 459/459 tests OK (dic-07, HBD 4.1 r5 panza hasta la pelvis), tsc OK.
+- Línea base: 465/465 tests OK (dic-08, HBD 4.1 r6 pies, pulgar, rostro, pliegues por postura), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git
 - Repo: `elmuneco0809-jpg/Anima-3D-studio` (público). Rama de trabajo: `claude/vizualisador-3d-hp22` (ligera:
-  medios pesados de docs y ZIP ignorados en .gitignore). `gh-pages` = build publicado. `main` intacta.
+  medios pesados de docs y ZIP ignorados en .gitignore). `gh-pages` = build publicado. `main` = versión actual (merge `-s ours` dic-08; la historia antigua de main sigue
+  en su historial). Subir main: `git push origin HEAD:main` (fast-forward). Renombrar/borrar repos: el proxy de la
+  sesión lo bloquea (403) → lo hace el usuario en GitHub (nombre sin espacios: `vizualisador-3D`).
 - Raíz git = este directorio (`/home/user/work_src` en la sesión cloud).
 
 ## Eficiencia de contexto

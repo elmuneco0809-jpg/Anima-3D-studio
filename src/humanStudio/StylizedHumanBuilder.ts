@@ -2008,9 +2008,20 @@ export function buildStylizedHumanRig(
   // Resortes por región excitados por el movimiento del pecho/pelvis; las mallas con pesos `softW` usan clones de su
   // material parcheados (los originales siguen sin parche: las mallas sin `softW` no leen el atributo).
   const softParams = softTissueParams(bodyShape, anat.amounts, upperLayer?.support ?? 0);
+  // r6: los pliegues por postura (`softFold`) también necesitan el parche aunque no haya resortes (cuerpos sin física).
+  const hasPostureFolds = softMeshes.some((m) => {
+    const a = m.geometry.attributes.softFold as THREE.BufferAttribute | undefined;
+    if (!a) return false;
+    for (let i = 0; i < a.array.length; i++) if (Math.abs(a.array[i]!) > 1e-5) return true;
+    return false;
+  });
   const softTissue: SoftTissueRig | null =
-    softParams.bust || softParams.belly || softParams.glute ? createSoftTissueRig(softParams, { upper: chest, lower: pelvis }) : null;
+    softParams.bust || softParams.belly || softParams.glute || hasPostureFolds ? createSoftTissueRig(softParams, { upper: chest, lower: pelvis }) : null;
   if (softTissue) {
+    // Mallas con `softW` sin `softFold` (pierna bifurcada del maniquí): atributo a cero, no el valor genérico del GPU
+    for (const m of softMeshes) {
+      if (!m.geometry.attributes.softFold) m.geometry.setAttribute('softFold', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position!.count * 3), 3));
+    }
     const clones = new Map<THREE.Material, THREE.MeshStandardMaterial>();
     const step = () => softTissue.update(lastEvalTimeSec);
     for (const m of softMeshes) {

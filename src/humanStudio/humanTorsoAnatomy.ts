@@ -708,6 +708,58 @@ export function softDisplacementAt(
  * busto/vientre/glúteo por vértice) para la física de tejido blando. `yOffset` = altura del espacio de la geometría
  * dentro del espacio de pelvis (p. ej. el origen de la columna para el torso).
  */
+/**
+ * HBD 4.1 r6 — PLIEGUES ABDOMINALES SEGÚN LA POSTURA (pedido del usuario: «los pliegues abdominales deberían variar
+ * según la postura»). Desplazamiento por unidad de flexión de la columna (1 ≈ 35° hacia delante, sentado o inclinado),
+ * en espacio de pelvis: el abdomen se acorta hacia el ombligo, el pliegue del ombligo se hunde y el abdomen alto y
+ * el bajo se abultan por encima y por debajo de él; con grasa, además, los flancos forman su rollo. En extensión
+ * (valor negativo) el campo se invierte a medias: el abdomen se estira y el pliegue se aplana.
+ * La GPU lo aplica (`softFold · uSpineFlex`, humanSoftTissue) con la flexión medida pecho↔pelvis en cada cuadro;
+ * la piel y la ropa usan el MISMO campo (se pliegan juntas). Nulo cerca de la entrepierna (sin grietas en la unión
+ * con las piernas del maniquí) y sobre las costillas.
+ */
+export function postureFoldAt(anat: TorsoAnatomy, x: number, y: number, z: number, out: [number, number, number]): void {
+  out[0] = 0;
+  out[1] = 0;
+  out[2] = 0;
+  const ys = anat.rings;
+  const torsoLen = ys[ys.length - 1]!.y - ys[0]!.y;
+  const span = Math.max(0.05, anat.pelvisTopY - anat.crotchY);
+  const yN = anat.soft.rolls?.navelY ?? anat.pelvisTopY + span * 0.35;
+  const yLow = anat.crotchY + span * 0.3;
+  const yHigh = yN + torsoLen * 0.24;
+  if (y <= yLow || y >= yHigh) return;
+  const len = Math.hypot(x, z);
+  if (len < 1e-4) return;
+  const ang = Math.abs(Math.atan2(x, z)); // 0 delante, π detrás
+  const fat = clamp01(anat.amounts.belly);
+  const win = smoothstep(yLow, yLow + span * 0.35, y) * (1 - smoothstep(yHigh - torsoLen * 0.08, yHigh, y));
+  const front = 1 - smoothstep(0.9, 1.9, ang);
+  const s = torsoLen * 0.11;
+  const v = (y - yN) / s;
+  const crease = Math.exp(-(v * v) / 0.18);
+  // El abultamiento bajo el ombligo se apaga al llegar al pliegue suprapúbico (ya esculpido): empujarlo ahí afilaba
+  // el borde inferior de la panza como un labio.
+  const pubFold = anat.soft.belly ? Math.min(anat.soft.belly.naturalFoldY, anat.soft.belly.creaseY) : yLow;
+  const lowFade = smoothstep(pubFold + span * 0.05, pubFold + span * 0.4, y);
+  const bulge = Math.exp(-((v - 1.0) ** 2) / 0.5) + 0.5 * Math.exp(-((v + 1.0) ** 2) / 0.6) * lowFade;
+  const F = 0.004 + 0.03 * fat;
+  const B = 0.003 + 0.026 * fat;
+  let radial = (B * bulge - F * crease) * front;
+  // Flancos (con grasa): rollo sobre la cintura a los lados
+  const fl = anat.soft.rolls?.flank;
+  if (fl && fat > 0.05) {
+    const side = smoothstep(0.7, 1.2, ang) * (1 - smoothstep(2.0, 2.5, ang));
+    const vf = (y - fl.cy) / (s * 0.8);
+    radial += side * fat * (0.018 * Math.exp(-((vf - 0.8) ** 2) / 0.4) - 0.014 * Math.exp(-(vf * vf) / 0.15));
+  }
+  radial *= win;
+  out[0] = (x / len) * radial;
+  out[2] = (z / len) * radial;
+  // El abdomen se acorta hacia el ombligo (lo de arriba baja, lo de abajo sube)
+  out[1] = -(y - yN) * (0.08 + 0.06 * fat) * (y < yN ? 0.45 * lowFade : 1) * front * win;
+}
+
 export function displaceSoftTissue(
   geo: THREE.BufferGeometry,
   anat: TorsoAnatomy,
@@ -717,19 +769,30 @@ export function displaceSoftTissue(
 ): void {
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const softW = new Float32Array(pos.count * 3);
+  const softFold = new Float32Array(pos.count * 3);
   const tmp = { d: [0, 0, 0] as [number, number, number], w: [0, 0, 0] as [number, number, number] };
+  const fold: [number, number, number] = [0, 0, 0];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
     softDisplacementAt(anat, x, y + yOffset, z, o, tmp);
-    if (tmp.d[0] || tmp.d[1] || tmp.d[2]) pos.setXYZ(i, x + tmp.d[0], y + tmp.d[1], z + tmp.d[2]);
+    const nx = x + tmp.d[0];
+    const ny = y + tmp.d[1];
+    const nz = z + tmp.d[2];
+    if (tmp.d[0] || tmp.d[1] || tmp.d[2]) pos.setXYZ(i, nx, ny, nz);
     softW[i * 3] = tmp.w[0];
     softW[i * 3 + 1] = tmp.w[1];
     softW[i * 3 + 2] = tmp.w[2];
+    // r6: pliegue por postura, evaluado en la superficie ya esculpida (piel o tela: el mismo campo)
+    postureFoldAt(anat, nx, ny + yOffset, nz, fold);
+    softFold[i * 3] = fold[0];
+    softFold[i * 3 + 1] = fold[1];
+    softFold[i * 3 + 2] = fold[2];
   }
   pos.needsUpdate = true;
   geo.setAttribute('softW', new THREE.BufferAttribute(softW, 3));
+  geo.setAttribute('softFold', new THREE.BufferAttribute(softFold, 3));
   geo.computeVertexNormals();
   if (averageSeams) averageCoincidentNormals(geo);
 }

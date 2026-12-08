@@ -4,6 +4,11 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Pies, manos, rostro y pliegues (r6):** pie descalzo anatómico que es la misma piel de la pierna (talón, arco,
+  maléolos, tendón de Aquiles, dedos; sin línea en el tobillo) y opción «Descalzo» para cualquier personaje; pulgar
+  más corto con metacarpiano dentro de la palma; rostro con volumen según la grasa corporal (mejillas, papada,
+  carrillos); hombros y cuello con transición suave; codos menos marcados; grasa más baja; pliegues del abdomen que se
+  forman al inclinarse hacia delante y se estiran al echarse atrás.
 - **La panza llega a la pelvis (r5):** con obesidad, almohadilla de grasa del bajo vientre y del pubis, delantal que
   cuelga hasta el pliegue suprapúbico cuando no hay pretina (maniquí) y entrepierna sin surco horizontal (los anillos
   llevan el volumen alto del muslo). Con ropa interior o pantalón la panza sigue descansando sobre la pretina.

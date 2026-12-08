@@ -146,6 +146,8 @@ export interface SoftTissueRig {
     uSoftBust: { value: THREE.Vector3 };
     uSoftBelly: { value: THREE.Vector3 };
     uSoftGlute: { value: THREE.Vector3 };
+    /** r6: flexión de la columna (pecho respecto a pelvis), 1 ≈ 35° hacia delante; mueve `softFold`. */
+    uSpineFlex: { value: number };
   };
   /** Parchea un material (debe usarse SOLO en mallas con atributo `softW`). */
   patchMaterial(mat: THREE.Material): void;
@@ -154,7 +156,7 @@ export interface SoftTissueRig {
   reset(): void;
 }
 
-export const SOFT_TISSUE_PROGRAM_KEY = 'hp23-soft-tissue-v1';
+export const SOFT_TISSUE_PROGRAM_KEY = 'hbd41-soft-tissue-v2';
 
 /**
  * Crea la física de un personaje. `upper` = ancla del busto (pecho), `lower` = ancla de vientre y glúteos (pelvis).
@@ -164,6 +166,7 @@ export function createSoftTissueRig(params: SoftTissueParams, anchors: { upper: 
     uSoftBust: { value: new THREE.Vector3() },
     uSoftBelly: { value: new THREE.Vector3() },
     uSoftGlute: { value: new THREE.Vector3() },
+    uSpineFlex: { value: 0 },
   };
   const bust = params.bust ? new SoftSpring3(params.bust) : null;
   const belly = params.belly ? new SoftSpring3(params.belly) : null;
@@ -173,6 +176,22 @@ export function createSoftTissueRig(params: SoftTissueParams, anchors: { upper: 
   const aU = new THREE.Vector3();
   const aL = new THREE.Vector3();
   let lastT: number | null = null;
+  // r6: flexión de la columna = giro del pecho respecto a la pelvis alrededor de su eje X (hacia delante +), menos la
+  // de la pose de enlace. Se mide en cada `update` (también tras un salto de tiempo: es postura, no inercia).
+  const _qL = new THREE.Quaternion();
+  const _qU = new THREE.Quaternion();
+  const _up = new THREE.Vector3();
+  const flexNow = () => {
+    anchors.lower.getWorldQuaternion(_qL);
+    anchors.upper.getWorldQuaternion(_qU);
+    _up.set(0, 1, 0).applyQuaternion(_qL.invert().multiply(_qU));
+    return Math.atan2(_up.z, _up.y);
+  };
+  const flexRest = flexNow();
+  const updateFlex = () => {
+    const f = (flexNow() - flexRest) / 0.6;
+    uniforms.uSpineFlex.value = f < -0.45 ? -0.45 : f > 1.3 ? 1.3 : f;
+  };
 
   const reset = () => {
     bust?.reset();
@@ -189,6 +208,7 @@ export function createSoftTissueRig(params: SoftTissueParams, anchors: { upper: 
     if (lastT !== null && timeSec === lastT) return;
     const dt = lastT === null ? 0 : timeSec - lastT;
     lastT = timeSec;
+    updateFlex();
     // Salto de línea de tiempo (búsqueda, bucle, exportación por segmentos): sin rebote fantasma.
     if (dt <= 0 || dt > 0.25) {
       reset();
@@ -219,14 +239,15 @@ export function createSoftTissueRig(params: SoftTissueParams, anchors: { upper: 
       shader.uniforms.uSoftBust = uniforms.uSoftBust;
       shader.uniforms.uSoftBelly = uniforms.uSoftBelly;
       shader.uniforms.uSoftGlute = uniforms.uSoftGlute;
+      shader.uniforms.uSpineFlex = uniforms.uSpineFlex;
       shader.vertexShader = shader.vertexShader
         .replace(
           '#include <common>',
-          '#include <common>\nattribute vec3 softW;\nuniform vec3 uSoftBust;\nuniform vec3 uSoftBelly;\nuniform vec3 uSoftGlute;'
+          '#include <common>\nattribute vec3 softW;\nattribute vec3 softFold;\nuniform vec3 uSoftBust;\nuniform vec3 uSoftBelly;\nuniform vec3 uSoftGlute;\nuniform float uSpineFlex;'
         )
         .replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\ntransformed += softW.x * uSoftBust + softW.y * uSoftBelly + softW.z * uSoftGlute;'
+          '#include <begin_vertex>\ntransformed += softW.x * uSoftBust + softW.y * uSoftBelly + softW.z * uSoftGlute + softFold * uSpineFlex;'
         );
     };
     const prevKey = mat.customProgramCacheKey.bind(mat);

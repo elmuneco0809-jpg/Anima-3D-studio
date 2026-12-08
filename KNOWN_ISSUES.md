@@ -54,6 +54,9 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HBD-02 | Unión sin costura (`humanCrotchJunction`) solo en el maniquí; ropa interior/pantalón siguen con pernera que entra en la pelvis (línea fina de sombreado) | ⚪ | ABIERTO | extender la unión a prendas |
 | HBD-03 | Pezones = calcomanía conformada (no geometría de la piel): no en LOD 2; su sombra propia no cambia con el rebote; con camiseta no se marcan | ⚪ | DOCUMENTADO | `humanNipples.ts` |
 | HBD-04 | Cuerpos obesos: el delantal del vientre aún cuelga con borde marcado en vista lateral; pliegue suave en el maniquí (crease 0.3) | ⚪ | MITIGADO (r5: la grasa llega a la pelvis — almohadilla suprapúbica + delantal hasta el pliegue natural). Queda: el delantal no se mete bajo la pretina de la ropa (descansa sobre ella) | `softDisplacementAt` (vientre, `pubic`) |
+| HBD-05 | Pliegues por postura: se desplazan los vértices en la GPU pero las normales y la sombra no se recalculan; en cuerpos delgados el pliegue es mínimo; con mucha grasa y flexión fuerte el borde inferior de la panza se marca algo | ⚪ | DOCUMENTADO | `postureFoldAt` + `softFold × uSpineFlex` |
+| HBD-06 | Pie descalzo: borde de la planta algo cuadrado; dedos son mallas aparte (sin dedos en LOD 2) | ⚪ | DOCUMENTADO | `humanFootAnatomy.ts` |
+| HBD-07 | Mujeres musculosas: bulto algo brusco a media altura del muslo; capuchón del hombro visible en la vista de espalda; entrepierna del maniquí en forma de «V» | ⚪ | ABIERTO | relieve de extremidades / fillets |
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

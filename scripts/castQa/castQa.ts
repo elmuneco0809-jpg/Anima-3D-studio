@@ -96,6 +96,7 @@ if (outfitParam) {
   if (preset) for (const c of cells) c.profile = applyOutfitPresetPreservingIdentity(c.profile, preset);
 }
 const bend = params.get('pose') === 'bend';
+const postureQa = params.get('postura')?.split(',') ?? null;
 // r6: ?calzado=descalzo|tenis|… cambia el calzado de todo el elenco (QA de pies)
 const calzado = params.get('calzado');
 if (calzado) for (const c of cells) c.profile = { ...c.profile, outfits: c.profile.outfits.map((o) => (o.id === c.profile.activeOutfitId ? { ...o, footwearStyle: calzado as never } : o)) };
@@ -140,6 +141,13 @@ cells.forEach((cell, col) => {
       pelvisPos: [0, rig.proportions.hipY, 0],
       jointOverrides: bend
         ? { elbowL: [-1.4, 0, 0], elbowR: [-0.7, 0, 0], kneeL: [1.3, 0, 0], kneeR: [0.5, 0, 0], hipL: [-0.9, 0, 0], hipR: [-0.3, 0, 0] }
+        : postureQa
+        ? // r6: ?postura=flexion|extension por celda (lista separada por comas): columna doblada (pliegues abdominales)
+          (() => {
+            const kind = postureQa[col % postureQa.length];
+            const a = kind === 'flexion' ? 0.32 : kind === 'extension' ? -0.14 : 0;
+            return { spine: [a, 0, 0], chest: [a, 0, 0] } as Record<string, [number, number, number]>;
+          })()
         : {},
       leftArmIK: null,
       rightArmIK: null,

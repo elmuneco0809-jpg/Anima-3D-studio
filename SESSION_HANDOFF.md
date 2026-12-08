@@ -1,11 +1,12 @@
 # SESSION_HANDOFF.md
 
-Actualizado: 2026-12-07 · Misión: HUMAN BODY DIVERSITY 4.1 (tras HP2.3) · Rama: `claude/vizualisador-3d-hp22`
+Actualizado: 2026-12-08 · Misión: HUMAN BODY DIVERSITY 4.1 (tras HP2.3) · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
-- HBD 4.1 r4 (grasa uniforme/músculo por masa magra) y r5 (panza hasta la pelvis, sin surco en la entrepierna) HECHOS
-  y publicados; 459/459. Pendiente del mismo pedido: PIES anatómicos descalzos (hoy el maniquí usa la sandalia-bloque
-  de `buildStylizedFootwearGroup`): módulo compartido nuevo (talón, arco, metatarso, dedos, lado), abrir `intoFoot`.
+- HBD 4.1 r6 HECHO (465/465): pies descalzos (`humanFootAnatomy.ts`, misma piel que la pierna), pulgar, rostro
+  según grasa, hombros/cuello con fillets, codos, grasa más baja, pliegues por postura (`postureFoldAt`, `softFold`).
+  main = rama. Pendiente del usuario: borrar repos ANIMA-3D-studio-XX-version- y 3D-animacion- y renombrar este a
+  `vizualisador-3D` (el proxy de la sesión devuelve 403).
 - HBD 4.1: etapas 1–2 (bases v3, composición, tipos por sexo/edad) y etapa 3 (cuerpo liso: piel continua con
   skinning en brazos/piernas/dedos, `humanLimbSkin.ts`; ropa que se tensa sobre el pecho, `contourBridge`) HECHAS.
   Siguiente: #36 UI de Human Studio por categorías (presets por sexo, chips de edad, Composición, Forma local) con
