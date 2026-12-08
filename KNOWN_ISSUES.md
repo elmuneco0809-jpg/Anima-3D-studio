@@ -71,18 +71,21 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   - Niño en silla de adulto: pies colgando (correcto) y 7–9 mm de roce de la mano con la pata delantera al bajar.
   - El muslo no se deforma: se admite un hundimiento de tejido blando de 15 mm en asientos (documentado en el código).
   - El CM sale de la base de apoyo en el último 30–40 % de la bajada (fase de descenso controlado; real en adultos).
-- **SILLA-02** 🟠 Subtítulos sin texto: el audio maestro no trae transcripción y el ASR offline (Whisper vía npm
-  `@skillninja/shortmovie-telop-model-*` + faster-whisper) fue DENEGADO por el clasificador de la sesión. La
-  maquinaria está hecha y probada (`applyTranscriptToSillaProject`: alinea a las 15 frases medidas, ≤ 60 caracteres,
-  `*palabra*` y palabras clave en amarillo, sin solapes); falta el texto. Se pega en el workspace («Transcripción»).
-- **SILLA-03** 🟡 Encuadres: D2 (el giro) se ve de espaldas al inicio del giro; D4 es un inserto lateral del glúteo
-  sobre el asiento (intencional, «distancia pelvis-asiento»). La cámara solo evita penetrar cuerpos/silla; las
-  oclusiones se resuelven en la composición de cada plano (no automáticamente).
-- **SILLA-04** ⚪ El primer roce con el asiento son los muslos (`sitContactTimes().firstTouchSec` ≈ 27.19 s); el golpe
-  sonoro está en la transferencia de peso (27.78 s). El rótulo «distancia pelvis-asiento» mide los glúteos (0.0 cm a
-  ≈ 27.47 s, después compresión del tejido).
-- **SILLA-05** ⚪ Los científicos cambian de marca en el corte de 31.6 s (técnica de continuidad entre planos; no
-  caminan en cuadro). No hay lip-sync del narrador (pedido explícito del usuario).
+- **SILLA-02** ✅ RESUELTO (v2, dic-08): subtítulos con el texto real. El usuario aprobó instalar el ASR («Instálalo»):
+  faster-whisper 1.2.1 + Whisper small CT2 int8, offline en CPU → `sillaTranscript.ts` (80 palabras con tiempos) +
+  `wordSubtitles.ts`. Corrección manual documentada: la «O» de 28.02–28.40 s.
+- **SILLA-03** 🟡 Encuadres v2: la cámara solo evita penetrar cuerpos/silla/utilería; las oclusiones se resuelven en la
+  composición de cada plano (revisadas con hojas de cuadros). El letrero del muro del fondo queda recortado arriba en J2.
+- **SILLA-04** ⚪ v2: primer roce con el asiento a 10.10 s (palabra «culo» 10.06–10.38 s); peso en el asiento a
+  11.06 s (pausa medida 11.04–11.40 s). Sentón en el suelo a 30.56 s (pausa 30.52–30.94 s).
+- **SILLA-05** ⚪ Continuidad entre planos: los científicos cambian de marca en los cortes de 17.7 s y 33.2 s y Daniel
+  en el de 30.95 s (no caminan en cuadro). No hay lip-sync del narrador (pedido explícito del usuario).
+- **SILLA-06** 🟡 Sentarse en el suelo (`FLOOR_SEAT_SPEC`): 0 mm de penetración rígida, pero los pies se deslizan 33 mm
+  mientras se estiran las piernas y los glúteos bajan 12.5 mm bajo el piso (tejido blando; límite de prueba 20 mm).
+  Mejora futura: fase de «estirar piernas» con pies que se arrastran a propósito y apoyo de manos en el piso.
+- **SILLA-07** ⚪ Utilería (`storyProps.ts`): presa = maqueta low poly 1:200 con agua de textura animada (sin fluidos);
+  casco y martillo en sockets sin colisión propia; el confeti y los billetes no colisionan con los personajes (solo
+  con el piso).
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

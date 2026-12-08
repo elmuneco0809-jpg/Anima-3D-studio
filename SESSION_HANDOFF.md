@@ -3,7 +3,10 @@
 Actualizado: 2026-12-08 · Misión: ARCHIVO INSÓLITO 04/07 «sentarte en una silla» (tras HBD 4.1) · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
-- SILLA 04/07 ~90 % (494/494, tsc OK): producción en `src/cinema/sillaProduction/` (workspace `archivoSilla`,
+- SILLA 04/07 v2 ~97 % (498/498, tsc OK): la imagen sigue a la narración (ASR real aprobado por el usuario,
+  `sillaTranscript.ts`; utilería `src/cinema/shared/storyProps.ts`; subtítulos `wordSubtitles.ts`). Siguiente:
+  exportación real v2 → MP4 (`post_export.sh`/ffmpeg), hoja de cuadros, informe §7, deploy gh-pages, ZIP.
+- (v1) SILLA 04/07 ~90 % (494/494, tsc OK): producción en `src/cinema/sillaProduction/` (workspace `archivoSilla`,
   `?production=silla_archivo_insolito`), timeline genérico `src/editor/`, gestos `humanGestureLibrary.ts`, cámara y
   rótulos en `src/cinema/shared/`. Entregables de audio/proyecto: `scripts/sillaDeliverables.ts`. Exportación real:
   `scripts/exportQa/sillaRealExport.cjs` contra el servidor de desarrollo (5174) → MP4 final en

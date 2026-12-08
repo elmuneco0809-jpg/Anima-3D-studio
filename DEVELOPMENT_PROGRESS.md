@@ -1,7 +1,21 @@
 # DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
 
 ## Estado actual (actualizar en cada etapa)
-- **SILLA 04/07 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — ~95 % (falta solo el texto de subtítulos):**
+- **SILLA 04/07 v2 (2026-12-08, pedido «que el video vaya acorde al audio») — ~97 %:**
+  - HECHO (498/498, tsc OK): ASR offline aprobado/instalado (faster-whisper + Whisper small int8) → `sillaTranscript.ts`;
+    subtítulos por palabra (`src/cinema/shared/wordSubtitles.ts`); re-dirección en 10 escenas A–J ancladas a pausas
+    medidas (tabla en `docs/productions/silla_0407/INFORME_TECNICO.md` §4); utilería compartida
+    (`src/cinema/shared/storyProps.ts` + `sillaProps.ts`); gestos buscar/palmada_frente/martillar/pulgar_arriba +
+    ánimo fastidio; sentarse en el suelo (`FLOOR_SEAT_SPEC`, colocación «actor»); marcas de bloqueo; 5 SFX nuevos;
+    overlays nuevos; 14 pistas.
+  - Medido (`scripts/sillaMetrics.ts`, `scripts/sillaDeliverables.ts`): silla 0 mm de penetración, pies 0 mm; primer
+    roce 10.10 s («culo» 10.06–10.38), peso 11.06 s; suelo: peso 30.56 s, vértice mín. −12.5 mm, pies deslizan 33 mm
+    (KNOWN_ISSUES SILLA-06); voz sobre fondo mín. 16.6 / mediana 24.8 dB.
+  - Revisión de cuadros (3 rondas): cortes de cabeza (A1, C2, D1, F2, I1), presa ilegible (F1 → 3/4 alto, emerge en
+    1.2 s), confeti invisible (×2 y cañones junto a Daniel), rótulos fuera de cuadro, palmada en la frente (IK de
+    muñeca), científicos tapando J1 (marcas al corte de 33.2 s), todo corregido.
+  - Falta: exportación real v2 → MP4, hoja de cuadros, deploy gh-pages, ZIP.
+- **SILLA 04/07 v1 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — histórico:**
   - HECHO y verificado (494/494, tsc OK, commit 9cad932): análisis de narración (15 frases medidas); Music Engine 2.0;
     muebles + sentarse medido; **Cinematic Timeline 1.0** (`src/editor/cinematicTimeline.ts` modelo multipista:
     recortar/dividir/mover/duplicar, marcadores, automatización, ducking por sidechain, deshacer/rehacer, guardar/

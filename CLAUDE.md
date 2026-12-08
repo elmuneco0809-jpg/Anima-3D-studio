@@ -35,10 +35,12 @@ estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
 con el audio maestro `public/productions/silla/sentarte_en_una_puta_silla.mp3` (36.284 s, NUNCA se corta ni se
 acelera), música propia (Music Engine 2.0, 15 %), SFX propios, Daniel + científicos, biomecánica correcta, colisiones
 (muebles, pies, pelvis/espalda, manos, cámara), rostro (sin lip-sync del narrador), timeline ANIMA con todas las
-pistas (preview = export), subtítulos blanco+amarillo (falta transcripción), export 1080×1920 30 fps MP4 H.264+AAC
+pistas (preview = export), subtítulos blanco+amarillo por palabra (transcripción ASR real), export 1080×1920 30 fps MP4 H.264+AAC
 (respaldo 720p), música aparte, proyecto editable, ZIP «vizualisador 3D», informe técnico. Código:
 `src/cinema/sillaProduction/`, `src/editor/`, `src/humanStudio/humanGestureLibrary.ts`, `src/cinema/shared/`.
-ASR offline (Whisper vía npm) DENEGADO por el clasificador: no reintentar sin permiso explícito del usuario.
+v2 (pedido «que el video vaya acorde al audio»): ASR offline APROBADO por el usuario («Instálalo») e instalado
+(faster-whisper + Whisper small CT2 int8 en el scratchpad; la transcripción vive en `sillaTranscript.ts`); la imagen se
+re-dirigió según la narración (utilería en `src/cinema/shared/storyProps.ts`, subtítulos `wordSubtitles.ts`).
 
 ### Misión previa (HBD 4.1)
 **HUMAN BODY DIVERSITY 4.1 (dic 2026, pedido del usuario):** cuerpos low poly estilizados semirrealistas, variados y
@@ -122,7 +124,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 494/494 tests OK (dic-08, producción Archivo Insólito 04/07), tsc OK.
+- Línea base: 498/498 tests OK (dic-08, Archivo Insólito 04/07 v2), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git

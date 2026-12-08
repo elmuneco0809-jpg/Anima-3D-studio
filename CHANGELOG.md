@@ -3,6 +3,24 @@
 Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
+## [SILLA 04/07 v2] La imagen sigue a la narración · 2026-12-08
+- **Transcripción ASR offline** (aprobada por el usuario): faster-whisper + Whisper small int8, 80 palabras con tiempos
+  (`sillaTranscript.ts`, `docs/productions/silla_0407/transcripcion_whisper_small.json`).
+- **Subtítulos por palabra** reutilizables (`src/cinema/shared/wordSubtitles.ts`): 1–2 líneas ≤ 38 caracteres, cortes en
+  pausas y puntuación, palabras clave en amarillo, sin censura.
+- **Re-dirección completa** en 10 escenas ancladas a pausas medidas: buscar la silla, girar/flexionar/«culo» (primer
+  roce a 10.10 s), felicidades con confeti, la silla desaparece, emerge una presa hidroeléctrica, electricidad, brazo
+  robótico que ensambla una silla nueva, lluvia de millones, sentarse en el suelo, casco y martillo frente a la presa.
+- **Utilería compartida** (`src/cinema/shared/storyProps.ts`): presa, cable de energía, brazo robótico con IK,
+  ensamblado por piezas, confeti, billetes, «puf», casco, martillo. Pistas nuevas «bloqueo»/«utilería» en el timeline.
+- **Gestos nuevos** (buscar, palmada en la frente, martillar, pulgar arriba) y ánimo «fastidio»; **sentarse en el
+  suelo** con el mismo planificador de asiento (`FLOOR_SEAT_SPEC`). 5 SFX nuevos (caja registradora, martillo, servo,
+  confeti, puf). Overlays nuevos: objetivo, felicidades, logro, pregunta, etiqueta (solo si su punto está en cuadro),
+  contador, costo; subtítulos que se encogen para no pasar de 2 líneas.
+- Corregido: cortes de cabeza en encuadres, palmada en la frente (el IK ponía la muñeca en la frente y la mano quedaba
+  sobre la cabeza), rótulos que apuntaban fuera de cuadro, «CONTACTO» encimado con «¡FELICIDADES!».
+- Pruebas: 498/498. Voz sobre fondo: mínima 16.6 dB, mediana 24.8 dB.
+
 ## [SILLA 04/07] Archivo Insólito — «¿Sabías que puedes sentarte en una puta silla?» · 2026-12-08
 - **Cinematic Timeline 1.0** (`src/editor/`): una línea de tiempo con todas las pistas (narración, música, efectos,
   escenas, acción, gestos, rostro, cámara, gráficos, subtítulos, transiciones); recortar, dividir, mover, duplicar,

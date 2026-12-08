@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-08T10:55:53.958Z",
+  "generado": "2026-12-08T22:12:31.361Z",
   "narracion": {
     "archivo": "sentarte_en_una_puta_silla.mp3",
     "duracionSec": 36.284,
@@ -10,17 +10,17 @@
     "semilla": 404,
     "duracionSec": 39.384,
     "picoDb": -2.43,
-    "rmsDb": -21.32,
-    "sintesisMs": 8605
+    "rmsDb": -21.43,
+    "sintesisMs": 10781
   },
   "mezcla": {
     "duracionSec": 36.284,
-    "pico": 0.7442,
+    "pico": 0.7534,
     "picosPorPista": {
       "narracion": 0.739,
-      "musica": 0.0834,
-      "sfx": 0.2042,
-      "sfx_amb": 0.025
+      "musica": 0.0789,
+      "sfx": 0.1193,
+      "sfx_amb": 0.0262
     },
     "faltantes": []
   },
@@ -30,95 +30,95 @@
         "frase": 0,
         "desde": 0.12,
         "hasta": 2.7,
-        "db": 27.8
+        "db": 24.8
       },
       {
         "frase": 1,
         "desde": 3.26,
         "hasta": 5.68,
-        "db": 25.7
+        "db": 22.6
       },
       {
         "frase": 2,
         "desde": 6.16,
         "hasta": 6.74,
-        "db": 13.5
+        "db": 17.5
       },
       {
         "frase": 3,
         "desde": 6.94,
         "hasta": 11.04,
-        "db": 22.3
+        "db": 21.4
       },
       {
         "frase": 4,
         "desde": 11.4,
         "hasta": 14.12,
-        "db": 24.8
+        "db": 21.3
       },
       {
         "frase": 5,
         "desde": 14.42,
         "hasta": 14.7,
-        "db": 29.2
+        "db": 29.6
       },
       {
         "frase": 6,
         "desde": 14.94,
         "hasta": 17.26,
-        "db": 21.6
+        "db": 26.8
       },
       {
         "frase": 7,
         "desde": 17.74,
         "hasta": 20.38,
-        "db": 23.2
+        "db": 16.6
       },
       {
         "frase": 8,
         "desde": 20.6,
         "hasta": 24.32,
-        "db": 20.3
+        "db": 21.6
       },
       {
         "frase": 9,
         "desde": 24.72,
         "hasta": 27.42,
-        "db": 19
+        "db": 24.9
       },
       {
         "frase": 10,
         "desde": 28.02,
         "hasta": 28.4,
-        "db": 15.1
+        "db": 27.7
       },
       {
         "frase": 11,
         "desde": 28.58,
         "hasta": 30.52,
-        "db": 20.8
+        "db": 27.8
       },
       {
         "frase": 12,
         "desde": 30.94,
         "hasta": 31.46,
-        "db": 17.7
+        "db": 18
       },
       {
         "frase": 13,
         "desde": 31.66,
         "hasta": 34.32,
-        "db": 27.6
+        "db": 28.3
       },
       {
         "frase": 14,
         "desde": 34.6,
         "hasta": 36.04,
-        "db": 27
+        "db": 31.7
       }
     ],
-    "minima": 13.5,
-    "mediana": 22.3
+    "minima": 16.6,
+    "mediana": 24.8
   },
   "archivos": [
     "ost_la_ciencia_de_sentarse_48k.wav",
