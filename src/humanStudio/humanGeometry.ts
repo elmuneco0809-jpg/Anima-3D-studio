@@ -841,11 +841,17 @@ export function createRealisticLipGeometry(
 /**
  * Sculpted anatomical low-poly ear with helix rim taper & earlobe contour.
  */
-export function createStylizedEarGeometry(size: number, lod: HumanLodLevel = 0): THREE.BufferGeometry {
+export function createStylizedEarGeometry(
+  size: number,
+  lod: HumanLodLevel = 0,
+  opts: { widthToLength?: number } = {}
+): THREE.BufferGeometry {
   // HP2.2: pabellón semirrealista. Cuerpo aplanado (arriba más ancho, lóbulo estrecho, inclinado hacia atrás)
   // con la concha hundida en la cara externa (+X) y el borde del hélix como tubo que rodea arriba y atrás.
   // La cara externa es +X: el builder refleja la oreja izquierda con scale.x = −1.
-  const thick = size * 0.2;
+  // dic-08: medidas reales — ancho/largo ≈ 0.52 (adulto) y grosor del pabellón ≈ 0.15 del largo
+  const thick = size * 0.15;
+  const wMul = (opts.widthToLength ?? 0.52) / 0.52;
   const body = new THREE.SphereGeometry(0.5, lod === 0 ? 20 : 12, lod === 0 ? 16 : 10);
   body.deleteAttribute('uv');
   const bp = body.attributes.position as THREE.BufferAttribute;
@@ -855,10 +861,10 @@ export function createStylizedEarGeometry(size: number, lod: HumanLodLevel = 0):
     const uz = bp.getZ(i) * 2;
     let x = ux * thick * 0.5;
     const y = yn * size * 0.5;
-    let z = uz * size * 0.28 * (0.76 + 0.24 * yn);
+    let z = uz * size * 0.28 * wMul * (0.76 + 0.24 * yn);
     z -= yn * size * 0.06;
     if (x > 0) {
-      const zN = (z + yn * size * 0.06) / (size * 0.28);
+      const zN = (z + yn * size * 0.06) / (size * 0.28 * wMul);
       const dent = Math.exp(-(((yn + 0.12) / 0.42) ** 2) - ((zN + 0.05) / 0.42) ** 2);
       x -= dent * thick * 0.85 * Math.min(1, x / (thick * 0.25));
     } else {
@@ -872,7 +878,7 @@ export function createStylizedEarGeometry(size: number, lod: HumanLodLevel = 0):
     const a = -0.55 + (k / 16) * 2.9;
     const yn = Math.cos(a) * 0.9;
     const y = yn * size * 0.5;
-    const z = -Math.sin(a) * size * 0.27 * (0.76 + 0.24 * yn) - yn * size * 0.06;
+    const z = -Math.sin(a) * size * 0.27 * wMul * (0.76 + 0.24 * yn) - yn * size * 0.06;
     rimPts.push(new THREE.Vector3(thick * 0.28, y, z));
   }
   const rim = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts), lod === 0 ? 24 : 12, size * 0.05, lod === 0 ? 6 : 4, false);

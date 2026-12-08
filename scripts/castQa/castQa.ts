@@ -100,6 +100,9 @@ const postureQa = params.get('postura')?.split(',') ?? null;
 // r6: ?calzado=descalzo|tenis|… cambia el calzado de todo el elenco (QA de pies)
 const calzado = params.get('calzado');
 if (calzado) for (const c of cells) c.profile = { ...c.profile, outfits: c.profile.outfits.map((o) => (o.id === c.profile.activeOutfitId ? { ...o, footwearStyle: calzado as never } : o)) };
+// ?pelo=calvo|rapado|… peinado para todo el elenco (QA de orejas)
+const peloQa = params.get('pelo');
+if (peloQa) for (const c of cells) c.profile.hair.style = peloQa as HumanHairStyleId;
 // HP2.3 #33: ?run=3.2&times=1,1.05,1.1 trota cuadro a cuadro (30 fps) hasta el tiempo de cada celda (física de
 // tejido blando en marcha: rebote real, no una pose estática).
 const runSpeed = Number(params.get('run') ?? 0);
@@ -266,13 +269,28 @@ cells.forEach((cell, col) => {
       ctx.fillText(`${cell.label} · ${kind} · ${p.totalHeight.toFixed(2)} m`, col * cellW + 6, y0B + 13);
       return;
     }
-    const head = view === 'head' || view === 'back' || view === 'side' || view === 'headthree';
+    // headbackthree / headtop: unión oreja-cráneo vista desde atrás y desde arriba
+    const earView = view === 'ear' || view === 'earback';
+    const head = earView || view === 'head' || view === 'back' || view === 'side' || view === 'headthree' || view === 'headbackthree' || view === 'headtop';
     const yaw =
-      view === 'three' || view === 'headthree' ? THREE.MathUtils.degToRad(35) : view === 'back' ? Math.PI : view === 'side' ? Math.PI / 2 : 0;
+      view === 'three' || view === 'headthree'
+        ? THREE.MathUtils.degToRad(35)
+        : view === 'headbackthree'
+          ? THREE.MathUtils.degToRad(130)
+          : view === 'ear'
+            ? THREE.MathUtils.degToRad(105)
+            : view === 'earback'
+              ? THREE.MathUtils.degToRad(155)
+          : view === 'back' || view === 'headtop'
+            ? Math.PI
+            : view === 'side'
+              ? Math.PI / 2
+              : 0;
     const hBody = params.get('fixed') ? 1.9 : p.totalHeight;
     const ty = head ? p.headCenterY : view === 'body' ? hBody * 0.5 : p.headCenterY - p.headH * 0.9;
-    const dist = head ? p.headH * 5.2 : view === 'body' ? hBody * 2.35 : p.headH * 9;
+    const dist = earView ? p.headH * 2.6 : head ? p.headH * 5.2 : view === 'body' ? hBody * 2.35 : p.headH * 9;
     camera.position.set(Math.sin(yaw) * dist, ty + (head ? 0.01 : 0.05), Math.cos(yaw) * dist);
+    if (view === 'headtop') camera.position.set(0, ty + dist * 0.5, -dist * 0.2);
     camera.lookAt(0, ty, 0);
     renderer.render(scene, camera);
     const y0 = row * (cellH + labelH);

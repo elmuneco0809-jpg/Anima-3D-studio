@@ -121,6 +121,15 @@
     tipo y limita el músculo a ×1.1. Guarda en `resolveBodyShapeBase`: si `!isAdultBody`, busto y glúteos ≤ los de su
     edad (también perfiles guardados y presets clásicos). Verificado con Playwright (escritorio 1400×900 e iPhone 11):
     0 errores de consola. Prueba nueva `humanBodyCategories.test.ts` (5). **470/470, tsc OK.**
+  - **Etapa 10 (EN CURSO) — rostros muy variados + orejas pegadas (pedido dic-08):** «has rostros completamente
+    diferentes… las orejas no están pegadas al cráneo… que no todos los rostros se parezcan»; aclaración: en los
+    humanos nuevos variar labios, nariz, cejas, estructura ósea, ojos, separación, «todos los cambios que puede haber
+    entre humanos»; pelo rizado, afro, largo, corto. Diagnóstico orejas (`scripts/.tmp/ear.ts`): se colocan a
+    `headW·0.5` fijo (StylizedHumanBuilder ~l.1085), disco plano girado 0.22 rad → solo toca la piel en una línea
+    (2–5 % de vértices dentro, saliente 0.9–1.3 cm); plan: muestrear la superficie esculpida de la cabeza y pegar la
+    cara interna de la oreja (raíz) a la piel, módulo compartido nuevo. Variedad: revisar
+    `humanFaceFeaturePresets.ts` (FACE_FEATURES, FACE_ARCHETYPES, randomizeFaceFeature) y el generador
+    (`humanPresets.ts` HUMAN_GENERATOR_ARCHETYPES ~l.1618). castQa: vistas `headbackthree`, `headtop`, `?pelo=`.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

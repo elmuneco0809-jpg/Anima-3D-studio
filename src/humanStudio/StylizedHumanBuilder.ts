@@ -18,6 +18,7 @@ import { averageJunctionNormals, buildBifurcatedLegGeometry, junctionFromLoft, t
 import { buildNippleDecal, nippleSpecFor } from './humanNipples';
 import { filletAgainst, loftRingsSdf, unionSdf } from './humanSkinFillet';
 import { bareFootSockRings, capSockSole, shapeBareFootSock } from './humanFootAnatomy';
+import { attachEarToHead, createHeadSideSurface, earProportions } from './humanEarAnatomy';
 import { clearedArmRoll, computeArmClearance, type ArmClearance } from './humanArmClearance';
 import { faceWithBodyFat, regionalFat } from './humanFatDistribution';
 import {
@@ -1082,17 +1083,31 @@ export function buildStylizedHumanRig(
   // Ya no es una pieza aparte pegada sobre la cara.
 
   // Sculpted 3D Ears
-  const earSize = props.headH * 0.22 * faceCfg.earSize;
-  const earGeo = trackGeo(createStylizedEarGeometry(earSize, lod));
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(earGeo, skinMat);
-    ear.position.set(
-      s * props.headW * (0.5 + (profile.face.earProtrusion - 1) * 0.06),
-      props.headH * ageLayout.earY + (profile.face.earHeight - 1) * 0.03,
-      props.headD * HEAD_FACE_LAYOUT.earZ
-    );
-    ear.rotation.set(0, s * 0.22, -s * 0.14);
+  // dic-08: la oreja nace de la piel REAL de la cabeza (humanEarAnatomy): ancla sobre la superficie esculpida y cara
+  // interna pegada delante, separándose hacia el borde trasero según `earProtrusion` (antes: disco a headW·0.5 fijo).
+  // Medidas reales (earProportions): largo ≈ 0.285 de la altura de la cabeza (0.33 a los 75 años), borde superior a la
+  // altura de la ceja (los ojos están a media altura de la cabeza), eje inclinado ~15° hacia atrás.
+  const earProp = earProportions(faceCfg.childness ?? 0, faceCfg.seniority ?? 0);
+  const earSize = props.headH * earProp.lengthToHeadH * faceCfg.earSize;
+  const earLocal = createStylizedEarGeometry(earSize, lod, { widthToLength: earProp.widthToLength });
+  const earTop = props.headH * 0.5 * (ageLayout.eyeLineU + 0.13);
+  const earY = earTop - earSize * 0.5 + (profile.face.earHeight - 1) * 0.03;
+  const earZ = props.headD * HEAD_FACE_LAYOUT.earZ;
+  const earProtrusion = profile.face.earProtrusion ?? 1;
+  for (const s of [-1, 1] as const) {
+    const surface = createHeadSideSurface(headGeo, s, {
+      yMin: earY - earSize * 0.85,
+      yMax: earY + earSize * 0.85,
+      zMin: earZ - earSize * 0.7,
+      zMax: earZ + earSize * 0.7,
+    });
+    const surfX = surface(earY, earZ) ?? props.headW * 0.5;
+    const ear = new THREE.Mesh(undefined, skinMat);
+    ear.position.set(s * (surfX + earSize * 0.04), earY, earZ);
+    ear.rotation.set(-0.14, s * 0.22, -s * 0.14);
     ear.scale.x = s; // HP2.2: la cara externa (concha/hélix) mira hacia fuera en ambos lados
+    ear.updateMatrix();
+    ear.geometry = trackGeo(attachEarToHead(earLocal, ear.matrix, s, surface, earSize, earProtrusion));
     ear.castShadow = castShadow;
     tagRegion(ear, 'ears');
     head.add(ear);
@@ -1107,6 +1122,7 @@ export function buildStylizedHumanRig(
       head.add(earring);
     }
   }
+  earLocal.dispose();
 
   // ── EXPRESSIVE PIXAR-STYLIZED BIG EYES, WINGED LASHES, SMOOTH BROWS & HAPPY ARCS ──
   const irisTex = createRealisticIrisTexture(profile.eyes.irisColor, eyesCfg.pupilDiameter);
