@@ -1,1 +1,0 @@
-import"./ArthropodBuilder-vhRRy0tx.js";
