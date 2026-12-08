@@ -666,7 +666,7 @@ export const AlgoAprendiendoWorkspace: React.FC<AlgoAprendiendoWorkspaceProps> =
                                     turnPreviewAudioRef.current.onended = () => URL.revokeObjectURL(u);
                                   }
                                 }}
-                                className="rounded p-1 text-slate-300 hover:bg-amber-500/20 hover:text-amber-300"
+                                className="inline-flex items-center justify-center rounded p-1 pointer-coarse:min-w-9 text-slate-300 hover:bg-amber-500/20 hover:text-amber-300"
                               >
                                 <Play className="h-3 w-3" />
                               </button>
@@ -679,7 +679,7 @@ export const AlgoAprendiendoWorkspace: React.FC<AlgoAprendiendoWorkspaceProps> =
                                     `algo_aprendiendo_L${String(idx + 1).padStart(2, '0')}_${turn.characterId}.wav`
                                   )
                                 }
-                                className="rounded p-1 text-slate-300 hover:bg-sky-500/20 hover:text-sky-300"
+                                className="inline-flex items-center justify-center rounded p-1 pointer-coarse:min-w-9 text-slate-300 hover:bg-sky-500/20 hover:text-sky-300"
                               >
                                 <Download className="h-3 w-3" />
                               </button>

@@ -3,6 +3,9 @@
 Actualizado: 2026-12-08 · Misión: ARCHIVO INSÓLITO 04/07 «sentarte en una silla» (tras HBD 4.1) · Rama: `claude/vizualisador-3d-hp22`
 
 ## Estado exacto
+- iPhone (dic-08, pedido «adapta toda la app para iPhone» + «pon para poder exportar»): HECHO — reglas táctiles en
+  `src/index.css`, barra fija de exportar en la silla, MediaRecorder con reloj real (`universalExportEngine.ts`
+  `runMediaRecorderExport`). Auditoría: `node scripts/mobileQa/iphoneAudit.cjs <url> <carpeta> [filtro]`.
 - SILLA 04/07 v2 ~97 % (498/498, tsc OK): la imagen sigue a la narración (ASR real aprobado por el usuario,
   `sillaTranscript.ts`; utilería `src/cinema/shared/storyProps.ts`; subtítulos `wordSubtitles.ts`). Siguiente:
   exportación real v2 → MP4 (`post_export.sh`/ffmpeg), hoja de cuadros, informe §7, deploy gh-pages, ZIP.

@@ -620,7 +620,7 @@ export default function SubtitleInspector(props: SubtitleInspectorProps) {
                             onClick={() =>
                               onSetComparePreset(comparePresetId === preset.id ? null : preset.id)
                             }
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                            className={`rounded px-1.5 py-0.5 pointer-coarse:min-w-9 text-[10px] font-semibold ${
                               comparePresetId === preset.id
                                 ? 'bg-amber-400 text-slate-950'
                                 : 'bg-white/5 text-slate-400 hover:text-white'

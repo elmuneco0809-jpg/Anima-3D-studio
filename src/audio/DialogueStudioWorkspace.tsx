@@ -554,7 +554,7 @@ export const DialogueStudioWorkspace: React.FC<DialogueStudioWorkspaceProps> = (
                             type="button"
                             aria-label={`Escuchar línea ${idx + 1}`}
                             onClick={() => handlePreviewSingleTurn(turn)}
-                            className="rounded p-1 text-slate-300 hover:bg-amber-500/20 hover:text-amber-300"
+                            className="inline-flex items-center justify-center rounded p-1 pointer-coarse:min-w-9 text-slate-300 hover:bg-amber-500/20 hover:text-amber-300"
                             title="Escuchar solo esta línea"
                           >
                             <Play className="h-3.5 w-3.5" />
@@ -563,7 +563,7 @@ export const DialogueStudioWorkspace: React.FC<DialogueStudioWorkspaceProps> = (
                             type="button"
                             aria-label={`Exportar WAV línea ${idx + 1}`}
                             onClick={() => handleExportSingleTurnWav(turn, idx)}
-                            className="rounded p-1 text-slate-300 hover:bg-sky-500/20 hover:text-sky-300"
+                            className="inline-flex items-center justify-center rounded p-1 pointer-coarse:min-w-9 text-slate-300 hover:bg-sky-500/20 hover:text-sky-300"
                             title="Exportar WAV individual"
                           >
                             <Download className="h-3.5 w-3.5" />

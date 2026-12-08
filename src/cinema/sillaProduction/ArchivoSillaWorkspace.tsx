@@ -27,7 +27,7 @@ import { SOUND_EFFECT_CATALOG } from '../../audio/soundEngine';
 import { downloadAudioBlob, downloadJsonFile } from '../../audio/audioLibrary';
 import type { RenderedMasterMix } from '../../audio/audioMixer';
 import { HUMAN_GESTURE_IDS, HUMAN_GESTURE_LABELS, HUMAN_MOOD_IDS } from '../../humanStudio/humanGestureLibrary';
-import { exportUniversalVideo, UniversalExportError } from '../../export/universalExportEngine';
+import { detectIosSafari, exportUniversalVideo, UniversalExportError } from '../../export/universalExportEngine';
 import { universalExportManager } from '../../export/universalExportManager';
 import { type ExportResolutionId, type UniversalExportProgressEvent, type UniversalExportResult } from '../../export/universalExportTypes';
 import { PRODUCTION_DESCRIPTORS } from '../productionDescriptors';
@@ -84,7 +84,8 @@ export const ArchivoSillaWorkspace: React.FC<ArchivoSillaWorkspaceProps> = ({ in
   const [mix, setMix] = useState<(RenderedMasterMix & { trackPeaks: Record<string, number>; missingSources: string[] }) | null>(null);
   const [dominance, setDominance] = useState<{ minDb: number; medianDb: number } | null>(null);
   const [transcript, setTranscript] = useState('');
-  const [resolution, setResolution] = useState<ExportResolutionId>('1080p');
+  // iPhone: 720p por defecto (en Safari sin WebCodecs de audio se graba en tiempo real; menos píxeles = más cuadros)
+  const [resolution, setResolution] = useState<ExportResolutionId>(() => (detectIosSafari() ? '720p' : '1080p'));
   const [exportProgress, setExportProgress] = useState<UniversalExportProgressEvent | null>(null);
   const [exportResult, setExportResult] = useState<UniversalExportResult | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -589,6 +590,37 @@ export const ArchivoSillaWorkspace: React.FC<ArchivoSillaWorkspaceProps> = ({ in
             </section>
           </div>
         </div>
+      </div>
+      {/* iPhone / pantallas angostas: reproducir y EXPORTAR siempre a la mano (antes el botón quedaba al fondo del
+          panel y había que encontrarlo con scroll). Mismo manejador y misma condición que el botón del panel. */}
+      <div className="lg:hidden sticky bottom-0 z-30 mt-auto border-t border-slate-700 bg-slate-950/95 backdrop-blur px-3 pt-2 pb-safe-nav" data-testid="archivo-silla-mobile-bar">
+        <div className="flex items-center gap-2">
+          <button className={btn} onClick={togglePlay} disabled={!engineReady} aria-label={playing ? 'Pausa' : 'Reproducir'}>
+            {playing ? '❚❚' : '▶'}
+          </button>
+          <span className="text-[11px] font-mono w-12 text-right">{timeSec.toFixed(1)}s</span>
+          <button
+            className={`${btn} flex-1 bg-amber-500 text-black border-amber-400`}
+            disabled={!exportReady || exportingRef.current}
+            onClick={handleExport}
+            data-testid="archivo-silla-export-mobile"
+            data-ready={exportReady ? 'true' : 'false'}
+          >
+            {exportingRef.current && exportProgress
+              ? `Exportando… ${exportProgress.percent.toFixed(0)} %`
+              : exportReady
+                ? `🎬 Exportar video ${resolution === '1080p' ? '1080p' : '720p'}`
+                : musicBusy
+                  ? '♪ Componiendo música…'
+                  : '⏳ Preparando mezcla…'}
+          </button>
+        </div>
+        {exportError && <p className="text-[11px] text-rose-300 mt-1">⚠ {exportError}</p>}
+        {exportResult && (
+          <a className="mt-1 block text-[12px] font-semibold text-emerald-300 underline" href={exportResult.objectUrl} download={exportResult.fileName}>
+            ✓ Listo · descargar {exportResult.fileName}
+          </a>
+        )}
       </div>
     </div>
   );

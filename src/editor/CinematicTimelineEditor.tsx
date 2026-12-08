@@ -176,8 +176,8 @@ export const CinematicTimelineEditor: React.FC<CinematicTimelineEditorProps> = (
         </button>
         <button className={btn} disabled={!props.canUndo} onClick={props.onUndo}>↶ Deshacer</button>
         <button className={btn} disabled={!props.canRedo} onClick={props.onRedo}>↷ Rehacer</button>
-        <button className={btn} onClick={() => setPxPerSec((z) => Math.max(8, z / 1.4))}>−</button>
-        <button className={btn} onClick={() => setPxPerSec((z) => Math.min(240, z * 1.4))}>+</button>
+        <button className={`${btn} pointer-coarse:min-w-9`} aria-label="Alejar" onClick={() => setPxPerSec((z) => Math.max(8, z / 1.4))}>−</button>
+        <button className={`${btn} pointer-coarse:min-w-9`} aria-label="Acercar" onClick={() => setPxPerSec((z) => Math.min(240, z * 1.4))}>+</button>
         <label className="flex items-center gap-1 text-[11px] text-slate-300">
           <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} /> Imán
         </label>
@@ -239,11 +239,11 @@ export const CinematicTimelineEditor: React.FC<CinematicTimelineEditorProps> = (
                   <span className="text-[10px] leading-tight truncate flex-1" title={t.label}>{t.label}</span>
                   {isAudio && (
                     <>
-                      <button title="Silenciar" className={`text-[9px] px-1 rounded ${t.muted ? 'bg-rose-500 text-white' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { muted: !t.muted }), 'Silencio'); }}>M</button>
-                      <button title="Solo" className={`text-[9px] px-1 rounded ${t.solo ? 'bg-amber-400 text-black' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { solo: !t.solo }), 'Solo'); }}>S</button>
+                      <button title="Silenciar" data-touch="compact" className={`text-[9px] min-w-[26px] h-[26px] px-1 rounded ${t.muted ? 'bg-rose-500 text-white' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { muted: !t.muted }), 'Silencio'); }}>M</button>
+                      <button title="Solo" data-touch="compact" className={`text-[9px] min-w-[26px] h-[26px] px-1 rounded ${t.solo ? 'bg-amber-400 text-black' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { solo: !t.solo }), 'Solo'); }}>S</button>
                     </>
                   )}
-                  <button title="Bloquear" className={`text-[9px] px-1 rounded ${t.locked ? 'bg-sky-500 text-white' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { locked: !t.locked }), 'Bloqueo'); }}>🔒</button>
+                  <button title="Bloquear" data-touch="compact" className={`text-[9px] min-w-[26px] h-[26px] px-1 rounded ${t.locked ? 'bg-sky-500 text-white' : 'bg-slate-700'}`} onClick={(e) => { e.stopPropagation(); apply(() => updateTrack(p, t.id, { locked: !t.locked }), 'Bloqueo'); }}>🔒</button>
                 </div>
                 <div className="relative" style={{ width }} data-track-id={t.id}>
                   {clips.map((c) => {

@@ -3,6 +3,20 @@
 Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
+## [iPhone] Toda la app adaptada a iPhone + exportación en iPhone corregida · 2026-12-08
+- **Exportación (causa de «no me deja exportar» en iPhone):** sin WebCodecs de audio el motor usa MediaRecorder, que
+  graba en tiempo real; dibujar todos los cuadros en un aparato lento estiraba el video (medido: 36.3 s → 407.9 s) y la
+  validación lo rechazaba. Ahora manda el reloj y se saltan los cuadros que no alcanzan: 36.21 s, válido y
+  descargado (prueba sin `AudioEncoder` en iPhone 11 emulado). El aviso del resultado dice cuántos cuadros se dibujaron.
+- **Reglas táctiles globales** (`src/index.css`, solo con puntero táctil): controles ≥ 36 px de alto, texto ≥ 11 px,
+  casillas de 20 px, sin retraso de doble toque. Botones-icono angostos con `pointer-coarse:min-w-9` en su componente
+  (un `min-width` global encimaba las pestañas en fila; detectado y revertido).
+- **Silla:** barra fija abajo con ▶ y «Exportar video» siempre visible en iPhone (antes había que buscarlo con
+  scroll); 720p por defecto en iPhone.
+- Auditoría `scripts/mobileQa/iphoneAudit.cjs` (5 áreas, 21 secciones, 10 producciones): 0 desbordes, 0 errores;
+  botones < 32 px de ~900 a ~30 (los M/S/🔒 de la línea de tiempo quedan compactos a propósito), texto < 11 px de
+  ~650 a 10.
+
 ## [SILLA 04/07 v2] La imagen sigue a la narración · 2026-12-08
 - **Transcripción ASR offline** (aprobada por el usuario): faster-whisper + Whisper small int8, 80 palabras con tiempos
   (`sillaTranscript.ts`, `docs/productions/silla_0407/transcripcion_whisper_small.json`).

@@ -1417,15 +1417,28 @@ async function runMediaRecorderExport(params: {
       audioSource.start(0);
     }
 
+    // MediaRecorder graba en TIEMPO REAL: lo que dura la grabación es lo que dura el video, y el audio suena al ritmo
+    // del reloj. Si el aparato dibuja más lento que el tiempo real (p. ej. iPhone sin WebCodecs de audio con una escena
+    // pesada), dibujar todos los cuadros estiraba el video (medido: 36.3 s de historia → 407.9 s de archivo, rechazado
+    // por la validación) y lo desincronizaba del audio. Ahora manda el reloj: cada cuadro se dibuja para el instante
+    // real en que va, y los cuadros que no alcanzan se saltan (menos fps efectivos, duración y sincronía exactas).
     const startWallMs = performance.now();
     let globalFrameIdx = 0;
+    let droppedFrames = 0;
     let renderedTimelineSec = 0;
 
     for (let segIdx = 0; segIdx < segments.length; segIdx++) {
       const seg = segments[segIdx]!;
       const segFrames = segmentFrameCount(seg, fps);
+      const segWallStartMs = startWallMs + renderedTimelineSec * 1000;
 
-      for (let localIdx = 0; localIdx < segFrames; localIdx++) {
+      for (let localIdx = 0; localIdx < segFrames; ) {
+        const behindIdx = Math.floor(((performance.now() - segWallStartMs) / 1000) * fps);
+        if (behindIdx > localIdx) {
+          droppedFrames += Math.min(segFrames, behindIdx) - localIdx;
+          localIdx = behindIdx;
+          if (localIdx >= segFrames) break;
+        }
         checkAbortOrHealth();
         if (recorderErrorMsg) {
           throw new UniversalExportError({
@@ -1461,8 +1474,8 @@ async function runMediaRecorderExport(params: {
         checkAbortOrHealth();
 
         globalFrameIdx++;
-        const targetElapsedMs = (renderedTimelineSec + (localIdx + 1) / fps) * 1000;
-        const waitMs = targetElapsedMs - (performance.now() - startWallMs);
+        localIdx++;
+        const waitMs = segWallStartMs + (localIdx / fps) * 1000 - performance.now();
         if (waitMs > 2) {
           await withTimeoutAndAbort(
             sleep(Math.min(waitMs, 80)),
@@ -1481,11 +1494,11 @@ async function runMediaRecorderExport(params: {
         }
         checkAbortOrHealth();
 
-        const pct = Math.min(88, 8 + Math.round((globalFrameIdx / totalFrames) * 80));
+        const pct = Math.min(88, 8 + Math.round(((globalFrameIdx + droppedFrames) / totalFrames) * 80));
         emitProgress({
           state: 'rendering',
           percent: pct,
-          message: `Grabando (${codec.formatLabel}) · Fotograma ${globalFrameIdx}/${totalFrames}`,
+          message: `Grabando en tiempo real (${codec.formatLabel}) · Fotograma ${globalFrameIdx}/${totalFrames}${droppedFrames ? ` · ${droppedFrames} saltados por velocidad` : ''}`,
           renderedFrames: globalFrameIdx,
           totalFrames,
           currentTimeSec: timeSec,
@@ -1493,6 +1506,9 @@ async function runMediaRecorderExport(params: {
           totalSegments: segments.length,
         });
       }
+      // el último cuadro se sostiene hasta el final real del tramo (la grabación dura exactamente lo que el tramo)
+      const segEndWaitMs = segWallStartMs + Math.max(0.05, seg.endSec - seg.startSec) * 1000 - performance.now();
+      if (segEndWaitMs > 1) await sleep(segEndWaitMs);
       renderedTimelineSec += Math.max(0.05, seg.endSec - seg.startSec);
     }
 
@@ -1549,7 +1565,9 @@ async function runMediaRecorderExport(params: {
       deterministic: false,
       framesRendered: globalFrameIdx,
       hasAudio,
-      audioWarning,
+      audioWarning: droppedFrames
+        ? [audioWarning, `Grabación en tiempo real: este aparato dibujó ${globalFrameIdx} de ${globalFrameIdx + droppedFrames} cuadros (≈ ${Math.round((fps * globalFrameIdx) / Math.max(1, globalFrameIdx + droppedFrames))} fps efectivos); duración y audio exactos.`].filter(Boolean).join(' · ')
+        : audioWarning,
       ffmpegConvertHint: isActuallyMp4
         ? null
         : 'ffmpeg -i entrada.webm -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart salida.mp4',

@@ -71,3 +71,57 @@
 }
 
 
+
+/* ── iPhone / pantallas táctiles (toda la app) ───────────────────────────────────────────────────────────────────────
+ * Medido con scripts/mobileQa/iphoneAudit.cjs (iPhone 11 emulado): sin desbordes ni errores, pero cientos de botones
+ * de 27–30 px y textos de 9–10 px. Regla única para toda la app, solo con puntero táctil (el escritorio no cambia):
+ * - objetivos táctiles ≥ 36 px de alto (Apple recomienda 44 pt; 36 px no rompe los paneles densos); un control que
+ *   deba quedar compacto (p. ej. un clip de la línea de tiempo) se marca con data-touch="compact";
+ * - texto mínimo 11 px (el mínimo legible de Apple para leyendas);
+ * - deslizadores más altos para el pulgar;
+ * - sin el retraso del doble toque ni el destello gris de iOS; sin ajuste automático del tamaño de letra al girar. */
+@media (pointer: coarse) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  button:not([data-touch='compact']),
+  [role='button']:not([data-touch='compact']),
+  select,
+  summary,
+  textarea,
+  input:not([type]),
+  input[type='text'],
+  input[type='number'],
+  input[type='search'],
+  input[type='email'],
+  input[type='url'] {
+    min-height: 36px;
+  }
+  /* OJO: sin min-width global — reemplazaría el mínimo automático de los elementos flex y las pestañas en fila se
+   * encimarían (medido en Narrativa Urbana). Los botones-icono angostos llevan su ancho en el propio componente. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 20px;
+    height: 20px;
+  }
+  input[type='range'] {
+    min-height: 32px;
+  }
+  button,
+  a,
+  label,
+  select,
+  summary,
+  input,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .text-\[9px\],
+  .text-\[9\.5px\],
+  .text-\[10px\],
+  .text-\[10\.5px\] {
+    font-size: 11px;
+  }
+}

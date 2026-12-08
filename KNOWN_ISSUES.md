@@ -87,6 +87,13 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   casco y martillo en sockets sin colisión propia; el confeti y los billetes no colisionan con los personajes (solo
   con el piso).
 
+## iPhone (dic-08)
+- **IOS-01** 🟡 En Safari sin `AudioEncoder` la exportación es en tiempo real (MediaRecorder): duración y audio exactos,
+  pero la fluidez depende de la velocidad del teléfono (en este contenedor sin GPU: 91 de 1089 cuadros). Para 30 fps
+  perfectos: computadora con WebCodecs. Verificado solo con emulación en Chromium, NO en un iPhone real.
+- **IOS-02** ⚪ Botones M/S/🔒 de las pistas de la línea de tiempo: 26 px (compactos a propósito, columna de 128 px).
+  Anatomía/Veterinaria: etiquetas 3D de 10 px.
+
 ## Decisiones pendientes del usuario
 | ID | Tema |
 |---|---|
