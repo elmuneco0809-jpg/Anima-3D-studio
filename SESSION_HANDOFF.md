@@ -6,8 +6,9 @@ Actualizado: 2026-12-08 · Misión: ARCHIVO INSÓLITO 04/07 «sentarte en una si
 - SILLA 04/07 ~90 % (494/494, tsc OK): producción en `src/cinema/sillaProduction/` (workspace `archivoSilla`,
   `?production=silla_archivo_insolito`), timeline genérico `src/editor/`, gestos `humanGestureLibrary.ts`, cámara y
   rótulos en `src/cinema/shared/`. Entregables de audio/proyecto: `scripts/sillaDeliverables.ts`. Exportación real:
-  Playwright `scratchpad/silla_export.cjs` contra el servidor de desarrollo (5174). Pendiente: subtítulos (falta la
-  transcripción, ver KNOWN_ISSUES SILLA-02), ZIP, informe, deploy. Pedro: NO migrar.
+  `scripts/exportQa/sillaRealExport.cjs` contra el servidor de desarrollo (5174) → MP4 final en
+  `docs/productions/silla_0407/` (ignorado por git, va en el ZIP) + INFORME_TECNICO.md. Pendiente: subtítulos (falta la
+  transcripción, ver KNOWN_ISSUES SILLA-02) y re-exportar. Pedro: NO migrar.
 - HBD 4.1 r6 HECHO (465/465): pies descalzos (`humanFootAnatomy.ts`, misma piel que la pierna), pulgar, rostro
   según grasa, hombros/cuello con fillets, codos, grasa más baja, pliegues por postura (`postureFoldAt`, `softFold`).
   UI de Cuerpo por categorías HECHA (#36, `HumanBodyCategoryEditor.tsx`, 470/470). Siguiente: #37 galería de

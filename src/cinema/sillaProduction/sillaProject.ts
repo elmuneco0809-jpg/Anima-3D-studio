@@ -310,7 +310,7 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   C('A1 · Gran plano desde detrás de la silla', 0, 3.2, cam([-1.7, 2.25, -2.5], [0, 0.95, 0.35], 46), cam([-1.05, 1.75, -1.75], [0, 0.95, 0.4], 42));
   C('A2 · Primer plano de Daniel, curiosidad', 3.2, 5.94, cam([-0.38, 0.02, -0.82], [0, -0.06, 0], 34), cam([-0.3, 0.0, -0.68], [0, -0.06, 0], 32), { follow: 'daniel_cabeza' });
   C('A3 · Revelación: zoom rápido a la silla', 5.94, 6.94, cam([1.55, 1.75, 1.35], [0, 0.5, 0], 38), cam([1.1, 1.4, 0.95], [0, 0.5, 0], 34), { ease: 'salida', shake: 0.25 });
-  C('B1 · Órbita científica con mediciones', 6.94, 9.4, cam([2.1, 1.25, 1.6], [0, 0.55, 0], 40), cam([2.1, 1.25, 1.6], [0, 0.55, 0], 40), { orbitRad: -1.25, ease: 'lineal' });
+  C('B1 · Órbita científica con mediciones', 6.94, 9.4, cam([2.1, 1.25, 1.6], [0, 0.55, 0], 40), cam([2.1, 1.25, 1.6], [0, 0.55, 0], 40), { orbitRad: -0.6, ease: 'lineal' });
   C('B2 · Plano medio: la científica señala', 9.4, 11.4, cam([-0.85, 1.5, 1.95], [-1.2, 1.1, -0.45], 42), cam([-0.7, 1.45, 1.75], [-1.15, 1.1, -0.45], 40));
   C('B3 · Daniel señala la silla (contraplano bajo)', 11.4, 14.3, cam([0.95, 0.7, -1.65], [0, 1.2, 0.6], 44), cam([0.8, 0.65, -1.5], [0, 1.2, 0.6], 42));
   C('B4 · Confusión, primer plano', 14.3, 14.94, cam([-0.42, 0.04, -0.72], [0, 0.0, 0], 34), cam([-0.36, 0.04, -0.62], [0, 0.0, 0], 32), { follow: 'daniel_cabeza', shake: 0.15 });
@@ -318,7 +318,7 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   C('C2 · Trayectoria del centro de masa (perfil cercano)', 17.6, 20.5, cam([3.2, 1.0, 0.45], [0, 0.92, 0.42], 40), cam([2.95, 0.98, 0.4], [0, 0.9, 0.38], 39), { ease: 'lineal' });
   C('D1 · Plano heroico contrapicado (silla en primer término)', 20.5, SILLA_SIT_START, cam([0.65, 0.32, -1.95], [0, 1.15, 0.5], 46), cam([0.45, 0.36, -1.6], [0, 1.12, 0.5], 42), { ease: 'lineal' });
   C('D2 · El giro (seguimiento)', SILLA_SIT_START, 25.3, cam([2.3, 1.5, 2.3], [0, 1.0, 0.45], 42), cam([2.0, 1.35, 2.15], [0, 0.95, 0.4], 40));
-  C('D3 · Cámara lenta lateral', 25.3, 26.45, cam([3.0, 1.1, 0.4], [0, 1.02, 0.3], 41), cam([2.85, 1.05, 0.3], [0, 0.94, 0.25], 40), { ease: 'lineal' });
+  C('D3 · Cámara lenta lateral', 25.3, 26.45, cam([3.1, 1.25, 0.4], [0, 1.12, 0.3], 42), cam([2.95, 1.2, 0.3], [0, 1.05, 0.25], 41), { ease: 'lineal' });
   C('D4 · Asiento en primer término (distancia)', 26.45, 27.2, cam([0.95, 0.45, -0.55], [0, 0.6, 0.2], 40), cam([0.85, 0.42, -0.5], [0, 0.55, 0.2], 38), { ease: 'lineal' });
   C('D5 · Primer plano: concentración', 27.2, SILLA_CONTACT_SEC, cam([0.12, -0.04, 0.9], [0, -0.06, 0], 32), cam([0.1, -0.05, 0.8], [0, -0.07, 0], 31), { follow: 'daniel_cabeza' });
   C('D6 · ¡Contacto! Plano general frontal', SILLA_CONTACT_SEC, 28.9, cam([0, 1.1, 2.6], [0, 0.7, 0.1], 40), cam([0, 1.05, 2.45], [0, 0.7, 0.1], 39), { shake: 0.5, ease: 'salida' });

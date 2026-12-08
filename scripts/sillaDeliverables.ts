@@ -19,15 +19,12 @@ const out = path.resolve(process.argv[2] ?? 'docs/productions/silla_0407');
 mkdirSync(out, { recursive: true });
 const sr = SILLA_SAMPLE_RATE;
 const mp3 = path.resolve('public/productions/silla/sentarte_en_una_puta_silla.mp3');
-const dec = spawnSync('ffmpeg', ['-v', 'error', '-i', mp3, '-f', 'f32le', '-ac', '2', '-ar', String(sr), '-'], { maxBuffer: 256 * 1024 * 1024 });
+const dec = spawnSync('ffmpeg', ['-v', 'error', '-i', mp3, '-f', 'f32le', '-ac', '1', '-ar', String(sr), '-'], { maxBuffer: 256 * 1024 * 1024 });
 if (dec.status !== 0) throw new Error('ffmpeg no pudo decodificar la narración');
-const all = new Float32Array(dec.stdout.buffer.slice(dec.stdout.byteOffset, dec.stdout.byteOffset + dec.stdout.byteLength));
-const nl = new Float32Array(all.length / 2);
-const nr = new Float32Array(all.length / 2);
-for (let i = 0; i < nl.length; i++) {
-  nl[i] = all[2 * i]!;
-  nr[i] = all[2 * i + 1]!;
-}
+// el maestro es MONO: se duplica a L/R con ganancia 1, igual que decodeAudioData del navegador (ffmpeg -ac 2
+// lo repartiría como canal central a −3 dB y subestimaría la voz)
+const nl = new Float32Array(dec.stdout.buffer.slice(dec.stdout.byteOffset, dec.stdout.byteOffset + dec.stdout.byteLength));
+const nr = nl;
 
 const project = createSillaProject();
 const t0 = Date.now();

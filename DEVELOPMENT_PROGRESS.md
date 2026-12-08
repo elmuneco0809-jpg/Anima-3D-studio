@@ -1,7 +1,7 @@
 # DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
 
 ## Estado actual (actualizar en cada etapa)
-- **SILLA 04/07 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — ~90 %:**
+- **SILLA 04/07 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — ~95 % (falta solo el texto de subtítulos):**
   - HECHO y verificado (494/494, tsc OK, commit 9cad932): análisis de narración (15 frases medidas); Music Engine 2.0;
     muebles + sentarse medido; **Cinematic Timeline 1.0** (`src/editor/cinematicTimeline.ts` modelo multipista:
     recortar/dividir/mover/duplicar, marcadores, automatización, ducking por sidechain, deshacer/rehacer, guardar/
@@ -10,7 +10,10 @@
     cameraCollision.ts`, solo penetración); **rótulos sin solapes** (`src/cinema/shared/overlayCallouts.ts`);
     5 SFX nuevos (`soundEngine.ts`); producción `src/cinema/sillaProduction/` (proyecto, director, set, elenco, audio,
     worker de música, overlays, renderer, workspace `archivoSilla`, `?production=silla_archivo_insolito`).
-  - Medido: voz sobre música+SFX mín. 10.4 dB / mediana 19.2 dB (narración real, 48 kHz); sentarse 0 mm de
+  - Medido: voz sobre música+SFX mín. 13.5 dB / mediana 22.3 dB (narración real, 48 kHz; el MP3 maestro es MONO:
+    se duplica a L/R con ganancia 1 como el navegador — antes `ffmpeg -ac 2` lo bajaba 3 dB y daba 10.4/19.2); la
+    mezcla de referencia coincide con el audio del MP4 exportado (RMS −15.81 vs −15.83 dBFS, correlación 0.9989,
+    residuo −42 dBFS); sentarse 0 mm de
     penetración rígida, pies 0 mm de deslizamiento, respaldo apoyado, peso en el asiento a 27.78 s (pausa medida
     27.42–28.02 s), reparto sentado asiento 81 % / pies 19 % (modelo de dos apoyos). Primer roce (muslos) medido con
     `touchPathS`/`sitContactTimes` (la animación no cambia).
@@ -20,7 +23,14 @@
     pared opuesta con pizarrón), rótulos encimados (C2), científicos fuera del plano final (marcas de la escena E,
     cambio en el corte de 31.6 s), exportar antes de que exista la música («Faltan audios: musica_2» → el botón
     exige la mezcla completa).
-  - SIGUIENTE: exportación real 1080×1920 (script `scratchpad/silla_export.cjs`), ffprobe, ZIP, informe, deploy.
+  - Exportación real 1080×1920 desde la app (`scripts/exportQa/sillaRealExport.cjs`, Chromium sin GPU): WebM
+    determinista VP9+Opus 1089/1089 cuadros, 36.28 s, 632 s de render; → MP4 H.264+AAC con ffmpeg (iPhone).
+    La 1.ª revisión de cuadros del MP4 mostró la bata del científico tapando la órbita B1 (8.9–9.4 s) → órbita
+    −0.6 rad; D3 subido. Se re-exportó.
+  - Final: MP4 `docs/productions/silla_0407/archivo_insolito_0407_sentarte_en_una_silla_1080x1920_30fps.mp4`
+    (H.264 1089 cuadros + AAC, 36.30 s, 24.04 MB), informe `docs/productions/silla_0407/INFORME_TECNICO.md`,
+    ZIP `vizualisador 3D.zip`, gh-pages desplegado.
+  - SIGUIENTE: subtítulos en cuanto el usuario dé la transcripción (o permita el ASR offline) → re-exportar.
     Subtítulos: faltan la transcripción (ASR offline denegado por el clasificador; ver KNOWN_ISSUES SILLA-02).
 - **HBD 4.1 en curso (2026-12-07):** ver CLAUDE.md. Punto de recuperación: a5e0eed. Archivos: NUEVOS
   `humanMuscleRelief.ts` (relieve de extremidades + BodyDefinition), `humanFatDistribution.ts` (grasa regional por

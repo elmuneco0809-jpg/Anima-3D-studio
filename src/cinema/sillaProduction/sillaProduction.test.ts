@@ -72,15 +72,12 @@ test('efectos: todos sintetizables por el motor propio y ninguno pisa un golpe d
 
 test('mezcla: la narración domina ≥ 10 dB en cada frase (narración real decodificada con ffmpeg)', { skip: !existsSync(NARRATION_MP3) || spawnSync('ffmpeg', ['-version']).status !== 0 }, () => {
   const sr = 48000; // la frecuencia de la mezcla final (la música sintetizada depende de ella)
-  const dec = spawnSync('ffmpeg', ['-v', 'error', '-i', NARRATION_MP3.pathname, '-f', 'f32le', '-ac', '2', '-ar', String(sr), '-'], { maxBuffer: 128 * 1024 * 1024 });
+  const dec = spawnSync('ffmpeg', ['-v', 'error', '-i', NARRATION_MP3.pathname, '-f', 'f32le', '-ac', '1', '-ar', String(sr), '-'], { maxBuffer: 128 * 1024 * 1024 });
   assert.equal(dec.status, 0);
-  const all = new Float32Array(dec.stdout.buffer.slice(dec.stdout.byteOffset, dec.stdout.byteOffset + dec.stdout.byteLength));
-  const left = new Float32Array(all.length / 2);
-  const right = new Float32Array(all.length / 2);
-  for (let i = 0; i < left.length; i++) {
-    left[i] = all[2 * i]!;
-    right[i] = all[2 * i + 1]!;
-  }
+  // el maestro es MONO: se duplica a L/R con ganancia 1, igual que decodeAudioData del navegador (ffmpeg -ac 2
+  // lo repartiría como canal central a −3 dB y subestimaría la voz)
+  const left = new Float32Array(dec.stdout.buffer.slice(dec.stdout.byteOffset, dec.stdout.byteOffset + dec.stdout.byteLength));
+  const right = left;
   assert.ok(Math.abs(left.length / sr - SILLA_NARRATION_SEC) < 0.08, `duración ${left.length / sr}`);
   const p = createSillaProject();
   const music = renderSillaMusic(sillaMusicSpec(), sr);
