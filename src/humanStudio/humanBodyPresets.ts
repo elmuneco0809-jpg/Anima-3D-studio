@@ -10,7 +10,7 @@
  * relativa: la edad no es solo escala.
  */
 import type { HumanBaseMeshId, HumanBodyShapeConfig, HumanCharacterProfile } from './humanTypes';
-import { applyBodyLook } from './humanBodyShape';
+import { applyBodyLook, defaultBodyShape } from './humanBodyShape';
 import { HUMAN_BASE_MESHES, createHumanProfileFromBaseMesh } from './humanPresets';
 
 export type BodySex = 'f' | 'm';
@@ -156,6 +156,51 @@ export function applyAgePreset(profile: HumanCharacterProfile, ageId: AgePresetI
   return next;
 }
 
+/** Edades menores de 18: sus tipos de cuerpo son solo de complexión (sin curvas, busto, estatura ni edad propias). */
+export const MINOR_AGE_PRESETS: readonly AgePresetId[] = ['nino', 'adolescente'];
+export const isMinorAgePreset = (age: AgePresetId): boolean => MINOR_AGE_PRESETS.includes(age);
+const MINOR_TYPE_RE = /_(delgad[ao]|promedio|atletic[ao]|robust[ao]|con_sobrepeso)$/;
+/** Campos de forma con carácter sexual secundario: en menores los decide la edad (defaultBodyShape), no el tipo. */
+const ADULT_SHAPE_KEYS = ['bust', 'bustFirmness', 'glutes', 'gluteTone', 'definitionBias'] as const;
+
+/** Tipos de cuerpo que se ofrecen para un sexo y una edad (fuente única de la UI por categorías). */
+export function bodyTypesFor(sex: BodySex, age: AgePresetId): readonly HumanBodyTypePreset[] {
+  const list = sex === 'f' ? FEMALE_BODY_TYPES : MALE_BODY_TYPES;
+  if (!isMinorAgePreset(age)) return list;
+  return list.filter((t) => t.heightM === undefined && !t.age && MINOR_TYPE_RE.test(t.id));
+}
+
+/**
+ * Cambia el SEXO conservando edad, estatura relativa, proporciones relativas (respecto a la malla), grasa, músculo,
+ * peso, rostro y ropa. Los rasgos de forma propios de cada sexo (busto, glúteos, distribución de la grasa) vuelven al
+ * valor por defecto del sexo nuevo.
+ */
+export function applyBodySex(profile: HumanCharacterProfile, sex: BodySex): HumanCharacterProfile {
+  if (bodySexOf(profile) === sex) return profile;
+  const age = AGE_PRESETS.find((a) => a.id === agePresetOf(profile))!;
+  const from = meshMeta(profile.body.baseMesh);
+  const to = meshMeta(age.mesh[sex]);
+  const rel = Math.max(0.88, Math.min(1.12, profile.body.heightMeters / from.defaultHeight));
+  const heightMeters = Math.round(to.defaultHeight * rel * 100) / 100;
+  const fromBody = createHumanProfileFromBaseMesh(from.id, from.id).body;
+  const toBody = createHumanProfileFromBaseMesh(to.id, to.id).body;
+  const body = { ...profile.body, baseMesh: to.id, heightMeters };
+  for (const k of BODY_TYPE_PROPORTION_KEYS) body[k] = toBody[k] * (profile.body[k] / Math.max(1e-3, fromBody[k]));
+  const next: HumanCharacterProfile = { ...profile, identity: { ...profile.identity, heightMeters }, body };
+  if (profile.body.shape) {
+    const def = defaultBodyShape({ ...next, body: { ...body, shape: undefined } });
+    next.body.shape = {
+      ...profile.body.shape,
+      bust: def.bust,
+      bustFirmness: def.bustFirmness,
+      glutes: def.glutes,
+      gluteTone: def.gluteTone,
+      fatDistribution: def.fatDistribution,
+    };
+  }
+  return next;
+}
+
 /**
  * Aplica un tipo de cuerpo: aspecto (grasa + músculo + forma local), proporciones y, si el tipo las implica,
  * estatura y edad. Si el tipo es del otro sexo, se cambia también la malla base (misma edad).
@@ -170,15 +215,18 @@ export function applyHumanBodyType(profile: HumanCharacterProfile, typeId: strin
     p = { ...p, body: { ...p.body, baseMesh: mesh.id } };
   }
   if (t.age) p = applyAgePreset(p, t.age);
-  if (t.heightM !== undefined) {
+  const minor = isMinorAgePreset(agePresetOf(p));
+  if (t.heightM !== undefined && !minor) {
     p = { ...p, identity: { ...p.identity, heightMeters: t.heightM }, body: { ...p.body, heightMeters: t.heightM } };
   }
   const body = { ...p.body };
   const meshBody = createHumanProfileFromBaseMesh(body.baseMesh, body.baseMesh).body;
-  for (const k of BODY_TYPE_PROPORTION_KEYS) body[k] = meshBody[k] * (t.proportions?.[k] ?? 1);
+  // Menores: conservan las proporciones de su malla (las de cada tipo son adultas)
+  for (const k of BODY_TYPE_PROPORTION_KEYS) body[k] = meshBody[k] * (minor ? 1 : (t.proportions?.[k] ?? 1));
   p = { ...p, body };
   const look: Partial<HumanBodyShapeConfig> = { ...t.shape, bodyFat: t.bodyFat };
+  if (minor) for (const k of ADULT_SHAPE_KEYS) delete look[k];
   // Conserva el modo peso del perfil (applyBodyLook convierte el aspecto en kg y %)
-  const shape = applyBodyLook(p, look, t.muscle);
+  const shape = applyBodyLook(p, look, minor ? Math.min(t.muscle, 1.1) : t.muscle);
   return { ...p, body: { ...p.body, shape } };
 }

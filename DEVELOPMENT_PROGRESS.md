@@ -108,6 +108,19 @@
     castQa: vistas `feet*`, `hand*`, `?calzado=`, `?postura=neutral|flexion|extension`. Pruebas nuevas:
     `humanFootAnatomy.test.ts` (5), `humanPostureFolds.test.ts` (1). **465/465, tsc OK.** main = rama (merge `-s
     ours`, fast-forward desde c68c2ee).
+  - **Etapa 9 — Human Studio: Cuerpo por categorías (#36, pedido «Prosigue con la UI por categorías», dic-08):**
+    NUEVO `HumanBodyCategoryEditor.tsx` (solo UI, secciones plegables): Edad y sexo (chips Mujer/Hombre +
+    5 edades) · Tipo de cuerpo (13 F / 12 M para adultos; menores solo 5 de complexión; «Formas clásicas» en Pro) ·
+    Proporciones (estatura, piernas↔torso, cabeza, hombros, cintura, caderas; resto en Pro) · Composición (peso y %
+    de grasa o grasa + masa muscular, distribución, definición, suavidad, robustez; complexión base solo en Pro) ·
+    Forma local (busto/firmeza/glúteos/tono solo en adultos; caja torácica, abdomen, abdomen bajo) · Física y
+    revisión. NUEVO `HumanStudioControls.tsx` (`SliderRow`, `Chip`, compartidos). Lógica compartida en
+    `humanBodyPresets.ts`: `bodyTypesFor(sex, age)`, `applyBodySex` (conserva edad, estatura y proporciones
+    relativas, composición, rostro y ropa; busto/glúteos/distribución al defecto del sexo nuevo),
+    `isMinorAgePreset`; `applyHumanBodyType` en menores ignora busto/glúteos/definición, estatura y proporciones del
+    tipo y limita el músculo a ×1.1. Guarda en `resolveBodyShapeBase`: si `!isAdultBody`, busto y glúteos ≤ los de su
+    edad (también perfiles guardados y presets clásicos). Verificado con Playwright (escritorio 1400×900 e iPhone 11):
+    0 errores de consola. Prueba nueva `humanBodyCategories.test.ts` (5). **470/470, tsc OK.**
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

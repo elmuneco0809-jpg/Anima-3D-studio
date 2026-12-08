@@ -5,12 +5,13 @@ Actualizado: 2026-12-08 · Misión: HUMAN BODY DIVERSITY 4.1 (tras HP2.3) · Ram
 ## Estado exacto
 - HBD 4.1 r6 HECHO (465/465): pies descalzos (`humanFootAnatomy.ts`, misma piel que la pierna), pulgar, rostro
   según grasa, hombros/cuello con fillets, codos, grasa más baja, pliegues por postura (`postureFoldAt`, `softFold`).
+  UI de Cuerpo por categorías HECHA (#36, `HumanBodyCategoryEditor.tsx`, 470/470). Siguiente: #37 galería de
+  validación (frente/perfil/¾/espalda) + `docs/HUMAN_BODY_DIVERSITY_4_1.md`.
   main = rama. Pendiente del usuario: borrar repos ANIMA-3D-studio-XX-version- y 3D-animacion- y renombrar este a
   `vizualisador-3D` (el proxy de la sesión devuelve 403).
 - HBD 4.1: etapas 1–2 (bases v3, composición, tipos por sexo/edad) y etapa 3 (cuerpo liso: piel continua con
   skinning en brazos/piernas/dedos, `humanLimbSkin.ts`; ropa que se tensa sobre el pecho, `contourBridge`) HECHAS.
-  Siguiente: #36 UI de Human Studio por categorías (presets por sexo, chips de edad, Composición, Forma local) con
-  pruebas; luego #37 galería de validación + `docs/HUMAN_BODY_DIVERSITY_4_1.md` + deploy; quitar worktree
+  #36 UI por categorías HECHA; siguiente #37 galería de validación + `docs/HUMAN_BODY_DIVERSITY_4_1.md` + deploy; quitar worktree
   `scratchpad/basewt`.
 - HP2.3: (1)–(4) hechos; (5) video «Carrera en la banqueta» hecho (`src/cinema/carreraBanqueta/`, variante
   `carrera_banqueta`); exportación real: WebM determinista → MP4 H.264/AAC con ffmpeg (para iPhone).

@@ -4,6 +4,9 @@ Formato: versión/misión · fecha · mejoras · correcciones · cambios de arqu
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
+- **Cuerpo por categorías en Human Studio:** Edad y sexo · Tipo de cuerpo · Proporciones · Composición · Forma local ·
+  Física. Cambiar sexo o edad conserva rostro, ropa, grasa y músculo. Niños y adolescentes solo ven tipos de
+  complexión y nunca reciben busto o glúteos adultos (también desde perfiles guardados).
 - **Pies, manos, rostro y pliegues (r6):** pie descalzo anatómico que es la misma piel de la pierna (talón, arco,
   maléolos, tendón de Aquiles, dedos; sin línea en el tobillo) y opción «Descalzo» para cualquier personaje; pulgar
   más corto con metacarpiano dentro de la palma; rostro con volumen según la grasa corporal (mejillas, papada,

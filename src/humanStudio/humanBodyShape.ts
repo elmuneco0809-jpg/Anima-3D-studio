@@ -9,7 +9,7 @@
  * conservan su silueta y cualquier perfil nuevo puede pedir cualquier cuerpo.
  */
 import type { HumanBodyShapeConfig, HumanCharacterProfile, HumanComplexionId, HumanFatDistributionId } from './humanTypes';
-import { resolveFacialAge } from './humanFaceAge';
+import { isAdultBody, resolveFacialAge } from './humanFaceAge';
 import { bodyDefinitionFrom, type BodyDefinition } from './humanMuscleRelief';
 import { regionalFat } from './humanFatDistribution';
 import { limbToneFor } from './humanLimbAnatomy';
@@ -89,6 +89,12 @@ export function resolveBodyShapeBase(profile: ShapeProfile): HumanBodyShapeConfi
     gluteTone: clamp(s.gluteTone ?? d.gluteTone, 0, 1),
     softPhysics: s.softPhysics ?? true,
   };
+  // HBD 4.1 (UI por categorías): en niños y adolescentes el busto y los glúteos nunca superan lo que da su edad
+  // (presets, tipos de cuerpo o perfiles guardados no pueden darles formas adultas).
+  if (!isAdultBody(profile)) {
+    out.bust = Math.min(out.bust, d.bust);
+    out.glutes = Math.min(out.glutes, d.glutes);
+  }
   if (Number.isFinite(s.weightKg)) out.weightKg = s.weightKg;
   if (Number.isFinite(s.bodyFatPercent)) out.bodyFatPercent = s.bodyFatPercent;
   // HBD 4.1: composición (sin peso) y forma local
