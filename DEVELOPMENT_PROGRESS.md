@@ -1,6 +1,18 @@
 # DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
 
 ## Estado actual (actualizar en cada etapa)
+- **SILLA 04/07 en curso (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?»):**
+  - HECHO y verificado (484/484, tsc OK): análisis de narración (`src/audio/narrationAnalysis.ts`, 15 frases medidas);
+    Music Engine 2.0 (`musicScore/musicStyleLibrary/musicComposer/musicScoreRenderer.ts`, commit 35c0700); biblioteca
+    de muebles (`src/humanStudio/furnitureLibrary.ts`: 9 muebles con medidas reales, SeatAnchor/BackrestAnchor/manos/
+    approach/exit, colisionadores con giro X/Y, silla de oficina regulable `withSeatHeight`); interacción
+    `src/humanStudio/humanSeatInteraction.ts` (`planSit` mide el cuerpo deformado real: caída de asiento, respaldo,
+    corvas, manos con grosor medido; trayectorias con pies plantados y CM de Winter sobre la base de apoyo; paso-pivote
+    sin deslizar; acomodo con pies adelante; cruzar piernas; levantarse con pies recogidos; `planChairPush`).
+  - Medido (sonda `scripts/.tmp/sitprobe.ts`, LOD 1): hombre/mujer/robusta/adolescente en silla de madera, plástico y
+    banco → 0 mm de penetración rígida, hundimiento ≤ 17.5 mm (tejido blando 15 mm admitido), pies sin deslizar,
+    CM sobre la base hasta 58–71 % de la bajada, subida 100 %. Pendientes en KNOWN_ISSUES (SILLA-01).
+  - SIGUIENTE: timeline editorial multipista + producción vertical 9:16 (Daniel), SFX, subtítulos, mezcla, export.
 - **HBD 4.1 en curso (2026-12-07):** ver CLAUDE.md. Punto de recuperación: a5e0eed. Archivos: NUEVOS
   `humanMuscleRelief.ts` (relieve de extremidades + BodyDefinition), `humanFatDistribution.ts` (grasa regional por
   sexo/edad), `humanBodyBases.ts` (bases v3), `humanBodyPresets.ts` (presets por sexo/edad); MODIFICADOS

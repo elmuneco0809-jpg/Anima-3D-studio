@@ -60,6 +60,18 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
 | HBD-08 | Barba: mapa de vello en canvas (en Node/pruebas queda alfa uniforme); la barba larga mantiene el volumen antiguo bajo el mentón; cuello/nuca sin vello. Cabeza neutra (sin preset de cráneo) mide índice 85.5 (braquicéfala) — se conservó para no alterar a los personajes existentes | ⚪ | ABIERTO | humanBeardShell / escultor |
 | HBD-09 | Calvos: collar dentado visible entre cuello y cabeza; gafas con aspecto de goggles | ⚪ | ABIERTO | escultor / accesorios |
 
+## SILLA 04/07 — interacción con muebles (limitaciones medidas, dic-08)
+- **SILLA-01** Residuos medidos con `humanSeatInteraction` (sonda LOD 1, recorrido completo cada 0.05 s):
+  - Silla de oficina y sillón (reposabrazos): manos/dedos 6–8 mm dentro del reposabrazos sentado; hasta 20 mm al
+    bajar/subir cuando las manos pasan junto al reposabrazos. Sillón profundo (0.58 m): el hombre adulto no alcanza el
+    respaldo sin que las pantorrillas entren en el frente del cojín → se sienta adelante sin respaldo.
+  - Silla de plástico: el hombre adulto y el cuerpo robusto quedan sin contacto con el respaldo (se adelantan para
+    liberar las corvas); la mujer adulta sí lo toca.
+  - Taburete alto: pies en el aro del reposapiés, pero 6–14 mm de roce de muslo/pierna con las patas delanteras.
+  - Niño en silla de adulto: pies colgando (correcto) y 7–9 mm de roce de la mano con la pata delantera al bajar.
+  - El muslo no se deforma: se admite un hundimiento de tejido blando de 15 mm en asientos (documentado en el código).
+  - El CM sale de la base de apoyo en el último 30–40 % de la bajada (fase de descenso controlado; real en adultos).
+
 ## Decisiones pendientes del usuario
 | ID | Tema |
 |---|---|

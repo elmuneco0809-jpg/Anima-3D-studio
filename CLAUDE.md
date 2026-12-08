@@ -112,7 +112,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 478/478 tests OK (dic-08, barba como capa de piel + cráneos medidos), tsc OK.
+- Línea base: 484/484 tests OK (dic-08, Music Engine 2.0 + muebles + sentarse medido), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git
