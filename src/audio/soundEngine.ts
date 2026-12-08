@@ -94,6 +94,11 @@ export type SoundEffectId =
   | 'consola_beeps_scifi'
   | 'boing_comico'
   | 'pop_burbuja_humor'
+  | 'crujido_madera'
+  | 'contacto_asiento'
+  | 'escaner_laboratorio'
+  | 'sello_expediente'
+  | 'aplauso_pequeno'
   | 'ambiente_observatorio'
   | 'ambiente_ciudad_noche';
 
@@ -163,6 +168,12 @@ export const SOUND_EFFECT_CATALOG: readonly SoundEffectSpec[] = [
   // Humor
   { id: 'boing_comico', label: 'Resorte / boing cómico', category: 'foley', fxCategory: 'humor', defaultDurationSec: 0.62, description: 'Oscilación elástica caricaturesca con modulación de tono.' },
   { id: 'pop_burbuja_humor', label: 'Pop / burbuja de acento cómico', category: 'foley', fxCategory: 'humor', defaultDurationSec: 0.22, description: 'Estallido ligero ascendente para remates visuales y comedia.' },
+  // SILLA 04/07: mobiliario y laboratorio
+  { id: 'crujido_madera', label: 'Crujido de madera (silla)', category: 'foley', fxCategory: 'fisica', defaultDurationSec: 0.7, description: 'Fricción adherencia-deslizamiento entre juntas: tren de chasquidos con modos de madera (180–900 Hz) y deriva de tono.' },
+  { id: 'contacto_asiento', label: 'Contacto cuerpo-asiento', category: 'foley', fxCategory: 'movimiento_humano', defaultDurationSec: 0.45, description: 'Golpe sordo amortiguado del cuerpo sobre un asiento + roce de tela y respuesta de la estructura.' },
+  { id: 'escaner_laboratorio', label: 'Escáner de laboratorio', category: 'foley', fxCategory: 'ciencia_ficcion', defaultDurationSec: 1.4, description: 'Barrido senoidal con brillo armónico y pulsos de lectura (medición científica).' },
+  { id: 'aplauso_pequeno', label: 'Aplausos (2 personas)', category: 'foley', fxCategory: 'movimiento_humano', defaultDurationSec: 2.4, description: 'Dos personas aplaudiendo a 3,2 y 2,9 golpes/s (ráfagas de ruido filtrado en banda, 1,3–2 kHz).' },
+  { id: 'sello_expediente', label: 'Sello de expediente', category: 'foley', fxCategory: 'fisica', defaultDurationSec: 0.32, description: 'Golpe de sello de goma sobre papel en mesa de madera: transitorio + cuerpo grave corto.' },
   // Ambientes urbanos y domésticos
   { id: 'ambiente_almacen', label: 'Ambiente base de almacén', category: 'ambiente', fxCategory: 'ambientes_urbanos_domesticos', defaultDurationSec: 6.0, description: 'Fondo atmosférico grave y natural de nave industrial.' },
   { id: 'ambiente_observatorio', label: 'Ambiente de observatorio nocturno', category: 'ambiente', fxCategory: 'ambientes_urbanos_domesticos', defaultDurationSec: 5.0, description: 'Zumbido sutil de instrumentos, lluvia suave en cúpula y sala tranquila.' },
@@ -649,6 +660,66 @@ export function synthesizeSoundEffect(params: SoundSynthesisParams): Float32Arra
         const env = Math.exp(-t * 4.2);
         const f = (150 + 260 * u + Math.sin(2 * Math.PI * 14 * t) * 75) * pitch;
         s = Math.sin(2 * Math.PI * f * t) * env * 0.8;
+        break;
+      }
+
+      case 'crujido_madera': {
+        // chasquidos de adherencia-deslizamiento: densidad y tono derivan a lo largo del crujido
+        const env = Math.sin(u * Math.PI) ** 0.6;
+        const rate = 38 + 26 * Math.sin(u * Math.PI * 1.3);
+        const ph = (t * rate) % 1;
+        const tick = ph < 0.05 ? (1 - ph / 0.05) * (0.6 + 0.4 * Math.abs(noise)) : 0;
+        bp1 += (tick - bp1) * 0.5;
+        const f0 = (210 + 70 * Math.sin(u * 5.2)) * pitch;
+        const body =
+          Math.sin(2 * Math.PI * f0 * t) * 0.5 + Math.sin(2 * Math.PI * f0 * 2.31 * t) * 0.28 + Math.sin(2 * Math.PI * f0 * 4.1 * t) * 0.12;
+        lp = lp * 0.9 + bp1 * 0.1;
+        lp2 = lp2 * 0.6 + noise * 0.4;
+        s = (lp * body * 2.4 + bp1 * 0.18 + (noise - lp2) * 0.04 * env) * env * 0.9;
+        break;
+      }
+
+      case 'contacto_asiento': {
+        const thump = Math.sin(2 * Math.PI * (96 * pitch * Math.exp(-t * 9) + 46) * t) * Math.exp(-t * 18 * decayJitter);
+        const frame = (Math.sin(2 * Math.PI * 232 * pitch * t) * 0.5 + Math.sin(2 * Math.PI * 517 * pitch * t) * 0.25) * Math.exp(-t * 30);
+        lp = lp * 0.82 + noise * 0.18;
+        const cloth = (noise - lp) * Math.exp(-((t - 0.05) ** 2) / 0.004) * 0.22 * toneJitter;
+        s = Math.tanh((thump * 1.05 + frame * 0.35 + cloth) * 1.2) * 0.9;
+        break;
+      }
+
+      case 'escaner_laboratorio': {
+        const env = Math.min(1, u * 10) * Math.min(1, (1 - u) * 6);
+        const f = (420 + 1180 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2))) * pitch;
+        bp2 += (2 * Math.PI * f) / sr;
+        const shimmer = Math.sin(bp2) * 0.5 + Math.sin(bp2 * 2.01) * 0.18 + Math.sin(bp2 * 3.98) * 0.07;
+        const pulse = 0.55 + 0.45 * Math.sign(Math.sin(2 * Math.PI * 9 * t));
+        s = shimmer * pulse * env * 0.5;
+        break;
+      }
+
+      case 'aplauso_pequeno': {
+        // golpes en k/3.2 s (persona A, sincronizable con el gesto «aplaudir») y k/2.9 s + 0.07 (persona B)
+        const fade = Math.min(1, (1 - u) * 8);
+        const ta = t % (1 / 3.2);
+        const tb = (t + 1 / 2.9 - 0.07) % (1 / 2.9);
+        const ea = Math.exp(-ta * 140) * (ta < 0.002 ? ta / 0.002 : 1);
+        const eb = Math.exp(-tb * 120) * (tb < 0.002 ? tb / 0.002 : 1) * 0.8;
+        lp = lp * 0.55 + noise * 0.45;
+        lp2 = lp2 * 0.88 + noise * 0.12;
+        const bandA = lp - lp2;
+        bp1 = bp1 * 0.4 + noise * 0.6;
+        const bandB = bp1 - lp;
+        s = (bandA * ea * 1.6 + bandB * eb * 1.4) * fade;
+        break;
+      }
+
+      case 'sello_expediente': {
+        lp = lp * 0.55 + noise * 0.45;
+        const snap = (noise - lp) * Math.exp(-t * 90) * 0.9;
+        const wood = (Math.sin(2 * Math.PI * 180 * pitch * t) * 0.6 + Math.sin(2 * Math.PI * 410 * pitch * t) * 0.3) * Math.exp(-t * 28);
+        const low = Math.sin(2 * Math.PI * 70 * pitch * t) * Math.exp(-t * 20) * 0.6;
+        s = Math.tanh((snap + wood + low) * 1.3) * 0.88;
         break;
       }
 

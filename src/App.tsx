@@ -337,6 +337,11 @@ const UltimoTrenWorkspace = lazy(() =>
     default: m.UltimoTrenWorkspace,
   }))
 );
+const ArchivoSillaWorkspace = lazy(() =>
+  import('./cinema/sillaProduction/ArchivoSillaWorkspace').then((m) => ({
+    default: m.ArchivoSillaWorkspace,
+  }))
+);
 const SaltoMiradorWorkspace = lazy(() =>
   import('./cinema/saltoMirador/SaltoMiradorWorkspace').then((m) => ({
     default: m.SaltoMiradorWorkspace,
@@ -5262,6 +5267,10 @@ export default function App() {
         if (typeof window === 'undefined') return false;
         return new URLSearchParams(window.location.search).get('production') === 'salto_mirador';
       })(),
+      archivoSilla: (() => {
+        if (typeof window === 'undefined') return false;
+        return new URLSearchParams(window.location.search).get('production') === 'silla_archivo_insolito';
+      })(),
       filmoteca: (() => {
         if (typeof window === 'undefined') return false;
         const params = new URLSearchParams(window.location.search);
@@ -5309,7 +5318,8 @@ export default function App() {
       params.get('production') === 'carrera_banqueta' ||
       params.get('production') === 'algo_aprendiendo' ||
       params.get('production') === 'ultimo_tren' ||
-      params.get('production') === 'salto_mirador'
+      params.get('production') === 'salto_mirador' ||
+      params.get('production') === 'silla_archivo_insolito'
     ) {
       return 'estudio';
     }
@@ -5370,6 +5380,11 @@ export default function App() {
   const ultimoTrenActive = workspaceState.active === 'ultimoTren';
   const setUltimoTrenActive = useCallback(
     (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'ultimoTren', value, isOwnerExporting)),
+    [isOwnerExporting]
+  );
+  const archivoSillaActive = workspaceState.active === 'archivoSilla';
+  const setArchivoSillaActive = useCallback(
+    (value: boolean) => setWorkspaceState((st) => setWorkspaceActive(st, 'archivoSilla', value, isOwnerExporting)),
     [isOwnerExporting]
   );
   const saltoMiradorActive = workspaceState.active === 'saltoMirador';
@@ -5679,6 +5694,12 @@ export default function App() {
     setUltimoTrenActive(true);
     setActiveArea('estudio');
   }, [confirmWorkspaceSwitch]);
+
+  const handleOpenArchivoSilla = useCallback(() => {
+    if (!confirmWorkspaceSwitch('archivoSilla')) return;
+    setArchivoSillaActive(true);
+    setActiveArea('estudio');
+  }, [confirmWorkspaceSwitch, setArchivoSillaActive]);
 
   const handleOpenSaltoMirador = useCallback((initialTimeSec = 0) => {
     if (!confirmWorkspaceSwitch('saltoMirador')) return;
@@ -6167,6 +6188,9 @@ export default function App() {
         case 'salto_mirador':
           handleOpenSaltoMirador(0);
           return;
+        case 'silla_archivo_insolito':
+          handleOpenArchivoSilla();
+          return;
         case 'ultimo_tren':
           handleOpenUltimoTren(0);
           return;
@@ -6212,6 +6236,7 @@ export default function App() {
     },
     [
       handleOpenSaltoMirador,
+      handleOpenArchivoSilla,
       handleOpenUltimoTren,
       handleOpenActionCinema,
       handleOpenFrecuencia404,
@@ -6601,6 +6626,9 @@ export default function App() {
             onOpenExportCenter={() => handleSelectArea('exportar')}
           />
         </Suspense>
+      ) : archivoSillaActive ? (
+        // ranura estable (más abajo): queda retenido mientras exporta
+        null
       ) : saltoMiradorActive ? (
         // INF3.0 #22: se renderiza en su ranura estable (más abajo) para poder quedar retenido mientras exporta
         null
@@ -6939,6 +6967,31 @@ export default function App() {
       )}
       {/* INF3.0 #22: ranuras estables de las producciones cinematográficas. Visibles cuando están activas; retenidas
           (montadas y ocultas) mientras poseen una exportación en curso, aunque el usuario cambie de área. */}
+      {isWorkspaceMounted(workspaceState, 'archivoSilla') && (
+        <RetainedWorkspaceSlot slotId="archivoSilla" visible={workspaceState.active === 'archivoSilla'}>
+          <div
+            className={`fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] ${
+              isDesktopStudio ? 'bottom-0' : 'bottom-[calc(3.65rem+env(safe-area-inset-bottom))]'
+            } z-30 flex flex-col overflow-hidden bg-slate-950`}
+          >
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center bg-slate-950 text-sm font-medium text-amber-200">
+                  Cargando «Archivo Insólito 04/07»…
+                </div>
+              }
+            >
+              <ArchivoSillaWorkspace
+                onBack={() => {
+                  setArchivoSillaActive(false);
+                  setFilmotecaActive(true);
+                  setActiveArea('estudio');
+                }}
+              />
+            </Suspense>
+          </div>
+        </RetainedWorkspaceSlot>
+      )}
       {isWorkspaceMounted(workspaceState, 'saltoMirador') && (
         <RetainedWorkspaceSlot slotId="saltoMirador" visible={workspaceState.active === 'saltoMirador'}>
             <div

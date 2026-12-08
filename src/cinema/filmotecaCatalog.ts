@@ -24,6 +24,7 @@ export type FilmotecaLaunchKey =
   | 'voz_viva_demo'
   | 'platica_entrada'
   | 'carrera_banqueta'
+  | 'silla_archivo_insolito'
   | 'algo_aprendiendo'
   | 'demo_hormiga'
   | 'demo_ciudad'
@@ -171,6 +172,20 @@ const FILMOTECA_SOURCES: readonly FilmotecaEntrySource[] = [
     description:
       'Daniel espera nervioso junto a la entrada de La Aurora; Elena llega tranquila y sonriente. Rostro con boca integrada, miradas y parpadeo natural, manos y gestos pequeños, humor ligero, pausas y entrada final juntos. Lip sync, subtítulos, mezcla y exportación de video.',
     accentColor: 'orange',
+    featured: true,
+  },
+  {
+    id: 'film-archivo-insolito-0407-silla',
+    launchKey: 'silla_archivo_insolito',
+    productionId: 'silla_archivo_insolito',
+    exportProjectId: 'silla_archivo_insolito',
+    subtitle: 'Archivo Insólito · Weekly Production 04/07 · 9:16',
+    category: 'demos_editables',
+    categoryLabel: 'Archivo Insólito',
+    durationLabel: '36 s',
+    description:
+      'Documental científico absurdo y vertical: Daniel investiga una silla como si fuera tecnología revolucionaria. Narración maestra intacta, música propia (Music Engine 2.0), efectos propios, sentarse medido sin atravesar la silla, gráficos de biomecánica, subtítulos editables y línea de tiempo multipista.',
+    accentColor: 'amber',
     featured: true,
   },
   {

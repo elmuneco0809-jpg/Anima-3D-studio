@@ -19,6 +19,7 @@ export type StudioWorkspaceId =
   | 'algoAprendiendo'
   | 'ultimoTren'
   | 'saltoMirador'
+  | 'archivoSilla'
   | 'filmoteca'
   | 'audioStudio'
   | 'voiceStudio'
@@ -31,6 +32,7 @@ export const STUDIO_WORKSPACE_IDS: readonly StudioWorkspaceId[] = [
   'algoAprendiendo',
   'ultimoTren',
   'saltoMirador',
+  'archivoSilla',
   'filmoteca',
   'audioStudio',
   'voiceStudio',
@@ -49,6 +51,7 @@ export const WORKSPACE_HOME_AREA: Readonly<Record<StudioWorkspaceId, StudioAreaI
   algoAprendiendo: 'estudio',
   ultimoTren: 'estudio',
   saltoMirador: 'estudio',
+  archivoSilla: 'estudio',
 };
 
 /**
@@ -71,6 +74,7 @@ export const EXPORTING_WORKSPACES: ReadonlySet<StudioWorkspaceId> = new Set<Stud
   'algoAprendiendo',
   'ultimoTren',
   'saltoMirador',
+  'archivoSilla',
 ]);
 
 export const WORKSPACE_LABEL: Readonly<Record<StudioWorkspaceId, string>> = {
@@ -80,6 +84,7 @@ export const WORKSPACE_LABEL: Readonly<Record<StudioWorkspaceId, string>> = {
   algoAprendiendo: '«Algo está aprendiendo a ser humano»',
   ultimoTren: '«Último Tren a las 00:04»',
   saltoMirador: '«Salto en el Mirador»',
+  archivoSilla: '«¿Sabías que puedes sentarte en una silla?» (Archivo Insólito 04/07)',
   filmoteca: 'Filmoteca',
   audioStudio: 'Audio Studio',
   voiceStudio: 'Voice Studio',
@@ -161,6 +166,7 @@ export function setWorkspaceActive(
 export function workspaceStateFromFlags(flags: Partial<Record<StudioWorkspaceId, boolean>>): WorkspaceControllerState {
   const order: StudioWorkspaceId[] = [
     'filmoteca',
+    'archivoSilla',
     'saltoMirador',
     'ultimoTren',
     'algoAprendiendo',

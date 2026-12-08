@@ -94,6 +94,18 @@ export const PRODUCTION_DESCRIPTORS = {
     filePrefix: 'carrera_en_la_banqueta',
     requiresAudio: true,
   },
+  silla_archivo_insolito: {
+    id: 'silla_archivo_insolito',
+    workspaceId: 'archivoSilla',
+    title: '¿Sabías que puedes sentarte en una puta silla?',
+    revisionLabel: 'Archivo Insólito 04/07',
+    engineBadge: 'Cinematic Timeline 1.0 · Music Engine 2.0 · Seat Interaction',
+    setId: 'laboratorio_archivo_insolito',
+    setLabel: 'Archivo Insólito · Laboratorio de Objetos Cotidianos',
+    cast: [DANIEL, { actorId: 'cientifica', name: 'Dra. Ríos', voiceProfileId: 'sin_voz' }, { actorId: 'cientifico', name: 'Dr. Ibarra', voiceProfileId: 'sin_voz' }],
+    filePrefix: 'archivo_insolito_0407_sentarte_en_una_silla',
+    requiresAudio: true,
+  },
 } as const satisfies Record<string, ProductionDescriptor>;
 
 export type Frecuencia404VariantId = keyof typeof PRODUCTION_DESCRIPTORS;

@@ -215,7 +215,7 @@ function solveLeg(rig: SeatRig, side: 'L' | 'R', ankleTarget: THREE.Vector3, pel
 }
 
 /** Brazo a un objetivo de muñeca (espacio de la raíz) por descenso coordenado; `elbowHint` evita codos imposibles. */
-function solveArm(rig: SeatRig, side: 'L' | 'R', wrist: THREE.Vector3, elbowHint: THREE.Vector3, init?: [JointRot, JointRot], elbowW = 0.12): [JointRot, JointRot] {
+export function solveArm(rig: SeatRig, side: 'L' | 'R', wrist: THREE.Vector3, elbowHint: THREE.Vector3, init?: [JointRot, JointRot], elbowW = 0.12): [JointRot, JointRot] {
   const J = rig.joints;
   const sh = J[`shoulder${side}`];
   const el = J[`elbow${side}`];
@@ -475,6 +475,12 @@ export interface SitPlan {
     /** Igual al levantarse (fracción de la subida desde sentado): el CM llega sobre los pies al despegar. */
     comSupportedUntilRise: number;
     trunkLeanMaxRad: number;
+    /**
+     * Parámetro de la trayectoria de bajada (0–1) del PRIMER contacto del cuerpo (muslos/glúteos, desde arriba y
+     * dentro de la huella) con el asiento. Informativo: el peso termina de transferirse al final de la bajada
+     * (`sitTimes().tSeat`). Ver `sitContactTimes`.
+     */
+    touchPathS: number;
   };
 }
 
@@ -877,6 +883,43 @@ function planSitInner(rig: SeatRig, spec: FurnitureSpec, opts: SitPlanOptions, m
   };
   const d = buildPath(false);
   const r = buildPath(true);
+  // primer contacto REAL glúteos/muslos-asiento: vértices que bajan sobre la superficie DESDE ARRIBA, dentro de
+  // la huella del asiento (no solo altura: un niño ya está a la altura del asiento cuando aún no está encima; y el
+  // roce de las pantorrillas con el borde frontal al recular no es sentarse)
+  let touchPathS = 1;
+  {
+    const st = saveRig(rig);
+    const seatTopY = seat.pos[1];
+    const x0 = seat.pos[0] - seat.width / 2 + 0.02;
+    const x1 = seat.pos[0] + seat.width / 2 - 0.02;
+    const z0 = seat.pos[2] - seat.depth / 2 + 0.02;
+    const z1 = seat.pos[2] + seat.depth / 2 - 0.04;
+    const topDepth = (v: Float32Array) => {
+      let m = 0;
+      for (let k = 0; k < v.length; k += 3) {
+        const y = v[k + 1]!;
+        if (y >= seatTopY || y < seatTopY - 0.06) continue;
+        const x = v[k]!;
+        const z = v[k + 2]!;
+        if (x > x0 && x < x1 && z > z0 && z < z1) m = Math.max(m, seatTopY - y);
+      }
+      return m;
+    };
+    let prevY = Infinity;
+    for (let i = 0; i < d.path.length; i++) {
+      const q = d.path[i]!;
+      applyBodyPose(rig, { pelvisPos: [q.pelvisPos[0], q.pelvisPos[1], q.pelvisPos[2] + rootZ], joints: q.joints });
+      const depth = topDepth(collectBodyVertices(rig));
+      if (depth > 0.0005) {
+        const dy = prevY - q.pelvisPos[1];
+        const f = i > 0 && Number.isFinite(dy) && dy > 1e-4 ? Math.max(0, 1 - depth / dy) : 0;
+        touchPathS = clamp((Math.max(0, i - 1) + f) / (d.path.length - 1), 0.05, 1);
+        break;
+      }
+      prevY = q.pelvisPos[1];
+    }
+    restoreRig(rig, st);
+  }
 
   // Acomodo: pies adelante (pequeño paso con despegue), espalda al respaldo, manos apoyadas
   const settle: BodyPose[] = [];
@@ -1019,6 +1062,7 @@ function planSitInner(rig: SeatRig, spec: FurnitureSpec, opts: SitPlanOptions, m
       comSupportedUntil: d.comOk,
       comSupportedUntilRise: r.comOk,
       trunkLeanMaxRad: leanMaxSeen,
+      touchPathS,
     },
   };
 }
@@ -1106,6 +1150,13 @@ export function sitTimes(tl: SitTimeline) {
   const tGathered = stand !== undefined ? stand + (tl.gatherSec ?? 0.5) : undefined;
   const tUp = tGathered !== undefined ? tGathered + (tl.riseSec ?? 1.35) : undefined;
   return { t0, tTurn, tPrep, tSeat, tSettled, stand, tGathered, tUp };
+}
+
+/** Instantes de contacto medidos: primer roce con el asiento y peso transferido (fin de la bajada). */
+export function sitContactTimes(plan: SitPlan, tl: SitTimeline): { firstTouchSec: number; weightOnSeatSec: number } {
+  const T = sitTimes(tl);
+  const u = Math.max(0, Math.min(1, (plan.metrics.touchPathS - 0.03) / 0.97));
+  return { firstTouchSec: T.tPrep + u * (T.tSeat - T.tPrep), weightOnSeatSec: T.tPrep + 0.985 * (T.tSeat - T.tPrep) };
 }
 
 /**
