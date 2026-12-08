@@ -158,7 +158,7 @@ test('dirección: sigue la narración — silla, felicidades, se levanta, la sil
     assert.ok(x.camera, `hay cámara en ${t}`);
     for (const a of SILLA_ACTORS) for (const r of Object.values(x.actors[a].pose.joints)) assert.ok(r!.every(Number.isFinite), `${a} ${t}`);
   }
-  const late = evaluateSillaFrame(project, plan, 33);
+  const late = evaluateSillaFrame(project, plan, 34);
   assert.deepEqual(late.actors.cientifica.rootPos, SILLA_SCIENTISTS_PRESA.cientifica.pos);
   assert.deepEqual(late.actors.daniel.rootPos, SILLA_DANIEL_PRESA.pos);
   assert.ok(late.props.hardHat && late.props.hammer, 'casco y martillo en la presa');

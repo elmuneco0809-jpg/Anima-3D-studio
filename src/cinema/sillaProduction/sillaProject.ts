@@ -267,8 +267,8 @@ export const SILLA_SCIENTISTS_OBRA = {
 };
 export const SILLA_SCIENTISTS_PRESA = {
   fromSec: 30.95,
-  cientifica: { pos: [-0.62, 0, -1.28] as V3, yaw: 0.54 },
-  cientifico: { pos: [1.28, 0, -1.38] as V3, yaw: -0.55 },
+  cientifica: { pos: [0.08, 0, -1.15] as V3, yaw: 0.2 },
+  cientifico: { pos: [1.02, 0, -1.18] as V3, yaw: -0.2 },
 };
 /** Daniel durante la obra (presa → brazo → millones): de pie en la tarima, mirando hacia la silla nueva y la presa. */
 export const SILLA_DANIEL_OBRA = { pos: [0.55, SILLA_STAGE_Y, -0.25] as V3, yaw: -Math.PI / 2 };
@@ -351,10 +351,11 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
     add<MarkPayload>('bloqueo', `${actor} · ${label}`, s, e - s, { kind: 'marca', actor, pos: m.pos, yaw: m.yaw });
   B('cientifica', 0, 17.7, SILLA_SCIENTISTS.cientifica, 'junto a la tarima');
   B('cientifico', 0, 17.7, SILLA_SCIENTISTS.cientifico, 'junto a la tarima');
-  B('cientifica', 17.7, 30.95, SILLA_SCIENTISTS_OBRA.cientifica, 'mirando la obra');
-  B('cientifico', 17.7, 30.95, SILLA_SCIENTISTS_OBRA.cientifico, 'mirando la obra');
-  B('cientifica', 30.95, END, SILLA_SCIENTISTS_PRESA.cientifica, 'frente a la presa');
-  B('cientifico', 30.95, END, SILLA_SCIENTISTS_PRESA.cientifico, 'frente a la presa');
+  // en J1 siguen donde estaban (fuera del eje de cámara); tras el corte a J2 aparecen frente a la presa
+  B('cientifica', 17.7, 33.2, SILLA_SCIENTISTS_OBRA.cientifica, 'mirando la obra');
+  B('cientifico', 17.7, 33.2, SILLA_SCIENTISTS_OBRA.cientifico, 'mirando la obra');
+  B('cientifica', 33.2, END, SILLA_SCIENTISTS_PRESA.cientifica, 'frente a la presa');
+  B('cientifico', 33.2, END, SILLA_SCIENTISTS_PRESA.cientifico, 'frente a la presa');
   B('daniel', 17.7, 27.62, SILLA_DANIEL_OBRA, 'mirando la obra');
   B('daniel', 30.95, END, SILLA_DANIEL_PRESA, 'construyendo la presa');
 
@@ -387,8 +388,9 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   G('cientifico', 'sorpresa', 24.8, 1.6);
   G('daniel', 'confusion', 26.15, 1.4);
   G('daniel', 'martillar', SILLA_HAMMER.start, END - SILLA_HAMMER.start);
-  G('cientifica', 'palmada_frente', 31.7, 3.3);
-  G('cientifico', 'palmada_frente', 32.1, 3.4);
+  // palmadas dentro de J2 (el plano que los encuadra)
+  G('cientifica', 'palmada_frente', 33.3, 3.0);
+  G('cientifico', 'palmada_frente', 33.55, 2.75);
 
   // rostro (sin lip-sync: el narrador es externo)
   const F = (actor: MoodPayload['actor'], mood: HumanMoodId, s: number, d: number, lookAtCamera = false, intensity = 1) =>
@@ -423,28 +425,28 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   // cámaras 9:16 (mundo: silla en el origen mirando a +Z; Daniel empieza delante de ella, mirándola)
   const C = (shot: string, s: number, e: number, from: CameraKey, to: CameraKey, x: Partial<CameraShotPayload> = {}) =>
     add<CameraShotPayload>('camara', shot, s, e - s, { kind: 'camara', shot, from, to, ease: 'suave', ...x });
-  C('A1 · ¿Sabías que…? (Daniel a cámara, la silla delante)', 0, 3.06, cam([-0.9, 1.55, -1.75], [0, 1.05, 0.5], 40), cam([-0.7, 1.45, -1.45], [0, 1.1, 0.55], 36));
-  C('B1 · Localiza (busca a los lados)', 3.06, 5.0, cam([0.05, 0.95, -1.4], [0, 1.2, 0.7], 44), cam([0.05, 0.95, -1.25], [0, 1.2, 0.7], 42), { ease: 'lineal' });
+  C('A1 · ¿Sabías que…? (Daniel a cámara, la silla delante)', 0, 3.06, cam([-0.95, 1.6, -1.95], [0, 1.25, 0.6], 44), cam([-0.8, 1.55, -1.7], [0, 1.3, 0.6], 40));
+  C('B1 · Localiza (busca a los lados)', 3.06, 5.0, cam([0.35, 1.3, -1.95], [0, 1.3, 0.7], 46), cam([0.3, 1.3, -1.8], [0, 1.3, 0.7], 44), { ease: 'lineal' });
   C('B2 · ¡La pinche silla! (objetivo fijado)', 5.0, 6.06, cam([0.9, 2.2, -0.9], [0, 0.45, 0.05], 40), cam([0.6, 1.7, -0.6], [0, 0.45, 0.05], 34), { ease: 'salida', shake: 0.2 });
   C('C1 · Después… (paso-pivote)', 6.06, 6.96, cam([2.1, 1.35, 1.9], [0, 0.95, 0.4], 40), cam([1.9, 1.25, 1.75], [0, 0.9, 0.4], 38));
-  C('C2 · Flexiona las rodillas (perfil)', 6.96, 8.26, cam([3.0, 0.95, 0.55], [0, 0.8, 0.45], 38), cam([2.8, 0.9, 0.5], [0, 0.75, 0.4], 37), { ease: 'lineal' });
+  C('C2 · Flexiona las rodillas (perfil)', 6.96, 8.26, cam([3.2, 1.15, 0.55], [0, 1.05, 0.45], 41), cam([3.0, 1.1, 0.5], [0, 1.0, 0.4], 40), { ease: 'lineal' });
   C('C3 · Deposita cuidadosamente (asiento en primer término)', 8.26, 10.0, cam([0.9, 0.42, -0.5], [0, 0.62, 0.25], 40), cam([0.8, 0.4, -0.45], [0, 0.55, 0.25], 38), { ease: 'lineal' });
   C('C4 · …el culo sobre ella', 10.0, SILLA_CONTACT_SEC, cam([1.25, 0.08, 0.2], [0, -0.04, 0], 36), cam([1.1, 0.06, 0.18], [0, -0.05, 0], 34), { follow: 'daniel_pelvis', ease: 'lineal' });
-  C('D1 · ¡Contacto! ¡Felicidades! (general frontal)', SILLA_CONTACT_SEC, 12.6, cam([0, 1.15, 2.6], [0, 0.75, 0.1], 40), cam([0, 1.1, 2.4], [0, 0.75, 0.1], 39), { shake: 0.5, ease: 'salida' });
+  C('D1 · ¡Contacto! ¡Felicidades! (general frontal)', SILLA_CONTACT_SEC, 12.6, cam([0, 1.25, 2.7], [0, 0.9, 0.1], 42), cam([0, 1.2, 2.5], [0, 0.9, 0.1], 41), { shake: 0.5, ease: 'salida' });
   C('D2 · Acabas de sentarte (órbita con aplausos)', 12.6, 14.14, cam([1.9, 1.2, 1.9], [0, 0.85, 0], 42), cam([1.9, 1.2, 1.9], [0, 0.85, 0], 42), { orbitRad: -0.45, ease: 'lineal' });
   C('E1 · Pero, ¿qué chingados pasa…? (se levanta)', 14.14, 16.4, cam([0.6, 1.25, 2.4], [0, 0.95, 0.2], 40), cam([0.5, 1.25, 2.2], [0, 1.0, 0.25], 38));
   C('E2 · …si no tienes una silla? ¡Puf!', 16.4, 17.7, cam([1.7, 1.8, 1.9], [0, 0.55, -0.1], 40), cam([1.55, 1.7, 1.75], [0, 0.55, -0.1], 38));
-  C('F1 · Una puta central hidroeléctrica (emerge)', 17.7, 19.3, cam([-0.3, 0.9, -0.55], [0, 0.55, -2.6], 44), cam([-0.25, 1.05, -0.7], [0, 0.6, -2.6], 42), { ease: 'lineal' });
-  C('F2 · Daniel: ¿una presa? (a cámara)', 19.3, 20.45, cam([-0.75, 1.5, -0.45], [0.55, 1.42, -0.25], 36), cam([-0.6, 1.48, -0.42], [0.55, 1.42, -0.25], 34));
-  C('G1 · Generar electricidad (turbina y línea)', 20.45, 21.85, cam([0.1, 0.6, -1.0], [-0.65, 0.3, -1.95], 40), cam([0.0, 0.55, -1.1], [-0.65, 0.3, -1.95], 38), { ease: 'lineal' });
+  C('F1 · Una puta central hidroeléctrica (emerge, 3/4 alto)', 17.7, 19.55, cam([-1.3, 2.3, 1.3], [-0.05, 0.45, -2.35], 44), cam([-1.15, 2.15, 1.0], [-0.05, 0.5, -2.35], 42), { ease: 'lineal' });
+  C('F2 · Daniel: ¿una presa? (a cámara)', 19.55, 20.45, cam([-0.95, 1.65, -0.5], [0.55, 1.6, -0.25], 40), cam([-0.85, 1.63, -0.48], [0.55, 1.6, -0.25], 38));
+  C('G1 · Generar electricidad (turbina y línea)', 20.45, 21.85, cam([0.6, 1.1, -0.6], [-0.6, 0.35, -1.7], 42), cam([0.5, 1.05, -0.7], [-0.6, 0.35, -1.7], 40), { ease: 'lineal' });
   C('G2 · Fabricar un brazo robótico', 21.85, 23.4, cam([0.2, 1.2, 0.5], [-0.85, 0.65, -0.85], 40), cam([0.15, 1.15, 0.42], [-0.85, 0.65, -0.85], 38), { ease: 'lineal' });
-  C('G3 · …que construya una (sobre el hombro de Daniel)', 23.4, 24.45, cam([1.35, 1.5, -0.1], [-0.74, 0.55, -0.15], 38), cam([1.25, 1.45, -0.1], [-0.74, 0.55, -0.15], 36));
-  C('H1 · Millones de dólares (lluvia de billetes)', 24.45, 27.62, cam([0.3, 1.6, 3.1], [-0.2, 0.95, -0.4], 44), cam([0.2, 1.5, 2.7], [-0.2, 0.95, -0.4], 42), { ease: 'lineal' });
-  C('I1 · O puedes sentarte…', 27.62, 29.4, cam([0.3, 1.2, 2.2], [0, 0.95, 0.3], 38), cam([0.25, 1.1, 2.0], [0, 0.85, 0.25], 36));
-  C('I2 · …en el pinche suelo (junto a la silla nueva)', 29.4, 30.95, cam([0.55, 0.5, 1.9], [-0.3, 0.4, 0.0], 40), cam([0.5, 0.48, 1.8], [-0.3, 0.38, 0.0], 39), { ease: 'lineal' });
-  C('J1 · Pero seguramente ya empezaste a construir la presa', 30.95, 33.2, cam([1.75, 1.15, -1.85], [0.2, 1.0, -2.0], 40), cam([1.6, 1.12, -1.85], [0.2, 1.0, -2.0], 38), { ease: 'lineal' });
-  C('J2 · Los científicos: palmada en la frente', 33.2, 34.6, cam([0.3, 1.45, 0.2], [0.2, 1.1, -1.6], 42), cam([0.28, 1.42, 0.05], [0.2, 1.1, -1.6], 40));
-  C('J3 · …por andar haciendo mamadas (final)', 34.6, END, cam([0.9, 2.2, 1.2], [0.1, 0.8, -1.9], 44), cam([0.8, 2.05, 0.95], [0.1, 0.8, -1.9], 42));
+  C('G3 · …que construya una (silla nueva y brazo)', 23.4, 24.45, cam([-0.1, 1.2, 1.75], [-0.72, 0.5, -0.2], 40), cam([-0.15, 1.15, 1.6], [-0.72, 0.5, -0.2], 39));
+  C('H1 · Millones de dólares (lluvia de billetes)', 24.45, 27.7, cam([-0.1, 1.7, 3.4], [-0.1, 0.95, -0.3], 46), cam([-0.1, 1.6, 3.0], [-0.1, 0.95, -0.3], 44), { ease: 'lineal' });
+  C('I1 · O puedes sentarte…', 27.7, 29.4, cam([0.35, 1.4, 3.1], [0, 1.1, 0.4], 44), cam([0.3, 1.3, 2.8], [0, 1.0, 0.4], 42));
+  C('I2 · …en el pinche suelo (junto a la silla nueva)', 29.4, 30.95, cam([0.6, 0.65, 2.0], [-0.2, 0.5, 0.2], 40), cam([0.55, 0.62, 1.9], [-0.2, 0.48, 0.2], 39), { ease: 'lineal' });
+  C('J1 · Pero seguramente ya empezaste a construir la presa', 30.95, 33.2, cam([2.3, 1.55, 0.1], [0.4, 0.95, -1.9], 46), cam([2.15, 1.5, -0.05], [0.4, 0.95, -1.9], 45), { ease: 'lineal' });
+  C('J2 · Los científicos: palmada en la frente', 33.2, 34.6, cam([0.55, 1.45, 1.9], [0.55, 1.15, -1.35], 46), cam([0.55, 1.43, 1.7], [0.55, 1.15, -1.35], 45));
+  C('J3 · …por andar haciendo mamadas (final)', 34.6, END, cam([1.2, 1.9, 0.6], [0.35, 0.95, -1.7], 44), cam([1.05, 1.8, 0.35], [0.35, 0.95, -1.7], 42));
 
   // gráficos
   const GR = (type: SillaGraphicType, s: number, d: number, title?: string, subtitle?: string, extra: Partial<GraphicPayload> = {}) =>
@@ -454,11 +456,11 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   GR('articulaciones', 6.92, 1.34, 'Flexiona las rodillas', 'cadera · rodilla · tobillo');
   GR('camara_lenta', 8.26, 2.7, 'CUIDADOSAMENTE');
   GR('distancia_asiento', 8.6, 2.36, 'Distancia culo–asiento');
-  GR('contacto', SILLA_CONTACT_SEC, 0.9, 'CONTACTO CONFIRMADO');
+  GR('contacto', SILLA_CONTACT_SEC, 11.42 - SILLA_CONTACT_SEC, 'CONTACTO CONFIRMADO');
   GR('felicidades', 11.42, 1.45, '¡FELICIDADES!', 'cabrón');
   GR('logro', 12.85, 1.3, 'LOGRO DESBLOQUEADO', 'Sentarse · nivel 1');
   GR('pregunta', SILLA_VANISH_SEC, 17.7 - SILLA_VANISH_SEC, '¿SIN SILLA?');
-  GR('etiqueta', 18.95, 1.5, 'CENTRAL HIDROELÉCTRICA', 'escala 1:200', { anchor: [0.4, 1.12, -2.35] });
+  GR('etiqueta', 18.75, 0.8, 'CENTRAL HIDROELÉCTRICA', 'escala 1:200', { anchor: [0.4, 1.12, -2.35] });
   GR('etiqueta', 20.95, 0.9, 'ELECTRICIDAD', '⚡ 2,4 MW', { anchor: [-0.47, 0.5, -1.7] });
   GR('etiqueta', 22.35, 1.05, 'BRAZO ROBÓTICO', 'modelo «Hazlo tú»', { anchor: [-0.85, 1.05, -0.85] });
   GR('etiqueta', 23.45, 1.0, 'SILLA N.º 2', 'hecha por el robot', { anchor: [-0.74, 0.62, -0.06] });

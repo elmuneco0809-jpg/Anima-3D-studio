@@ -115,9 +115,11 @@ export function planGestureKeyPoses(rig: SeatRig, base: BodyPose, opts: GestureP
   const visorR = ik('R', brow, v(-0.34, chest.y + 0.08, chest.z + 0.12), 0.35);
   const restL = opts.seated ? {} : ik('L', pelvis.clone().add(v(hipW + 0.08, 0.1, 0.0)), v(hipW + 0.34, chest.y - 0.12, pelvis.z - 0.08), 0.4);
 
-  // palmada en la frente: la palma derecha cubre la frente; cabeza vencida hacia la mano
-  const forehead = head.clone().add(v(-0.01, hh * 0.24, hh * 0.5));
-  const palmR = ik('R', forehead, v(-0.3, chest.y - 0.02, chest.z + 0.2), 0.35);
+  // palmada en la frente: la palma derecha cubre la frente; cabeza vencida hacia la mano. El IK coloca la MUÑECA:
+  // va delante de la cara a la altura de la nariz para que la palma (que sigue al antebrazo hacia arriba) caiga
+  // sobre la frente; la cabeza, al vencerse ~0,36 rad, se apoya en ella.
+  const palmWrist = head.clone().add(v(-0.02, -hh * 0.2, hh * 1.3));
+  const palmR = ik('R', palmWrist, v(-0.3, chest.y - 0.06, chest.z + 0.2), 0.35);
 
   // martillar: arriba (detrás de la oreja) ↔ golpe al frente a la altura de la cintura; la izquierda sujeta la pieza
   const hamUp = ik('R', shR.clone().add(v(-0.1, 0.12, 0.06)), shR.clone().add(v(-0.26, -0.06, -0.12)), 0.3);

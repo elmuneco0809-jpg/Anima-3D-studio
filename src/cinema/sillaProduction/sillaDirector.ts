@@ -246,8 +246,8 @@ export function evaluateSillaProps(project: CinematicTimelineProject, t: number)
   const poof = vanish.l >= 0 && vanish.l < 0.75 ? vanish.l / 0.75 : 0;
   const conf = local('confeti');
   const presa = local('presa');
-  const rise = presa.l < 0 ? 0 : clamp01(presa.l / 1.7);
-  const flow = presa.l < 0 ? 0 : smooth((presa.l - 1.3) / 0.8);
+  const rise = presa.l < 0 ? 0 : clamp01(presa.l / 1.2);
+  const flow = presa.l < 0 ? 0 : smooth((presa.l - 1.1) / 0.6);
   const el = local('electricidad');
   const power = el.l < 0 ? 0 : smooth(el.l / 0.5);
   // turbina: rampa lineal de velocidad (0 → 9 rad/s en 0,8 s) integrada analíticamente

@@ -439,7 +439,7 @@ export function drawSillaOverlays(ctx: CanvasRenderingContext2D, frame: SillaFra
           stamp(ctx, S, w / 2, h * 0.22, gp.title ?? '', gp.subtitle, local, '#facc15');
         } else if (gp.type === 'logro') {
           const slide = (1 - smooth(local / 0.35)) * 260 * S;
-          const y = h * 0.14 - slide;
+          const y = h * 0.17 - slide;
           ctx.fillStyle = 'rgba(10,14,26,0.86)';
           pill(ctx, w * 0.1, y, w * 0.8, 120 * S, 60 * S);
           ctx.fill();
@@ -486,7 +486,8 @@ export function drawSillaOverlays(ctx: CanvasRenderingContext2D, frame: SillaFra
       }
       case 'etiqueta': {
         const q = gp.anchor ? P(gp.anchor) : null;
-        if (q?.ok) {
+        // solo si el punto está en cuadro (un rótulo que apunta fuera de plano confunde)
+        if (q?.ok && q.x > w * 0.04 && q.x < w * 0.96 && q.y > h * 0.06 && q.y < h * 0.94) {
           const pulse = 0.5 + 0.5 * Math.sin(local * 8);
           ctx.fillStyle = CYAN;
           ctx.beginPath();

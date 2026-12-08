@@ -344,7 +344,7 @@ export function buildPowerCable(points: V3p[], o: { pulses?: number; speed?: num
   const pulses = Array.from({ length: n }, () => {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(b.G(new THREE.SphereGeometry(0.022, 10, 8)), coreMat));
-    g.add(new THREE.Mesh(b.G(new THREE.SphereGeometry(0.06, 10, 8)), haloMat));
+    g.add(new THREE.Mesh(b.G(new THREE.SphereGeometry(0.042, 10, 8)), haloMat));
     root.add(g);
     return g;
   });
@@ -535,14 +535,14 @@ export interface BurstState {
 }
 
 /** Confeti: ráfaga desde emisores, caída lenta con aleteo y giro, se queda en el suelo (altura `floorY(x,z)`). */
-export function buildConfetti(o: { emitters: V3p[]; count?: number; colors?: string[]; floorY?: (x: number, z: number) => number }): PropHandle<BurstState> {
+export function buildConfetti(o: { emitters: V3p[]; count?: number; colors?: string[]; floorY?: (x: number, z: number) => number; /** Escala de los papelitos (1 = 4 × 2,4 cm). */ size?: number }): PropHandle<BurstState> {
   const b = bag();
   const root = new THREE.Group();
   root.name = 'Confetti';
   const n = o.count ?? 180;
   const colors = o.colors ?? ['#facc15', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#a78bfa', '#f8fafc'];
   const mat = b.M(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true }));
-  const mesh = new THREE.InstancedMesh(b.G(new THREE.PlaneGeometry(0.04, 0.024)), mat, n);
+  const mesh = new THREE.InstancedMesh(b.G(new THREE.PlaneGeometry(0.04 * (o.size ?? 1), 0.024 * (o.size ?? 1))), mat, n);
   const col = new THREE.Color();
   for (let i = 0; i < n; i++) mesh.setColorAt(i, col.set(colors[i % colors.length]!));
   mesh.frustumCulled = false;

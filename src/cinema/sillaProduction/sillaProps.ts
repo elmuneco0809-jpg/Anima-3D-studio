@@ -10,7 +10,7 @@ import type { StylizedHumanRig } from '../../humanStudio/StylizedHumanBuilder';
 import type { CameraObstacle } from '../shared/cameraCollision';
 import { buildConfetti, buildHammer, buildHardHat, buildHydroDam, buildMoneyRain, buildPoof, buildPowerCable, buildRoboticArm } from '../shared/storyProps';
 import { SILLA_NEW_CHAIR_PARTS, type SillaPropsState } from './sillaDirector';
-import { SILLA_ARM, SILLA_CABLE, SILLA_DAM, SILLA_NEW_CHAIR, SILLA_PLACEMENT, SILLA_SCIENTISTS, SILLA_STAGE_Y, type V3 } from './sillaProject';
+import { SILLA_ARM, SILLA_CABLE, SILLA_DAM, SILLA_NEW_CHAIR, SILLA_PLACEMENT, SILLA_STAGE_Y, type V3 } from './sillaProject';
 
 /** Altura del piso: la tarima (r ≤ 1,42 m) o el suelo del laboratorio. */
 export const sillaFloorY = (x: number, z: number) => (Math.hypot(x, z) < 1.4 ? SILLA_STAGE_Y : 0);
@@ -47,12 +47,14 @@ export function buildSillaProps(opts: { shadows: boolean; chair: THREE.Object3D;
   poof.root.position.set(...SILLA_PLACEMENT.position);
   root.add(poof.root);
   const confetti = buildConfetti({
+    // dos cañones a los lados de Daniel sentado y uno cenital
     emitters: [
-      [SILLA_SCIENTISTS.cientifica.pos[0] + 0.25, 1.35, SILLA_SCIENTISTS.cientifica.pos[2] + 0.15],
-      [SILLA_SCIENTISTS.cientifico.pos[0] - 0.25, 1.35, SILLA_SCIENTISTS.cientifico.pos[2] + 0.15],
-      [0, 2.3, 0.4],
+      [-0.85, 0.35, 0.55],
+      [0.85, 0.35, 0.55],
+      [0, 2.4, 0.3],
     ],
-    count: 200,
+    count: 280,
+    size: 2,
     floorY: sillaFloorY,
   });
   root.add(confetti.root);
