@@ -1,0 +1,130 @@
+{
+  "generado": "2026-12-08T10:43:24.090Z",
+  "narracion": {
+    "archivo": "sentarte_en_una_puta_silla.mp3",
+    "duracionSec": 36.284,
+    "alterada": false
+  },
+  "musica": {
+    "estilo": "documental_cientifico",
+    "semilla": 404,
+    "duracionSec": 39.384,
+    "picoDb": -2.43,
+    "rmsDb": -21.32,
+    "sintesisMs": 8762
+  },
+  "mezcla": {
+    "duracionSec": 36.284,
+    "pico": 0.5278,
+    "picosPorPista": {
+      "narracion": 0.5226,
+      "musica": 0.0958,
+      "sfx": 0.2787,
+      "sfx_amb": 0.0295
+    },
+    "faltantes": []
+  },
+  "vozSobreFondoDb": {
+    "porFrase": [
+      {
+        "frase": 0,
+        "desde": 0.12,
+        "hasta": 2.7,
+        "db": 24.8
+      },
+      {
+        "frase": 1,
+        "desde": 3.26,
+        "hasta": 5.68,
+        "db": 22.7
+      },
+      {
+        "frase": 2,
+        "desde": 6.16,
+        "hasta": 6.74,
+        "db": 10.4
+      },
+      {
+        "frase": 3,
+        "desde": 6.94,
+        "hasta": 11.04,
+        "db": 19.2
+      },
+      {
+        "frase": 4,
+        "desde": 11.4,
+        "hasta": 14.12,
+        "db": 21.7
+      },
+      {
+        "frase": 5,
+        "desde": 14.42,
+        "hasta": 14.7,
+        "db": 26.2
+      },
+      {
+        "frase": 6,
+        "desde": 14.94,
+        "hasta": 17.26,
+        "db": 18.6
+      },
+      {
+        "frase": 7,
+        "desde": 17.74,
+        "hasta": 20.38,
+        "db": 20.2
+      },
+      {
+        "frase": 8,
+        "desde": 20.6,
+        "hasta": 24.32,
+        "db": 17.2
+      },
+      {
+        "frase": 9,
+        "desde": 24.72,
+        "hasta": 27.42,
+        "db": 16
+      },
+      {
+        "frase": 10,
+        "desde": 28.02,
+        "hasta": 28.4,
+        "db": 11.7
+      },
+      {
+        "frase": 11,
+        "desde": 28.58,
+        "hasta": 30.52,
+        "db": 17.8
+      },
+      {
+        "frase": 12,
+        "desde": 30.94,
+        "hasta": 31.46,
+        "db": 14.1
+      },
+      {
+        "frase": 13,
+        "desde": 31.66,
+        "hasta": 34.32,
+        "db": 24.5
+      },
+      {
+        "frase": 14,
+        "desde": 34.6,
+        "hasta": 36.04,
+        "db": 23.9
+      }
+    ],
+    "minima": 10.4,
+    "mediana": 19.2
+  },
+  "archivos": [
+    "ost_la_ciencia_de_sentarse_48k.wav",
+    "ost_la_ciencia_de_sentarse_partitura.json",
+    "efectos_solos_48k.wav",
+    "mezcla_completa_48k.wav",
+    "proyecto_archivo_insolito_0407.json"
+  ]
+}

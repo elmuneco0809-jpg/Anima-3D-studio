@@ -364,6 +364,8 @@ export const ArchivoSillaWorkspace: React.FC<ArchivoSillaWorkspaceProps> = ({ in
     </label>
   );
 
+  // exportar exige la mezcla COMPLETA (narración + música + efectos): la vista previa puede sonar antes sin música
+  const exportReady = engineReady && !!mix && !musicBusy && !!music && mix.missingSources.length === 0;
   return (
     <div className="flex h-full w-full flex-col overflow-y-auto bg-slate-950 text-slate-100" data-testid="archivo-silla-workspace">
       <header className="flex items-center gap-2 border-b border-slate-800 px-3 py-2">
@@ -559,8 +561,15 @@ export const ArchivoSillaWorkspace: React.FC<ArchivoSillaWorkspaceProps> = ({ in
                   <option value="1080p">1080×1920 · 30 fps</option>
                   <option value="720p">720×1280 · 30 fps (respaldo)</option>
                 </select>
-                <button className={`${btn} bg-amber-500 text-black border-amber-400`} disabled={!engineReady || !mix || exportingRef.current} onClick={handleExport} data-testid="archivo-silla-export">
-                  🎬 Exportar video (MP4 H.264 + AAC si el navegador lo permite)
+                <button
+                  className={`${btn} bg-amber-500 text-black border-amber-400`}
+                  disabled={!exportReady || exportingRef.current}
+                  onClick={handleExport}
+                  data-testid="archivo-silla-export"
+                  data-ready={exportReady ? 'true' : 'false'}
+                  title={exportReady ? undefined : 'Espera: la exportación necesita la narración, la música y todos los efectos en la mezcla'}
+                >
+                  {exportReady ? '🎬 Exportar video (MP4 H.264 + AAC si el navegador lo permite)' : musicBusy ? '♪ Componiendo la música… (exportar se habilita al terminar)' : '⏳ Preparando la mezcla…'}
                 </button>
               </div>
               {exportProgress && !exportResult && !exportError && (

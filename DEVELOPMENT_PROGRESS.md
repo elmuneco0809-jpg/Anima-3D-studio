@@ -1,18 +1,27 @@
 # DEVELOPMENT_PROGRESS — Pedro Unified Studio (vizualisador 3D)
 
 ## Estado actual (actualizar en cada etapa)
-- **SILLA 04/07 en curso (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?»):**
-  - HECHO y verificado (484/484, tsc OK): análisis de narración (`src/audio/narrationAnalysis.ts`, 15 frases medidas);
-    Music Engine 2.0 (`musicScore/musicStyleLibrary/musicComposer/musicScoreRenderer.ts`, commit 35c0700); biblioteca
-    de muebles (`src/humanStudio/furnitureLibrary.ts`: 9 muebles con medidas reales, SeatAnchor/BackrestAnchor/manos/
-    approach/exit, colisionadores con giro X/Y, silla de oficina regulable `withSeatHeight`); interacción
-    `src/humanStudio/humanSeatInteraction.ts` (`planSit` mide el cuerpo deformado real: caída de asiento, respaldo,
-    corvas, manos con grosor medido; trayectorias con pies plantados y CM de Winter sobre la base de apoyo; paso-pivote
-    sin deslizar; acomodo con pies adelante; cruzar piernas; levantarse con pies recogidos; `planChairPush`).
-  - Medido (sonda `scripts/.tmp/sitprobe.ts`, LOD 1): hombre/mujer/robusta/adolescente en silla de madera, plástico y
-    banco → 0 mm de penetración rígida, hundimiento ≤ 17.5 mm (tejido blando 15 mm admitido), pies sin deslizar,
-    CM sobre la base hasta 58–71 % de la bajada, subida 100 %. Pendientes en KNOWN_ISSUES (SILLA-01).
-  - SIGUIENTE: timeline editorial multipista + producción vertical 9:16 (Daniel), SFX, subtítulos, mezcla, export.
+- **SILLA 04/07 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — ~90 %:**
+  - HECHO y verificado (494/494, tsc OK, commit 9cad932): análisis de narración (15 frases medidas); Music Engine 2.0;
+    muebles + sentarse medido; **Cinematic Timeline 1.0** (`src/editor/cinematicTimeline.ts` modelo multipista:
+    recortar/dividir/mover/duplicar, marcadores, automatización, ducking por sidechain, deshacer/rehacer, guardar/
+    abrir; `CinematicTimelineEditor.tsx` editor React genérico); **gestos y ánimos compartidos**
+    (`src/humanStudio/humanGestureLibrary.ts`, IK sobre el cuerpo medido); **cámara** (`src/cinema/shared/
+    cameraCollision.ts`, solo penetración); **rótulos sin solapes** (`src/cinema/shared/overlayCallouts.ts`);
+    5 SFX nuevos (`soundEngine.ts`); producción `src/cinema/sillaProduction/` (proyecto, director, set, elenco, audio,
+    worker de música, overlays, renderer, workspace `archivoSilla`, `?production=silla_archivo_insolito`).
+  - Medido: voz sobre música+SFX mín. 10.4 dB / mediana 19.2 dB (narración real, 48 kHz); sentarse 0 mm de
+    penetración rígida, pies 0 mm de deslizamiento, respaldo apoyado, peso en el asiento a 27.78 s (pausa medida
+    27.42–28.02 s), reparto sentado asiento 81 % / pies 19 % (modelo de dos apoyos). Primer roce (muslos) medido con
+    `touchPathS`/`sitContactTimes` (la animación no cambia).
+  - Entregables de audio/proyecto: `scripts/sillaDeliverables.ts` → `docs/productions/silla_0407/` (OST WAV +
+    partitura JSON, efectos solos, mezcla, proyecto JSON, `mediciones_audio.json`).
+  - Corregido en esta etapa: encuadres de A–D (Daniel mira a −Z de pie → contraplanos desde detrás de la silla,
+    pared opuesta con pizarrón), rótulos encimados (C2), científicos fuera del plano final (marcas de la escena E,
+    cambio en el corte de 31.6 s), exportar antes de que exista la música («Faltan audios: musica_2» → el botón
+    exige la mezcla completa).
+  - SIGUIENTE: exportación real 1080×1920 (script `scratchpad/silla_export.cjs`), ffprobe, ZIP, informe, deploy.
+    Subtítulos: faltan la transcripción (ASR offline denegado por el clasificador; ver KNOWN_ISSUES SILLA-02).
 - **HBD 4.1 en curso (2026-12-07):** ver CLAUDE.md. Punto de recuperación: a5e0eed. Archivos: NUEVOS
   `humanMuscleRelief.ts` (relieve de extremidades + BodyDefinition), `humanFatDistribution.ts` (grasa regional por
   sexo/edad), `humanBodyBases.ts` (bases v3), `humanBodyPresets.ts` (presets por sexo/edad); MODIFICADOS

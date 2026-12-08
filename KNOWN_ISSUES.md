@@ -71,6 +71,18 @@ Estado: CONFIRMADO (verificado en código) · POR VERIFICAR · CORREGIDO (commit
   - Niño en silla de adulto: pies colgando (correcto) y 7–9 mm de roce de la mano con la pata delantera al bajar.
   - El muslo no se deforma: se admite un hundimiento de tejido blando de 15 mm en asientos (documentado en el código).
   - El CM sale de la base de apoyo en el último 30–40 % de la bajada (fase de descenso controlado; real en adultos).
+- **SILLA-02** 🟠 Subtítulos sin texto: el audio maestro no trae transcripción y el ASR offline (Whisper vía npm
+  `@skillninja/shortmovie-telop-model-*` + faster-whisper) fue DENEGADO por el clasificador de la sesión. La
+  maquinaria está hecha y probada (`applyTranscriptToSillaProject`: alinea a las 15 frases medidas, ≤ 60 caracteres,
+  `*palabra*` y palabras clave en amarillo, sin solapes); falta el texto. Se pega en el workspace («Transcripción»).
+- **SILLA-03** 🟡 Encuadres: D2 (el giro) se ve de espaldas al inicio del giro; D4 es un inserto lateral del glúteo
+  sobre el asiento (intencional, «distancia pelvis-asiento»). La cámara solo evita penetrar cuerpos/silla; las
+  oclusiones se resuelven en la composición de cada plano (no automáticamente).
+- **SILLA-04** ⚪ El primer roce con el asiento son los muslos (`sitContactTimes().firstTouchSec` ≈ 27.19 s); el golpe
+  sonoro está en la transferencia de peso (27.78 s). El rótulo «distancia pelvis-asiento» mide los glúteos (0.0 cm a
+  ≈ 27.47 s, después compresión del tejido).
+- **SILLA-05** ⚪ Los científicos cambian de marca en el corte de 31.6 s (técnica de continuidad entre planos; no
+  caminan en cuadro). No hay lip-sync del narrador (pedido explícito del usuario).
 
 ## Decisiones pendientes del usuario
 | ID | Tema |

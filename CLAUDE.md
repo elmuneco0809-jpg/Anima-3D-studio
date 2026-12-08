@@ -31,6 +31,16 @@ estado de DEVELOPMENT_PROGRESS.md, y hacer commit.
 - No eliminar cambios pendientes del usuario. No sobrescribir versiones funcionales sin punto de recuperación.
 
 ## Misión actual
+**ARCHIVO INSÓLITO 04/07 (dic-08, pedido del usuario):** short 9:16 «¿Sabías que puedes sentarte en una puta silla?»
+con el audio maestro `public/productions/silla/sentarte_en_una_puta_silla.mp3` (36.284 s, NUNCA se corta ni se
+acelera), música propia (Music Engine 2.0, 15 %), SFX propios, Daniel + científicos, biomecánica correcta, colisiones
+(muebles, pies, pelvis/espalda, manos, cámara), rostro (sin lip-sync del narrador), timeline ANIMA con todas las
+pistas (preview = export), subtítulos blanco+amarillo (falta transcripción), export 1080×1920 30 fps MP4 H.264+AAC
+(respaldo 720p), música aparte, proyecto editable, ZIP «vizualisador 3D», informe técnico. Código:
+`src/cinema/sillaProduction/`, `src/editor/`, `src/humanStudio/humanGestureLibrary.ts`, `src/cinema/shared/`.
+ASR offline (Whisper vía npm) DENEGADO por el clasificador: no reintentar sin permiso explícito del usuario.
+
+### Misión previa (HBD 4.1)
 **HUMAN BODY DIVERSITY 4.1 (dic 2026, pedido del usuario):** cuerpos low poly estilizados semirrealistas, variados y
 armónicos (NO hiperrealismo, NO globos, NO solo inflar abdomen/pecho, NO distinguir sexos solo por el busto).
 Entregables: sistema corporal mejorado; bases `male_body_base_v3`/`female_body_base_v3`; grasa por sexo/edad (H:
@@ -112,7 +122,7 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - TypeScript: `./node_modules/.bin/tsc --noEmit -p .` (~3 s)
 - Tests: `./node_modules/.bin/tsx --test $(find src assets -name "*.test.ts")`
 - Build: `./node_modules/.bin/vite build` · GitHub Pages: `./node_modules/.bin/vite build --base ./`
-- Línea base: 484/484 tests OK (dic-08, Music Engine 2.0 + muebles + sentarse medido), tsc OK.
+- Línea base: 494/494 tests OK (dic-08, producción Archivo Insólito 04/07), tsc OK.
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git

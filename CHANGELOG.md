@@ -3,6 +3,21 @@
 Formato: versión/misión · fecha · mejoras · correcciones · cambios de arquitectura. Lo más reciente arriba.
 Historial detallado de etapas anteriores: DEVELOPMENT_PROGRESS.md (sección «Historial») y `docs/`.
 
+## [SILLA 04/07] Archivo Insólito — «¿Sabías que puedes sentarte en una puta silla?» · 2026-12-08
+- **Cinematic Timeline 1.0** (`src/editor/`): una línea de tiempo con todas las pistas (narración, música, efectos,
+  escenas, acción, gestos, rostro, cámara, gráficos, subtítulos, transiciones); recortar, dividir, mover, duplicar,
+  marcadores, imán, automatización de volumen, ducking por sidechain, deshacer/rehacer, guardar/abrir JSON. La mezcla
+  de la vista previa es la misma de la exportación.
+- **Music Engine 2.0** integrado: estilo/semilla/recomponer en un Web Worker, WAV y partitura descargables.
+- **Gestos y ánimos reutilizables** (`humanGestureLibrary.ts`): observar, señalar, sorpresa, celebrar, confusión,
+  orgullo, aplaudir; 7 estados de ánimo con parpadeo natural y miradas a cámara.
+- **Cámara sin penetración** y **rótulos sin solapes** (sistemas compartidos en `src/cinema/shared/`).
+- **Sentarse**: métrica de primer contacto real (`touchPathS`, `sitContactTimes`).
+- **SFX nuevos**: crujido de madera, contacto de asiento, escáner, sello, aplauso pequeño.
+- **Producción 9:16** con set de laboratorio, Daniel + Dra. Ríos + Dr. Ibarra, 20 planos, gráficos biomecánicos
+  (articulaciones, centro de masa, trayectoria, músculos, reparto de fuerzas), exportación desde el gestor universal.
+- Corrección: la exportación exige la mezcla completa (antes podía intentar exportar sin la música).
+
 ## [HBD 4.1 — en curso] Human Body Diversity 4.1 · 2026-12-07
 - **Rostros variados + barba real (dic-08):** generador con un tipo por rasgo y variación amplia (distancia media
   0.107 → 0.399), cráneos con índice cefálico real (dolico 70 · meso 78 · braqui 84), orejas con medidas reales,
