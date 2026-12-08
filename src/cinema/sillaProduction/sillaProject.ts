@@ -434,7 +434,7 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   C('C4 · …el culo sobre ella', 10.0, SILLA_CONTACT_SEC, cam([1.25, 0.08, 0.2], [0, -0.04, 0], 36), cam([1.1, 0.06, 0.18], [0, -0.05, 0], 34), { follow: 'daniel_pelvis', ease: 'lineal' });
   C('D1 · ¡Contacto! ¡Felicidades! (general frontal)', SILLA_CONTACT_SEC, 12.6, cam([0, 1.25, 2.7], [0, 0.9, 0.1], 42), cam([0, 1.2, 2.5], [0, 0.9, 0.1], 41), { shake: 0.5, ease: 'salida' });
   C('D2 · Acabas de sentarte (órbita con aplausos)', 12.6, 14.14, cam([1.9, 1.2, 1.9], [0, 0.85, 0], 42), cam([1.9, 1.2, 1.9], [0, 0.85, 0], 42), { orbitRad: -0.45, ease: 'lineal' });
-  C('E1 · Pero, ¿qué chingados pasa…? (se levanta)', 14.14, 16.4, cam([0.6, 1.25, 2.4], [0, 0.95, 0.2], 40), cam([0.5, 1.25, 2.2], [0, 1.0, 0.25], 38));
+  C('E1 · Pero, ¿qué chingados pasa…? (se levanta)', 14.14, 16.4, cam([0.7, 1.45, 3.2], [0, 1.05, 0.3], 42), cam([0.6, 1.4, 3.0], [0, 1.05, 0.35], 41));
   C('E2 · …si no tienes una silla? ¡Puf!', 16.4, 17.7, cam([1.7, 1.8, 1.9], [0, 0.55, -0.1], 40), cam([1.55, 1.7, 1.75], [0, 0.55, -0.1], 38));
   C('F1 · Una puta central hidroeléctrica (emerge, 3/4 alto)', 17.7, 19.55, cam([-1.3, 2.3, 1.3], [-0.05, 0.45, -2.35], 44), cam([-1.15, 2.15, 1.0], [-0.05, 0.5, -2.35], 42), { ease: 'lineal' });
   C('F2 · Daniel: ¿una presa? (a cámara)', 19.55, 20.45, cam([-0.95, 1.65, -0.5], [0.55, 1.6, -0.25], 40), cam([-0.85, 1.63, -0.48], [0.55, 1.6, -0.25], 38));
@@ -443,10 +443,10 @@ export function createSillaProject(opts: { musicDurationSec?: number } = {}): Ci
   C('G3 · …que construya una (silla nueva y brazo)', 23.4, 24.45, cam([-0.1, 1.2, 1.75], [-0.72, 0.5, -0.2], 40), cam([-0.15, 1.15, 1.6], [-0.72, 0.5, -0.2], 39));
   C('H1 · Millones de dólares (lluvia de billetes)', 24.45, 27.7, cam([-0.1, 1.7, 3.4], [-0.1, 0.95, -0.3], 46), cam([-0.1, 1.6, 3.0], [-0.1, 0.95, -0.3], 44), { ease: 'lineal' });
   C('I1 · O puedes sentarte…', 27.7, 29.4, cam([0.35, 1.4, 3.1], [0, 1.1, 0.4], 44), cam([0.3, 1.3, 2.8], [0, 1.0, 0.4], 42));
-  C('I2 · …en el pinche suelo (junto a la silla nueva)', 29.4, 30.95, cam([0.6, 0.65, 2.0], [-0.2, 0.5, 0.2], 40), cam([0.55, 0.62, 1.9], [-0.2, 0.48, 0.2], 39), { ease: 'lineal' });
+  C('I2 · …en el pinche suelo (junto a la silla nueva)', 29.4, 30.95, cam([0.6, 0.9, 2.6], [-0.3, 0.55, 0.25], 42), cam([0.55, 0.85, 2.4], [-0.3, 0.55, 0.25], 41), { ease: 'lineal' });
   C('J1 · Pero seguramente ya empezaste a construir la presa', 30.95, 33.2, cam([2.3, 1.55, 0.1], [0.4, 0.95, -1.9], 46), cam([2.15, 1.5, -0.05], [0.4, 0.95, -1.9], 45), { ease: 'lineal' });
   C('J2 · Los científicos: palmada en la frente', 33.2, 34.6, cam([0.55, 1.45, 1.9], [0.55, 1.15, -1.35], 46), cam([0.55, 1.43, 1.7], [0.55, 1.15, -1.35], 45));
-  C('J3 · …por andar haciendo mamadas (final)', 34.6, END, cam([1.2, 1.9, 0.6], [0.35, 0.95, -1.7], 44), cam([1.05, 1.8, 0.35], [0.35, 0.95, -1.7], 42));
+  C('J3 · …por andar haciendo mamadas (final, se abre)', 34.6, END, cam([0.55, 1.6, 2.2], [0.55, 1.1, -1.5], 46), cam([0.55, 2.0, 2.8], [0.55, 0.95, -1.6], 48));
 
   // gráficos
   const GR = (type: SillaGraphicType, s: number, d: number, title?: string, subtitle?: string, extra: Partial<GraphicPayload> = {}) =>

@@ -14,7 +14,8 @@
   - Revisión de cuadros (3 rondas): cortes de cabeza (A1, C2, D1, F2, I1), presa ilegible (F1 → 3/4 alto, emerge en
     1.2 s), confeti invisible (×2 y cañones junto a Daniel), rótulos fuera de cuadro, palmada en la frente (IK de
     muñeca), científicos tapando J1 (marcas al corte de 33.2 s), todo corregido.
-  - Falta: exportación real v2 → MP4, hoja de cuadros, deploy gh-pages, ZIP.
+  - Exportación real v2 hecha (761 s, 1089/1089, MP4 29.75 MB, audio corr. 0.9986). E1/I2/J3 corregidos DESPUÉS en el
+    código (el MP4 del ZIP es previo; re-exportar). Falta: deploy gh-pages, re-exportar.
 - **SILLA 04/07 v1 (2026-12-08, misión del usuario «¿Sabías que puedes sentarte en una puta silla?») — histórico:**
   - HECHO y verificado (494/494, tsc OK, commit 9cad932): análisis de narración (15 frases medidas); Music Engine 2.0;
     muebles + sentarse medido; **Cinematic Timeline 1.0** (`src/editor/cinematicTimeline.ts` modelo multipista:

@@ -133,11 +133,16 @@ mismo `SillaRenderEngine` y la misma mezcla que la vista previa.
 
 | Paso | Resultado medido |
 |---|---|
-| Archivo del navegador | WebM determinista VP9 + Opus · 1080×1920 · 30 fps · 1089/1089 cuadros · 36.30 s · 29.97 MB |
-| Tiempo de render | 611 s en Chromium sin GPU (SwiftShader); errores de página: 0 |
-| Entregable | `archivo_insolito_0407_sentarte_en_una_silla_1080x1920_30fps.mp4` · H.264 High · 1089 cuadros · AAC 48 kHz · 36.30 s · 24.04 MB |
-| Audio del MP4 vs mezcla de referencia | correlación 0.9989 · RMS −15.83 vs −15.81 dBFS · residuo −42.3 dBFS · desfase 7 ms (cebado del códec, < 1 cuadro) |
+| Archivo del navegador | WebM determinista VP9 + Opus · 1080×1920 · 30 fps · 1089/1089 cuadros · 36.30 s · 31.21 MB |
+| Tiempo de render | 761 s en Chromium sin GPU (SwiftShader); errores de página: 0 |
+| Entregable | `archivo_insolito_0407_sentarte_en_una_silla_1080x1920_30fps.mp4` · H.264 High · 1089 cuadros · AAC 48 kHz · 36.30 s · 29.75 MB |
+| Audio del MP4 vs mezcla de referencia | correlación 0.9986 · RMS −18.74 vs −18.71 dBFS · residuo −44.1 dBFS · desfase 7 ms (cebado del códec, < 1 cuadro) |
 
+- **Aviso (v2):** el MP4 incluido se exportó ANTES de corregir tres encuadres que mostró su propia hoja de cuadros
+  (`hoja_de_cuadros_mp4.png`): E1 14.1–16.4 s (cabeza cortada al levantarse), I2 29.4–30.95 s (cara cortada sentado
+  en el suelo) y J3 34.6–36.3 s (batas de los científicos tapando el plano final). La corrección ya está en el
+  código y en el proyecto; el usuario pidió entregar el ZIP sin esperar otra exportación de ~13 min. Para el video
+  corregido: abrir la producción en la app y pulsar «Exportar video».
 - El Chromium de pruebas no trae codificadores H.264/AAC (códecs propietarios), así que el motor eligió su respaldo
   honesto (WebM VP9 + Opus, sin falsear extensión). El MP4 H.264 + AAC para iPhone/redes se obtuvo con ffmpeg
   (`libx264 -crf 18 -preset slow`, AAC 192 kb/s, `+faststart`). En Safari/Chrome con códecs propietarios la app
