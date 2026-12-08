@@ -96,6 +96,9 @@ if (outfitParam) {
   if (preset) for (const c of cells) c.profile = applyOutfitPresetPreservingIdentity(c.profile, preset);
 }
 const bend = params.get('pose') === 'bend';
+// r6: ?calzado=descalzo|tenis|… cambia el calzado de todo el elenco (QA de pies)
+const calzado = params.get('calzado');
+if (calzado) for (const c of cells) c.profile = { ...c.profile, outfits: c.profile.outfits.map((o) => (o.id === c.profile.activeOutfitId ? { ...o, footwearStyle: calzado as never } : o)) };
 // HP2.3 #33: ?run=3.2&times=1,1.05,1.1 trota cuadro a cuadro (30 fps) hasta el tiempo de cada celda (física de
 // tejido blando en marcha: rebote real, no una pose estática).
 const runSpeed = Number(params.get('run') ?? 0);

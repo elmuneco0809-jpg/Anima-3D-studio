@@ -1,6 +1,6 @@
 import { faceAgeLayout } from './humanFaceAge';
 import * as THREE from 'three';
-import { buildBareFootGeometry } from './humanFootAnatomy';
+import { buildBareToesGeometry } from './humanFootAnatomy';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {
   HumanFaceSculptConfig,
@@ -902,24 +902,23 @@ export function buildStylizedFootwearGroup(params: {
   side?: 1 | -1;
   /** 0..1 grasa del pie descalzo. */
   footFat?: number;
-  /** Pie descalzo: sección de la pierna en el tobillo (el pie sube con ella). */
-  ankle?: { rx: number; rz: number; offsetX?: number; offsetZ?: number };
 }): THREE.Group {
   const { style, footWidth, footLength, footHeight, upperMat, soleMat, accentMat, skinMat, castShadow, lod } = params;
   const g = new THREE.Group();
   g.name = 'Footwear';
   const segs = lod === 0 ? 10 : 8;
 
-  // HBD 4.1 r6: pie descalzo anatómico (talón, arco, empeine, dedos) — humanFootAnatomy.ts
+  // HBD 4.1 r6: pie descalzo — el pie es la piel de la pierna (humanFootAnatomy: bareFootSockRings); aquí solo los
+  // dedos, que nacen dentro de la bola del pie.
   if (style === 'descalzo') {
-    const foot = new THREE.Mesh(
-      buildBareFootGeometry({ footLength, footWidth, footHeight, side: params.side ?? 1, lod, fat: params.footFat, ankle: params.ankle }),
-      skinMat
-    );
-    foot.name = 'BareFoot';
-    foot.castShadow = castShadow;
-    foot.receiveShadow = true;
-    g.add(foot);
+    const toesGeo = buildBareToesGeometry({ footLength, footWidth, footHeight, side: params.side ?? 1, lod, fat: params.footFat });
+    if (toesGeo) {
+      const toes = new THREE.Mesh(toesGeo, skinMat);
+      toes.name = 'BareToes';
+      toes.castShadow = castShadow;
+      toes.receiveShadow = true;
+      g.add(toes);
+    }
     return g;
   }
 
