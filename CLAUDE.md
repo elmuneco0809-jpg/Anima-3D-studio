@@ -128,10 +128,12 @@ Recursos, Taller, Estudio, Exportar. Prioridad: 1 exportación+audio, 2 estabili
 - Muestras WAV: `./node_modules/.bin/tsx scripts/voiceEngine2Samples.ts` → `docs/audio/voice_engine_2/samples/`.
 
 ## Git
-- Repo: `elmuneco0809-jpg/Anima-3D-studio` (público). Rama de trabajo: `claude/vizualisador-3d-hp22` (ligera:
+- Repo: `elmuneco0809-jpg/Vizualisador-3D` (público; renombrado por el usuario el dic-08, antes `Anima-3D-studio`;
+  Pages: https://elmuneco0809-jpg.github.io/Vizualisador-3D/). Repos viejos borrados por el usuario; `ultima-defensa`
+  es otro proyecto. Rama de trabajo: `claude/vizualisador-3d-hp22` (ligera:
   medios pesados de docs y ZIP ignorados en .gitignore). `gh-pages` = build publicado. `main` = versión actual (merge `-s ours` dic-08; la historia antigua de main sigue
   en su historial). Subir main: `git push origin HEAD:main` (fast-forward). Renombrar/borrar repos: el proxy de la
-  sesión lo bloquea (403) → lo hace el usuario en GitHub (nombre sin espacios: `vizualisador-3D`).
+  sesión lo bloquea (403) → lo hace el usuario en GitHub. github.io y la API de Pages también dan 403 desde la sesión.
 - Raíz git = este directorio (`/home/user/work_src` en la sesión cloud).
 
 ## Eficiencia de contexto

@@ -16,8 +16,8 @@ Actualizado: 2026-12-08 · Misión: ARCHIVO INSÓLITO 04/07 «sentarte en una si
   según grasa, hombros/cuello con fillets, codos, grasa más baja, pliegues por postura (`postureFoldAt`, `softFold`).
   UI de Cuerpo por categorías HECHA (#36, `HumanBodyCategoryEditor.tsx`, 470/470). Siguiente: #37 galería de
   validación (frente/perfil/¾/espalda) + `docs/HUMAN_BODY_DIVERSITY_4_1.md`.
-  main = rama. Pendiente del usuario: borrar repos ANIMA-3D-studio-XX-version- y 3D-animacion- y renombrar este a
-  `vizualisador-3D` (el proxy de la sesión devuelve 403).
+  main = rama. HECHO por el usuario (dic-08): repos viejos borrados y este renombrado a `Vizualisador-3D`
+  (remote actualizado).
 - HBD 4.1: etapas 1–2 (bases v3, composición, tipos por sexo/edad) y etapa 3 (cuerpo liso: piel continua con
   skinning en brazos/piernas/dedos, `humanLimbSkin.ts`; ropa que se tensa sobre el pecho, `contourBridge`) HECHAS.
   #36 UI por categorías HECHA; siguiente #37 galería de validación + `docs/HUMAN_BODY_DIVERSITY_4_1.md` + deploy; quitar worktree
