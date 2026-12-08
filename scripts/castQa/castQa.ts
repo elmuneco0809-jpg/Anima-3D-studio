@@ -13,10 +13,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildStylizedHumanRig } from '../../src/humanStudio/StylizedHumanBuilder';
+import { applyFaceArchetype, applyFaceFeaturePreset, setFaceParam } from '../../src/humanStudio/humanFaceFeaturePresets';
 import {
   createDanielProfile,
   createElenaProfile,
   createHumanProfileFromBaseMesh,
+  generateRandomHumanProfile,
   HUMAN_HAIR_STYLES,
   UNIVERSAL_OUTFIT_PRESETS,
   applyOutfitPresetPreservingIdentity,
@@ -31,6 +33,47 @@ const cellW = Number(params.get('w') ?? 240);
 const cellH = Number(params.get('h') ?? 300);
 
 const CAST: Record<string, () => HumanCharacterProfile> = {
+  // dic-08: foto de referencia del usuario — pelo rizado castaño oscuro, barba corta, ojos azul grisáceo, cejas bajas,
+  // mandíbula marcada, musculoso, playera blanca, brazos cruzados (todo con sistemas compartidos)
+  rizado: () => {
+    let p = applyHumanBodyType(createHumanProfileFromBaseMesh('hombre_adulto', 'rizado_corto'), 'hombre_musculoso');
+    applyFaceArchetype(p, 'galan_cincelado');
+    applyFaceFeaturePreset(p, 'frente_pomulos', 'pomulos_marcados');
+    setFaceParam(p, 'face.noseLength', 1.06);
+    setFaceParam(p, 'face.noseBridge', 1.06);
+    setFaceParam(p, 'face.lipThickness', 0.95);
+    setFaceParam(p, 'eyes.browThickness', 1.28);
+    p = { ...p, identity: { ...p.identity, name: 'Rizado', shortName: 'Rizado' } };
+    p.hair.style = 'rizado_corto';
+    p.hair.color = '#33241b';
+    p.hair.highlightColor = '#4a3527';
+    p.eyes.browColor = '#2b1f18';
+    p.facialHair.style = 'barba_corta';
+    p.facialHair.color = '#2f2219';
+    p.skin.skinColor = '#e3a98a';
+    p.eyes.irisColor = '#7d8fa3';
+    p.performance.posePreset = 'brazos_cruzados';
+    const o = p.outfits.find((x) => x.id === p.activeOutfitId)!;
+    o.topStyle = 'camiseta';
+    o.topColor = '#f4f4f2';
+    o.bottomStyle = 'jeans';
+    o.bottomColor = '#3b4a63';
+    return p;
+  },
+  // dic-08: «un wey guapo, mandíbula marcada, mirada de cazador» (arquetipo compartido galan_cincelado)
+  galan: () => {
+    let p = applyHumanBodyType(createHumanProfileFromBaseMesh('hombre_adulto', 'corto_despeinado'), 'hombre_atletico');
+    applyFaceArchetype(p, 'galan_cincelado');
+    p = { ...p, identity: { ...p.identity, name: 'Galán', shortName: 'Galán' } };
+    p.hair.style = 'corto_despeinado';
+    p.hair.color = '#241b17';
+    p.eyes.browColor = '#241b17';
+    p.facialHair.style = 'barba_incipiente';
+    p.facialHair.color = '#241b17';
+    p.skin.skinColor = '#d49a6a';
+    p.eyes.irisColor = '#4f6f8f';
+    return p;
+  },
   elena: createElenaProfile,
   daniel: createDanielProfile,
   nino: () => createHumanProfileFromBaseMesh('nino', 'Niño'),
@@ -58,6 +101,17 @@ if (hairsParam) {
     p.hair.style = style;
     if (params.get('color')) p.hair.color = `#${params.get('color')}`;
     cells.push({ label: style, profile: p });
+  }
+} else if (params.get('gen')) {
+  // dic-08: ?gen=12&seed=100[&base=hombre_adulto] — galería de humanos del generador (cada uno distinto de los anteriores)
+  const n = Number(params.get('gen'));
+  const seed0 = Number(params.get('seed') ?? 100);
+  const genBase = (params.get('base') ?? undefined) as HumanBaseMeshId | undefined;
+  const made: HumanCharacterProfile[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = generateRandomHumanProfile(seed0 + i, { baseMesh: genBase, avoid: made });
+    made.push(p);
+    cells.push({ label: `${p.identity.shortName} · ${p.hair.style}`, profile: p });
   }
 } else {
   for (const entry of (params.get('cast') ?? 'nino,nina,adol_m,adol_f,elena,daniel,mayor_m,mayor_f').split(',')) {
@@ -100,6 +154,9 @@ const postureQa = params.get('postura')?.split(',') ?? null;
 // r6: ?calzado=descalzo|tenis|… cambia el calzado de todo el elenco (QA de pies)
 const calzado = params.get('calzado');
 if (calzado) for (const c of cells) c.profile = { ...c.profile, outfits: c.profile.outfits.map((o) => (o.id === c.profile.activeOutfitId ? { ...o, footwearStyle: calzado as never } : o)) };
+// dic-08: ?craneo=dolicocefalo,braquicefalo,… un tipo de cráneo por celda (humanFaceFeaturePresets «craneo»)
+const craneoQa = params.get('craneo')?.split(',') ?? null;
+if (craneoQa) cells.forEach((c, i) => { const id = craneoQa[i % craneoQa.length]!; applyFaceFeaturePreset(c.profile, 'craneo', id); c.label += ` · ${id}`; });
 // ?pelo=calvo|rapado|… peinado para todo el elenco (QA de orejas)
 const peloQa = params.get('pelo');
 if (peloQa) for (const c of cells) c.profile.hair.style = peloQa as HumanHairStyleId;

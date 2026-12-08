@@ -2583,6 +2583,7 @@ export default function HumanStudioWorkspace({
                           baseMesh: generatorBaseMesh === 'auto' ? undefined : generatorBaseMesh,
                           archetype: arch.id,
                           locks: randomLocks,
+                          avoid: [profile],
                         });
                         setProfile(generated);
                         setStatusMessage(
@@ -2671,6 +2672,7 @@ export default function HumanStudioWorkspace({
                       archetype: selectedArchetype ?? undefined,
                       sourceProfile: Object.values(randomLocks).some(Boolean) ? profile : undefined,
                       locks: randomLocks,
+                      avoid: [profile],
                     });
                     setProfile(generated);
                     setStatusMessage(`Nuevo humano «${generated.identity.name}» generado (semilla #${nextSeed}).`);

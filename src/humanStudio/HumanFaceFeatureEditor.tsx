@@ -7,8 +7,10 @@ import { useState } from 'react';
 import type { StudioExperienceMode } from '../app/navigation';
 import type { HumanCharacterProfile } from './humanTypes';
 import {
+  FACE_ARCHETYPES,
   FACE_FEATURES,
   activeFaceFeaturePreset,
+  applyFaceArchetype,
   applyFaceFeaturePreset,
   getFaceParam,
   randomizeFaceFeature,
@@ -32,6 +34,23 @@ export default function HumanFaceFeatureEditor({
 
   return (
     <div className="space-y-3" data-testid="face-feature-editor">
+      {/* dic-08: arquetipos = un tipo por rasgo (incl. «Galán cincelado»: mandíbula marcada, mirada de cazador) */}
+      <div className="space-y-1">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Arquetipos</div>
+        <div className="flex flex-wrap gap-1.5" data-testid="face-archetypes">
+          {FACE_ARCHETYPES.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              data-testid={`face-archetype-${a.id}`}
+              onClick={() => commitProfile((d) => applyFaceArchetype(d, a.id))}
+              className="min-h-[30px] rounded-lg border border-slate-300 px-2 text-[11px] font-semibold dark:border-slate-700"
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Rasgo del rostro">
         {FACE_FEATURES.map((f) => (
           <button

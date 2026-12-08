@@ -548,6 +548,17 @@ export interface HumanFaceSculptConfig {
   headDepth: number;
   foreheadHeight: number;
   /**
+   * dic-08: tipo de cráneo (índice cefálico real ≈ 70–85): largo de la bóveda 0.85 corto/ancho (braquicéfalo) … 1.2
+   * largo/estrecho (dolicocéfalo); occipucio 0 plano … 2 prominente; altura de la bóveda; frente −1 abombada … 1
+   * inclinada. La cara no se mueve: solo la caja craneal.
+   */
+  skullLength?: number;
+  occiput?: number;
+  vaultHeight?: number;
+  foreheadSlope?: number;
+  /** dic-08: arco superciliar (hueso de la ceja), 1 = el que da sexo/edad; 0.4 liso … 1.8 muy marcado. */
+  browRidge?: number;
+  /**
    * HBD 4.1 r6: grasa facial por composición corporal (−0.3 muy magro … 1.2 obesidad), puesta por `faceWithBodyFat`:
    * bolsa de Bichat, carrillos y papada con grasa; mejillas hundidas bajo el pómulo si es muy magro. Opcional.
    */
@@ -593,6 +604,8 @@ export interface HumanEyeBrowConfig {
   lashThickness: number;
   browShape: EyebrowShapeId;
   browThickness: number;
+  /** dic-08: altura de la ceja sobre el ojo (1 = normal; 0.8 baja, «mirada de cazador»; 1.25 alta). */
+  browHeight?: number;
   browColor: string;
 }
 

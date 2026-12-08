@@ -1276,7 +1276,7 @@ export function buildStylizedHumanRig(
     const browW = eyeRadius * 2.75;
     const browH = eyeRadius * (0.36 + eyesCfg.browThickness * 0.2);
     const isArched = profile.eyes.browShape === 'arqueada';
-    browGroup.position.y = eyeY + eyeRadius * 1.42;
+    browGroup.position.y = eyeY + eyeRadius * 1.42 * (profile.eyes.browHeight ?? 1);
     browGroup.position.x = s * (eyeX + eyeRadius * 0.12);
     const browGeo = trackGeo(
       createNaturalBrowGeometry({

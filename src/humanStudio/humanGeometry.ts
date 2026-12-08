@@ -505,6 +505,14 @@ export function makeHeadSculptor(
         ? 0.96
         : 1.0;
 
+  const skullL = face.skullLength ?? 1;
+  const occP = face.occiput ?? 1;
+  const vaultH = face.vaultHeight ?? 1;
+  const fSlope = face.foreheadSlope ?? 0;
+  const smoothstep01 = (e0: number, e1: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
   const rx = headW * 0.5;
   const ry = headH * 0.5 * shapeHeightMul;
   const rz = headD * 0.5;
@@ -561,13 +569,24 @@ export function makeHeadSculptor(
     let z = uz * rz;
 
     // 1. Bóveda craneal (frente alta según perfil) y occipucio con volumen.
+    //    dic-08: tipos de cráneo — altura de la bóveda (coronilla) y occipucio plano ↔ prominente.
     if (uy > 0.14) {
       const topT = (uy - 0.14) / 0.86;
-      y *= 1 + (face.foreheadHeight - 1) * 0.18 * topT;
+      y *= 1 + (face.foreheadHeight - 1) * 0.18 * topT + (vaultH - 1) * 0.22 * topT * topT;
       if (uz < -0.05) {
         const occ = Math.sin(topT * Math.PI) * Math.min(1, (-uz - 0.05) / 0.82);
-        z -= occ * rz * 0.03;
+        z -= occ * rz * (0.03 + 0.05 * (occP - 1));
       }
+    }
+    // 1b. dic-08: índice cefálico — bóveda larga y estrecha (dolicocéfalo) o corta y ancha (braquicéfalo). Solo la
+    //     caja craneal por detrás de la cara y por encima de la nuca; la cara queda igual.
+    if (skullL !== 1) {
+      const back = 1 - smoothstep01(-0.35, 0.3, uz);
+      const vault = smoothstep01(-0.55, -0.1, uy);
+      const w = back * vault;
+      z *= 1 + (skullL - 1) * w;
+      const side = vault * (1 - smoothstep01(0.3, 0.75, uz));
+      x *= 1 - (skullL - 1) * 0.45 * side;
     }
 
     // 2. Plano facial: la cara real es más plana que un elipsoide; los laterales avanzan (no «globo»).
@@ -579,7 +598,9 @@ export function makeHeadSculptor(
     // 2b. Frente más vertical (hueso frontal): de perfil la frente no huye hacia atrás como un elipsoide.
     if (uz > 0.2 && uy > 0.2 && uy < 0.85) {
       const fy = Math.sin(Math.PI * Math.min(1, (uy - 0.2) / 0.65));
-      z += fy * Math.max(0, 1 - (absX / 0.75) ** 2) * rz * 0.06;
+      // dic-08: frente abombada (−1) ↔ inclinada hacia atrás (+1)
+      const slopeBack = fSlope * 0.05 * Math.min(1, (uy - 0.2) / 0.65);
+      z += fy * Math.max(0, 1 - (absX / 0.75) ** 2) * rz * (0.06 * (1 - 0.6 * fSlope) - slopeBack);
     }
 
     // 3. Sienes ligeramente hundidas.
@@ -592,7 +613,7 @@ export function makeHeadSculptor(
     if (uz > 0.45 && uy > sock.y + 0.015 && uy < sock.y + 0.375) {
       const by = Math.exp(-(((uy - (sock.y + 0.18)) / 0.075) ** 2));
       const bx = Math.max(0, 1 - (absX / 0.68) ** 2);
-      z += by * bx * rz * (isFeminine ? 0.03 : 0.045) * age.browRidge;
+      z += by * bx * rz * (isFeminine ? 0.03 : 0.045) * age.browRidge * (face.browRidge ?? 1);
     }
 
     // 5. Cuencas oculares reales: el globo queda dentro de la cara, bajo el arco (no pegado encima).

@@ -130,6 +130,24 @@
     cara interna de la oreja (raíz) a la piel, módulo compartido nuevo. Variedad: revisar
     `humanFaceFeaturePresets.ts` (FACE_FEATURES, FACE_ARCHETYPES, randomizeFaceFeature) y el generador
     (`humanPresets.ts` HUMAN_GENERATOR_ARCHETYPES ~l.1618). castQa: vistas `headbackthree`, `headtop`, `?pelo=`.
+    **Hecho:** (a) orejas `humanEarAnatomy.ts` (e44f19c): medidas reales (largo 0.285·altura de cabeza, 0.33 a 75 años,
+    ancho/largo 0.56→0.48, borde a la altura de la ceja, eje 15° atrás), pegadas a la piel medida
+    (`createHeadSideSurface`, `attachEarToHead`), prueba `humanEarAnatomy.test.ts`. (b) Variedad:
+    `humanFaceVariety.ts` (`randomizeFaceIdentity`, `faceDistance`, `randomizeDistinctFace`): distancia media entre 12
+    rostros 0.107 → 0.399 (mín 0.029 → 0.326); generador con 26 peinados ponderados por sexo/edad (afro, rizados,
+    largos, recogidos, cortos, calvo en mayores), 14 tonos de piel, pelo/ojos según el tono, barbas variadas (nunca en
+    menores); opción `avoid` (Human Studio pasa el personaje actual). Nuevos parámetros: `face.browRidge` (hueso de la
+    ceja), `eyes.browHeight` (ceja baja = mirada de cazador), cráneo `skullLength/occiput/vaultHeight/foreheadSlope`
+    (rasgo «Cráneo»: mesocéfalo, dolicocéfalo, braquicéfalo, occipucio prominente, nuca plana, bóveda alta, frente
+    inclinada/abombada). Tipos nuevos: ojos «Mirada de cazador», cejas «Baja y marcada», mandíbula «Cincelada»,
+    pómulos «altos y hundidos»; arquetipo «Galán cincelado»; fila «Arquetipos» en el editor de rostro. castQa:
+    `?gen=N&seed=&base=`, `?craneo=`, elenco `galan`, `rizado` (foto de referencia del usuario). Pruebas
+    `humanFaceVariety.test.ts`. Suite 474/474 antes de cráneo/arquetipos.
+    **En curso:** barba como capa de la piel (`humanBeardShell.ts`, nuevo): la barba actual (`buildStylizedFacialHair`,
+    humanHairBuilder ~l.141) es media esfera/cápsulas a headW fijo → queda DENTRO de la cara esculpida (no se ve).
+    Plan: copiar los vértices de la cara (HeadFaceMesh, indexada, morphs relativos) en la zona de barba, elevarlos
+    sobre la normal según estilo/largo, copiar morphs y compartir `morphTargetInfluences` con la cara. También: castQa
+    no aplica `performance.posePreset` (brazos cruzados) — usar jointOverrides de HUMAN_POSE_PRESETS.
 - **HP2.3 en curso (2026-12-07):** objetivo y alcance en CLAUDE.md. Archivos previstos: `humanGeometry.ts`
   (escultor con edad facial), `humanPresets.ts` (proporciones infantiles, perfiles por edad), `StylizedHumanBuilder.ts`
   (brazos/piernas/articulaciones, ropa atlética), `humanGroomBuilder.ts` + `humanHairBuilder.ts` (biblioteca de

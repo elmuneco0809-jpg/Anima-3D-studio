@@ -6,6 +6,7 @@ import type { CharacterConfig } from '../../assets/characters/characterConfig';
 import { HEAD_EYE_SOCKET_U } from './humanGeometry';
 import { ageAdjustedFace, ageBodyRatios, faceAgeLayout, resolveFacialAge } from './humanFaceAge';
 import { applyFaceArchetype } from './humanFaceFeaturePresets';
+import { randomizeDistinctFace } from './humanFaceVariety';
 import {
   HUMAN_OUTFIT_FORMAT,
   HUMAN_OUTFIT_SCHEMA_VERSION,
@@ -1569,15 +1570,38 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const RANDOM_SKIN_PALETTE = ['#f2c8a9', '#e8ac82', '#e4a373', '#ce8d62', '#ad6f4b', '#805036'];
+// dic-08: variedad real — tonos de piel de muy claro a muy oscuro y colores de pelo naturales (negro, castaños, rubios,
+// pelirrojos; canas en mayores)
+const RANDOM_SKIN_PALETTE = [
+  '#efc6a8', '#ebbd9b', '#eab894', '#e8ac82', '#e4a373', '#d49a6a', '#ce8d62',
+  '#b97a53', '#ad6f4b', '#8f5a3c', '#805036', '#6a3f2a', '#523021', '#3e2418',
+];
 const RANDOM_HAIR_PALETTE = [
+  { base: '#141010', hi: '#2a2220' },
   { base: '#241b17', hi: '#3e3028' },
   { base: '#492d22', hi: '#6d4534' },
   { base: '#5d3b27', hi: '#83573b' },
   { base: '#7f502d', hi: '#a77246' },
   { base: '#a87d44', hi: '#caa062' },
+  { base: '#c9a46a', hi: '#e0c48e' },
   { base: '#8c3b27', hi: '#b5563c' },
+  { base: '#a5482a', hi: '#cf6d45' },
+];
+const RANDOM_HAIR_PALETTE_SENIOR = [
   { base: '#a9a59e', hi: '#ccc8c0' },
+  { base: '#d6d3cd', hi: '#efede8' },
+  { base: '#77736d', hi: '#9d9993' },
+];
+/** Peinados del generador con peso por sexo [mujer, hombre]: cortos, medios, largos, recogidos, rizados y afro. */
+const GENERATOR_HAIR_POOL: readonly [HumanHairStyleId, number, number][] = [
+  ['corto_clasico', 0.3, 1], ['corto_despeinado', 0.4, 1], ['corto_volumen', 0.3, 0.9], ['corto_militar', 0.1, 0.6],
+  ['corto_formal', 0.15, 0.8], ['rapado', 0.15, 0.6], ['fleco_corto', 0.6, 0.5], ['rizado_corto', 0.5, 1],
+  ['medio_lacio', 1, 0.4], ['medio_ondulado', 1, 0.5], ['medio_rizado', 1, 0.6], ['medio_despeinado', 0.6, 0.6],
+  ['medio_lateral', 0.7, 0.4], ['medio_juvenil', 0.6, 0.6],
+  ['largo_lacio', 1, 0.15], ['largo_ondulado', 1, 0.12], ['largo_rizado', 1, 0.12], ['fleco_largo', 0.8, 0.1],
+  ['coleta_baja', 0.8, 0.1], ['trenza', 0.7, 0.05], ['doble_trenza', 0.5, 0], ['chongo', 0.8, 0.05],
+  ['recogido', 0.7, 0.05], ['cola_alta', 0.7, 0.05], ['coletas', 0.3, 0],
+  ['afro', 0.9, 0.8],
 ];
 const RANDOM_HARMONIOUS_OUTFITS = [
   { top: '#75378c', inner: '#f4f0ec', bottom: '#867355', shoe: '#7c523c', tie: '#8d4fb0' },
@@ -1717,6 +1741,8 @@ export function generateRandomHumanProfile(
     sourceProfile?: HumanCharacterProfile;
     locks?: RandomizeLocks;
     archetype?: HumanGeneratorArchetypeId;
+    /** Rostros de los que el nuevo debe diferenciarse (el personaje actual, el elenco). */
+    avoid?: readonly HumanCharacterProfile[];
   }
 ): HumanCharacterProfile {
   const rng = mulberry32(seed);
@@ -1766,23 +1792,22 @@ export function generateRandomHumanProfile(
     base.body.waistWidth = Number((0.84 + rng() * 0.18).toFixed(2));
   }
 
+  // Tono de piel (índice en la paleta, claro → oscuro): orienta el color de pelo y de ojos como en la población real
+  let skinIdx = Math.max(0, RANDOM_SKIN_PALETTE.indexOf(base.skin.skinColor));
   if (!locks.keepSkin) {
-    base.skin.skinColor = pick(RANDOM_SKIN_PALETTE);
+    skinIdx = Math.floor(rng() * RANDOM_SKIN_PALETTE.length);
+    base.skin.skinColor = RANDOM_SKIN_PALETTE[skinIdx]!;
     base.skin.freckles = rng() > 0.55 ? Number((0.28 + rng() * 0.36).toFixed(2)) : 0;
     base.skin.blush = Number((0.18 + rng() * 0.2).toFixed(2));
   }
 
   if (!locks.keepFace) {
-    base.face.faceShape = pick(['ovalado', 'redondo', 'cuadrado']);
-    base.face.cheekVolume = Number((0.98 + rng() * 0.14).toFixed(2));
-    base.face.jawWidth = Number((0.88 + rng() * 0.18).toFixed(2));
-    base.face.noseLength = Number((0.86 + rng() * 0.20).toFixed(2));
-    base.face.noseTilt = Number((0.04 + rng() * 0.12).toFixed(2));
-    base.face.mouthWidth = Number((0.92 + rng() * 0.16).toFixed(2));
-    base.eyes.eyeSize = Number((1.02 + rng() * 0.14).toFixed(2));
-    base.eyes.irisColor = pick(['#4c2c1a', '#5a3a22', '#2f5d50', '#355c8c', '#3d281c']);
-    base.eyes.browShape = isFem ? pick(['arqueada', 'suave']) : pick(['gruesa', 'recta']);
-    base.eyes.browThickness = isFem ? Number((0.88 + rng() * 0.18).toFixed(2)) : Number((1.06 + rng() * 0.18).toFixed(2));
+    // dic-08: un tipo por rasgo + variación amplia (humanFaceVariety); distinto de los rostros que se piden evitar
+    randomizeDistinctFace(base, rng, { feminine: isFem, avoid: options?.avoid });
+    // Ojos claros (verdes, azules, grises) casi solo con pieles claras
+    if (skinIdx / (RANDOM_SKIN_PALETTE.length - 1) > 0.4 && /#(5f6b3a|2f5d50|355c8c|4f6f8f|6b7280)/.test(base.eyes.irisColor) && rng() < 0.9) {
+      base.eyes.irisColor = pick(['#3b2416', '#4c2c1a', '#3d281c', '#5a3a22']);
+    }
     base.eyes.upperLashLength = isFem ? Number((0.72 + rng() * 0.18).toFixed(2)) : 0.34;
     base.eyes.lashThickness = isFem ? 0.74 : 0.44;
   }
@@ -1793,10 +1818,21 @@ export function generateRandomHumanProfile(
   const outfitPalette = RANDOM_HARMONIOUS_OUTFITS[paletteIdx % RANDOM_HARMONIOUS_OUTFITS.length]!;
 
   if (!locks.keepHair) {
-    const heroHairF: HumanHairStyleId[] = ['elena_high_ponytail', 'elena_long_wavy', 'coleta_baja', 'chongo', 'trenza', 'doble_trenza', 'medio_ondulado'];
-    const heroHairM: HumanHairStyleId[] = ['daniel_tousled', 'corto_despeinado', 'corto_volumen', 'medio_ondulado', 'rizado_corto', 'pedro_classic'];
-    base.hair.style = pick(isFem ? heroHairF : heroHairM);
-    const hairSwatch = pick(RANDOM_HAIR_PALETTE);
+    // dic-08: toda la biblioteca (corto, medio, largo, recogido, rizado, afro), con peso por sexo y edad
+    const senior = meta.visualAge === 'vejez';
+    const pool = GENERATOR_HAIR_POOL.map(([id, wf, wm]) => {
+      let w = isFem ? wf : wm;
+      if (senior && /coletas|doble_trenza|cola_alta/.test(id)) w *= 0.2;
+      return [id, w] as const;
+    });
+    if (!isFem && senior) pool.push(['calvo', 1.2]);
+    const totalW = pool.reduce((a, [, w]) => a + w, 0);
+    let r = rng() * totalW;
+    base.hair.style = pool.find(([, w]) => (r -= w) <= 0)?.[0] ?? pool[0]![0];
+    // Pieles oscuras: casi siempre pelo negro o castaño oscuro; pieles claras: toda la gama (rubios, pelirrojos)
+    const dark = skinIdx / (RANDOM_SKIN_PALETTE.length - 1);
+    const hairPool = dark > 0.55 && rng() < 0.92 ? RANDOM_HAIR_PALETTE.slice(0, 3) : dark > 0.3 && rng() < 0.7 ? RANDOM_HAIR_PALETTE.slice(0, 5) : RANDOM_HAIR_PALETTE;
+    const hairSwatch = senior && rng() < 0.7 ? pick(RANDOM_HAIR_PALETTE_SENIOR) : pick(hairPool);
     base.hair.color = hairSwatch.base;
     base.hair.highlightColor = hairSwatch.hi;
     base.hair.tieColor = outfitPalette.tie;
@@ -1804,8 +1840,8 @@ export function generateRandomHumanProfile(
     base.hair.sideVolume = Number((1.02 + rng() * 0.14).toFixed(2));
     base.eyes.browColor = hairSwatch.base;
     base.facialHair.color = hairSwatch.base;
-    base.facialHair.style = !isFem && meta.visualAge !== 'infancia' && rng() > 0.7
-      ? pick(['barba_incipiente', 'barba_corta', 'bigote', 'perilla'])
+    base.facialHair.style = !isFem && meta.visualAge !== 'infancia' && meta.visualAge !== 'adolescencia' && rng() > 0.6
+      ? pick(['barba_incipiente', 'barba_corta', 'barba_completa', 'bigote', 'perilla', 'patillas', 'combinada'])
       : 'ninguna';
   }
 

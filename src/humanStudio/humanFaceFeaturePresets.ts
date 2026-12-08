@@ -7,7 +7,16 @@
  */
 import type { HumanCharacterProfile, HumanEyeBrowConfig, HumanFaceSculptConfig } from './humanTypes';
 
-type NumKeys<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T];
+type NumKeys<T> = { [K in keyof T]-?: NonNullable<T[K]> extends number ? K : never }[keyof T];
+/** Parámetros opcionales: valor neutro cuando el perfil no lo tiene. */
+const OPTIONAL_DEFAULTS: Partial<Record<string, number>> = {
+  'face.browRidge': 1,
+  'eyes.browHeight': 1,
+  'face.skullLength': 1,
+  'face.occiput': 1,
+  'face.vaultHeight': 1,
+  'face.foreheadSlope': 0,
+};
 export type FaceParamKey = `face.${NumKeys<HumanFaceSculptConfig>}` | `eyes.${NumKeys<HumanEyeBrowConfig>}`;
 
 export interface FaceSliderDef {
@@ -30,7 +39,7 @@ export interface FaceFeaturePreset {
   values: FacePresetValues;
 }
 
-export type FaceFeatureId = 'forma' | 'frente_pomulos' | 'nariz' | 'ojos' | 'cejas' | 'boca' | 'mandibula' | 'orejas';
+export type FaceFeatureId = 'forma' | 'craneo' | 'frente_pomulos' | 'nariz' | 'ojos' | 'cejas' | 'boca' | 'mandibula' | 'orejas';
 
 export interface FaceFeatureDef {
   id: FaceFeatureId;
@@ -82,6 +91,27 @@ export const FACE_FEATURES: readonly FaceFeatureDef[] = [
     ],
   },
   {
+    // dic-08: tipos de cráneo reales (índice cefálico, occipucio, bóveda, frente)
+    id: 'craneo',
+    label: 'Cráneo',
+    sliders: [
+      { key: 'face.skullLength', label: 'Corto y ancho ↔ largo y estrecho', min: 0.85, max: 1.2 },
+      { key: 'face.occiput', label: 'Nuca plana ↔ occipucio prominente', min: 0, max: 2 },
+      { key: 'face.vaultHeight', label: 'Coronilla baja ↔ alta', min: 0.86, max: 1.18 },
+      { key: 'face.foreheadSlope', label: 'Frente abombada ↔ inclinada', min: -1, max: 1 },
+    ],
+    presets: [
+      { id: 'mesocefalo', label: 'Mesocéfalo (medio)', values: { 'face.skullLength': 1, 'face.occiput': 1, 'face.vaultHeight': 1, 'face.foreheadSlope': 0 } },
+      { id: 'dolicocefalo', label: 'Dolicocéfalo (largo)', values: { 'face.skullLength': 1.15, 'face.occiput': 1.5, 'face.vaultHeight': 0.97, 'face.foreheadSlope': 0.25 } },
+      { id: 'braquicefalo', label: 'Braquicéfalo (ancho)', values: { 'face.skullLength': 0.88, 'face.occiput': 0.4, 'face.vaultHeight': 1.07, 'face.foreheadSlope': -0.2 } },
+      { id: 'occipucio_prominente', label: 'Occipucio prominente', values: { 'face.occiput': 1.8 } },
+      { id: 'nuca_plana', label: 'Nuca plana', values: { 'face.occiput': 0.15 } },
+      { id: 'boveda_alta', label: 'Bóveda alta', values: { 'face.vaultHeight': 1.14 } },
+      { id: 'frente_inclinada', label: 'Frente inclinada', values: { 'face.foreheadSlope': 0.8 } },
+      { id: 'frente_abombada', label: 'Frente abombada', values: { 'face.foreheadSlope': -0.75 } },
+    ],
+  },
+  {
     id: 'frente_pomulos',
     label: 'Frente y pómulos',
     sliders: [
@@ -93,6 +123,7 @@ export const FACE_FEATURES: readonly FaceFeatureDef[] = [
       { id: 'equilibrado', label: 'Equilibrado', values: { 'face.foreheadHeight': 1, 'face.cheekboneHeight': 1, 'face.cheekVolume': 1 } },
       { id: 'pomulos_altos', label: 'Pómulos altos', values: { 'face.cheekboneHeight': 1.3, 'face.cheekVolume': 1.12 } },
       { id: 'pomulos_marcados', label: 'Pómulos marcados', values: { 'face.cheekboneHeight': 1.15, 'face.cheekVolume': 1.26 } },
+      { id: 'pomulos_altos_huecos', label: 'Pómulos altos y hundidos', values: { 'face.cheekboneHeight': 1.3, 'face.cheekVolume': 0.82 } },
       { id: 'plano', label: 'Rostro plano', values: { 'face.cheekVolume': 0.8, 'face.cheekboneHeight': 0.95 } },
       { id: 'frente_alta', label: 'Frente alta', values: { 'face.foreheadHeight': 1.22 } },
       { id: 'frente_baja', label: 'Frente baja', values: { 'face.foreheadHeight': 0.84 } },
@@ -132,6 +163,9 @@ export const FACE_FEATURES: readonly FaceFeatureDef[] = [
       { id: 'almendrados', label: 'Almendrados', values: { 'eyes.eyeSize': 1, 'eyes.eyeTilt': 0.1, 'eyes.eyelidOpenness': 0.95 } },
       { id: 'grandes', label: 'Grandes', values: { 'eyes.eyeSize': 1.22, 'eyes.eyeTilt': 0.04, 'eyes.eyelidOpenness': 1.08 } },
       { id: 'rasgados', label: 'Rasgados', values: { 'eyes.eyeSize': 0.95, 'eyes.eyeTilt': 0.24, 'eyes.eyelidOpenness': 0.84 } },
+      // «Mirada de cazador»: inclinación positiva moderada, párpado superior poco visible y ojo hundido (con el arco
+      // superciliar marcado de las cejas «baja y marcada»)
+      { id: 'cazador', label: 'Mirada de cazador', values: { 'eyes.eyeSize': 0.9, 'eyes.eyeTilt': 0.12, 'eyes.eyelidOpenness': 0.8, 'eyes.eyeSpacing': 1 } },
       { id: 'caidos', label: 'Caídos', values: { 'eyes.eyeSize': 1, 'eyes.eyeTilt': -0.16, 'eyes.eyelidOpenness': 0.92 } },
       { id: 'juntos', label: 'Juntos', values: { 'eyes.eyeSpacing': 0.9 } },
       { id: 'separados', label: 'Separados', values: { 'eyes.eyeSpacing': 1.12 } },
@@ -140,9 +174,14 @@ export const FACE_FEATURES: readonly FaceFeatureDef[] = [
   {
     id: 'cejas',
     label: 'Cejas',
-    sliders: [{ key: 'eyes.browThickness', label: 'Grosor', min: 0.65, max: 1.45 }],
+    sliders: [
+      { key: 'eyes.browThickness', label: 'Grosor', min: 0.65, max: 1.45 },
+      { key: 'face.browRidge', label: 'Hueso de la ceja (arco superciliar)', min: 0.4, max: 1.8 },
+      { key: 'eyes.browHeight', label: 'Altura (baja ↔ alta)', min: 0.78, max: 1.25 },
+    ],
     presets: [
       { id: 'recta', label: 'Recta', values: { browShape: 'recta', 'eyes.browThickness': 1 } },
+      { id: 'baja_marcada', label: 'Baja y marcada', values: { browShape: 'recta', 'eyes.browThickness': 1.18, 'face.browRidge': 1.55, 'eyes.browHeight': 0.82 } },
       { id: 'arqueada', label: 'Arqueada', values: { browShape: 'arqueada', 'eyes.browThickness': 1 } },
       { id: 'gruesa', label: 'Gruesa', values: { browShape: 'gruesa', 'eyes.browThickness': 1.3 } },
       { id: 'suave', label: 'Suave', values: { browShape: 'suave', 'eyes.browThickness': 0.86 } },
@@ -181,6 +220,7 @@ export const FACE_FEATURES: readonly FaceFeatureDef[] = [
     presets: [
       { id: 'suave', label: 'Suave', values: { 'face.jawWidth': 0.92, 'face.jawRoundness': 1.3, 'face.chinWidth': 0.95, 'face.chinProjection': 0.95, 'face.chinLength': 0.9 } },
       { id: 'marcada', label: 'Marcada', values: { 'face.jawWidth': 1.18, 'face.jawRoundness': 0.6, 'face.chinWidth': 1.15, 'face.chinProjection': 1.08, 'face.chinLength': 1 } },
+      { id: 'cincelada', label: 'Cincelada', values: { 'face.jawWidth': 1.2, 'face.jawRoundness': 0.38, 'face.chinWidth': 1.12, 'face.chinProjection': 1.22, 'face.chinLength': 1.08 } },
       { id: 'en_v', label: 'En V', values: { 'face.jawWidth': 0.84, 'face.jawRoundness': 1, 'face.chinWidth': 0.82, 'face.chinProjection': 1.05, 'face.chinLength': 1.15 } },
       { id: 'redonda', label: 'Ancha y redonda', values: { 'face.jawWidth': 1.15, 'face.jawRoundness': 1.6, 'face.chinWidth': 1.08, 'face.chinProjection': 0.95, 'face.chinLength': 0.9 } },
       { id: 'menton_prominente', label: 'Mentón prominente', values: { 'face.chinProjection': 1.35, 'face.chinLength': 1.2 } },
@@ -219,7 +259,7 @@ const sliderFor = (key: FaceParamKey): FaceSliderDef | undefined => {
 export function getFaceParam(profile: HumanCharacterProfile, key: FaceParamKey): number {
   const [group, field] = key.split('.') as ['face' | 'eyes', string];
   const v = (profile[group] as unknown as Record<string, unknown>)[field];
-  return typeof v === 'number' ? v : NaN;
+  return typeof v === 'number' ? v : (OPTIONAL_DEFAULTS[key] ?? NaN);
 }
 
 /** Fija un parámetro (limitado al rango de su slider, si lo tiene). */
@@ -299,6 +339,8 @@ export const FACE_ARCHETYPES: readonly FaceArchetype[] = [
   { id: 'diamante_marcado', label: 'Diamante marcado', picks: { forma: 'diamante', frente_pomulos: 'pomulos_marcados', nariz: 'recta', ojos: 'rasgados', cejas: 'fina', boca: 'ancha', mandibula: 'marcada' } },
   { id: 'chato_amable', label: 'Amable chato', picks: { forma: 'redondo', frente_pomulos: 'frente_baja', nariz: 'chata', ojos: 'separados', cejas: 'suave', boca: 'sonriente', mandibula: 'suave' } },
   { id: 'fino_elegante', label: 'Fino elegante', picks: { forma: 'ovalado', frente_pomulos: 'pomulos_altos', nariz: 'fina', ojos: 'almendrados', cejas: 'fina', boca: 'finos', mandibula: 'menton_retraido' } },
+  // dic-08 (pedido del usuario: «un wey guapo, mandíbula marcada, mirada de cazador»)
+  { id: 'galan_cincelado', label: 'Galán cincelado', picks: { forma: 'cuadrado', frente_pomulos: 'pomulos_altos_huecos', nariz: 'recta', ojos: 'cazador', cejas: 'baja_marcada', boca: 'seria', mandibula: 'cincelada' } },
 ];
 
 /** Aplica un arquetipo completo (cada rasgo con su tipo). Los rasgos que el arquetipo no nombra no se tocan. */
