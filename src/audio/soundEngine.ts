@@ -99,6 +99,11 @@ export type SoundEffectId =
   | 'escaner_laboratorio'
   | 'sello_expediente'
   | 'aplauso_pequeno'
+  | 'caja_registradora'
+  | 'martillo_golpe'
+  | 'servo_robot'
+  | 'confeti_popper'
+  | 'puf_desaparicion'
   | 'ambiente_observatorio'
   | 'ambiente_ciudad_noche';
 
@@ -174,6 +179,11 @@ export const SOUND_EFFECT_CATALOG: readonly SoundEffectSpec[] = [
   { id: 'escaner_laboratorio', label: 'Escáner de laboratorio', category: 'foley', fxCategory: 'ciencia_ficcion', defaultDurationSec: 1.4, description: 'Barrido senoidal con brillo armónico y pulsos de lectura (medición científica).' },
   { id: 'aplauso_pequeno', label: 'Aplausos (2 personas)', category: 'foley', fxCategory: 'movimiento_humano', defaultDurationSec: 2.4, description: 'Dos personas aplaudiendo a 3,2 y 2,9 golpes/s (ráfagas de ruido filtrado en banda, 1,3–2 kHz).' },
   { id: 'sello_expediente', label: 'Sello de expediente', category: 'foley', fxCategory: 'fisica', defaultDurationSec: 0.32, description: 'Golpe de sello de goma sobre papel en mesa de madera: transitorio + cuerpo grave corto.' },
+  { id: 'caja_registradora', label: 'Caja registradora («ka-ching»)', category: 'foley', fxCategory: 'humor', defaultDurationSec: 0.9, description: 'Golpe mecánico del cajón + campanilla metálica inarmónica (2,4/3,9/5,6 kHz) con cola brillante.' },
+  { id: 'martillo_golpe', label: 'Martillo sobre ladrillo/concreto', category: 'foley', fxCategory: 'fisica', defaultDurationSec: 0.28, description: 'Impacto de acero sobre material duro: chasquido de banda ancha + modos metálicos cortos + cuerpo grave.' },
+  { id: 'servo_robot', label: 'Servomotor de brazo robótico', category: 'foley', fxCategory: 'ciencia_ficcion', defaultDurationSec: 0.8, description: 'Zumbido de motor con engranes: diente de sierra con tono que sube y baja + tren de chasquidos del reductor.' },
+  { id: 'confeti_popper', label: 'Lanzador de confeti', category: 'foley', fxCategory: 'humor', defaultDurationSec: 1.2, description: 'Estallido de aire comprimido + lluvia de papelitos (crepitar de ruido agudo que decae).' },
+  { id: 'puf_desaparicion', label: '«Puf» de desaparición', category: 'foley', fxCategory: 'humor', defaultDurationSec: 0.55, description: 'Soplo de ruido con filtro que se cierra + destello agudo descendente (objeto que se esfuma).' },
   // Ambientes urbanos y domésticos
   { id: 'ambiente_almacen', label: 'Ambiente base de almacén', category: 'ambiente', fxCategory: 'ambientes_urbanos_domesticos', defaultDurationSec: 6.0, description: 'Fondo atmosférico grave y natural de nave industrial.' },
   { id: 'ambiente_observatorio', label: 'Ambiente de observatorio nocturno', category: 'ambiente', fxCategory: 'ambientes_urbanos_domesticos', defaultDurationSec: 5.0, description: 'Zumbido sutil de instrumentos, lluvia suave en cúpula y sala tranquila.' },
@@ -720,6 +730,60 @@ export function synthesizeSoundEffect(params: SoundSynthesisParams): Float32Arra
         const wood = (Math.sin(2 * Math.PI * 180 * pitch * t) * 0.6 + Math.sin(2 * Math.PI * 410 * pitch * t) * 0.3) * Math.exp(-t * 28);
         const low = Math.sin(2 * Math.PI * 70 * pitch * t) * Math.exp(-t * 20) * 0.6;
         s = Math.tanh((snap + wood + low) * 1.3) * 0.88;
+        break;
+      }
+
+      case 'caja_registradora': {
+        // cajón: golpe seco + campanilla inarmónica que entra a los 60 ms
+        lp = lp * 0.6 + noise * 0.4;
+        const clunk = ((noise - lp) * 0.7 + Math.sin(2 * Math.PI * 140 * pitch * t) * 0.6) * Math.exp(-t * 45);
+        const tb = Math.max(0, t - 0.06);
+        const bell =
+          tb > 0
+            ? (Math.sin(2 * Math.PI * 2400 * pitch * tb) * 0.5 + Math.sin(2 * Math.PI * 3910 * pitch * tb) * 0.32 + Math.sin(2 * Math.PI * 5620 * pitch * tb) * 0.18) *
+              Math.exp(-tb * 4.5) *
+              Math.min(1, tb / 0.002)
+            : 0;
+        s = Math.tanh((clunk + bell * 0.75) * 1.2) * 0.85;
+        break;
+      }
+
+      case 'martillo_golpe': {
+        lp = lp * 0.5 + noise * 0.5;
+        const crack = (noise - lp) * Math.exp(-t * 110) * 1.1;
+        const ring = (Math.sin(2 * Math.PI * 1830 * pitch * t) * 0.35 + Math.sin(2 * Math.PI * 3120 * pitch * t) * 0.2) * Math.exp(-t * 38 * decayJitter);
+        const body = Math.sin(2 * Math.PI * 95 * pitch * t) * Math.exp(-t * 26) * 0.7;
+        s = Math.tanh((crack + ring + body) * 1.25) * 0.9;
+        break;
+      }
+
+      case 'servo_robot': {
+        const env = Math.min(1, u * 12) * Math.min(1, (1 - u) * 8);
+        const f = (310 + 260 * Math.sin(u * Math.PI)) * pitch;
+        bp2 += (2 * Math.PI * f) / sr;
+        const saw = ((bp2 / (2 * Math.PI)) % 1) * 2 - 1;
+        lp = lp * 0.7 + saw * 0.3;
+        const gears = ((t * 46) % 1) < 0.08 ? 0.35 * Math.abs(noise) : 0;
+        s = (lp * 0.6 + Math.sin(bp2 * 2) * 0.12 + gears) * env * 0.7;
+        break;
+      }
+
+      case 'confeti_popper': {
+        lp = lp * 0.75 + noise * 0.25;
+        const pop = (lp * 1.6 + Math.sin(2 * Math.PI * 85 * t) * 0.5) * Math.exp(-t * 30);
+        lp2 = lp2 * 0.3 + noise * 0.7;
+        const hi = noise - lp2 * 0.6;
+        const flutter = hi * (0.5 + 0.5 * Math.sin(2 * Math.PI * 23 * t + noise)) * Math.exp(-Math.max(0, t - 0.04) * 3.2) * Math.min(1, Math.max(0, t - 0.03) / 0.05) * 0.32;
+        s = Math.tanh((pop + flutter) * 1.2) * 0.85;
+        break;
+      }
+
+      case 'puf_desaparicion': {
+        const env = Math.min(1, t / 0.015) * Math.exp(-t * 7);
+        const a = 0.08 + 0.85 * Math.exp(-t * 9); // el filtro se cierra
+        lp = lp * (1 - a) + noise * a;
+        const sparkle = Math.sin(2 * Math.PI * (2600 - 1700 * u) * pitch * t) * Math.exp(-t * 10) * 0.18;
+        s = (lp * 1.5 + sparkle) * env * 0.85;
         break;
       }
 

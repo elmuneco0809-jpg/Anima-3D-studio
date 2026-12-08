@@ -385,6 +385,138 @@ export function drawSillaOverlays(ctx: CanvasRenderingContext2D, frame: SillaFra
         label(ctx, S, w * 0.82, h * 0.1, `${blink ? '●' : '○'} ${gp.title ?? 'CÁMARA LENTA'}`, '#fca5a5', 28, 'right');
         break;
       }
+      case 'objetivo': {
+        // retícula que se cierra sobre el objetivo + rótulo
+        const q = gp.anchor ? P(gp.anchor) : null;
+        if (q?.ok) {
+          const k = smooth(local / 0.45);
+          const rr = (190 - 100 * k) * S;
+          ctx.strokeStyle = '#f87171';
+          ctx.lineWidth = 6 * S;
+          ctx.save();
+          ctx.translate(q.x, q.y);
+          ctx.rotate((1 - k) * 0.8);
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(rr, rr * -0.45);
+            ctx.lineTo(rr, 0 - rr);
+            ctx.lineTo(rr * 0.45, 0 - rr);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, 10 * S, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          if (k > 0.95 && Math.floor(local * 6) % 2 === 0) {
+            ctx.fillStyle = 'rgba(248,113,113,0.18)';
+            ctx.fillRect(q.x - rr, q.y - rr, 2 * rr, 2 * rr);
+          }
+          call(q, `${gp.title ?? 'OBJETIVO'} · ${gp.subtitle ?? ''}`, '#fca5a5', 32, 2);
+        }
+        break;
+      }
+      case 'felicidades':
+      case 'logro':
+      case 'pregunta':
+      case 'costo': {
+        if (gp.type === 'felicidades') {
+          // estallido de rayos detrás del texto
+          const k = smooth(local / 0.3);
+          ctx.save();
+          ctx.translate(w / 2, h * 0.22);
+          ctx.rotate(local * 0.6);
+          for (let i = 0; i < 16; i++) {
+            ctx.rotate((Math.PI * 2) / 16);
+            ctx.fillStyle = i % 2 ? 'rgba(250,204,21,0.28)' : 'rgba(244,114,182,0.22)';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(w * 0.7 * k, 40 * S * -1);
+            ctx.lineTo(w * 0.7 * k, 40 * S);
+            ctx.fill();
+          }
+          ctx.restore();
+          stamp(ctx, S, w / 2, h * 0.22, gp.title ?? '', gp.subtitle, local, '#facc15');
+        } else if (gp.type === 'logro') {
+          const slide = (1 - smooth(local / 0.35)) * 260 * S;
+          const y = h * 0.14 - slide;
+          ctx.fillStyle = 'rgba(10,14,26,0.86)';
+          pill(ctx, w * 0.1, y, w * 0.8, 120 * S, 60 * S);
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 4 * S;
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(w * 0.1 + 60 * S, y + 60 * S, 40 * S, 0, Math.PI * 2);
+          ctx.fill();
+          font(ctx, 46 * S, 900);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0b1220';
+          ctx.fillText('★', w * 0.1 + 60 * S, y + 62 * S);
+          ctx.textAlign = 'left';
+          font(ctx, 30 * S, 800);
+          ctx.fillStyle = '#facc15';
+          ctx.fillText(gp.title ?? '', w * 0.1 + 120 * S, y + 40 * S, w * 0.62);
+          font(ctx, 38 * S, 900);
+          ctx.fillStyle = WHITE;
+          ctx.fillText(gp.subtitle ?? '', w * 0.1 + 120 * S, y + 82 * S, w * 0.62);
+        } else if (gp.type === 'pregunta') {
+          const k = local < 0.15 ? 0.4 + 0.6 * smooth(local / 0.15) : 1 + 0.04 * Math.sin(local * 20);
+          ctx.save();
+          ctx.translate(w / 2, h * 0.3);
+          ctx.scale(k, k);
+          font(ctx, 300 * S, 900);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 16 * S;
+          ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+          ctx.strokeText('?', 0, 0);
+          ctx.fillStyle = '#facc15';
+          ctx.fillText('?', 0, 0);
+          font(ctx, 64 * S, 900);
+          ctx.lineWidth = 10 * S;
+          ctx.strokeText(gp.title ?? '', 0, 190 * S);
+          ctx.fillStyle = WHITE;
+          ctx.fillText(gp.title ?? '', 0, 190 * S);
+          ctx.restore();
+        } else stamp(ctx, S, w / 2, h * 0.24, gp.title ?? '', gp.subtitle, local, '#4ade80');
+        break;
+      }
+      case 'etiqueta': {
+        const q = gp.anchor ? P(gp.anchor) : null;
+        if (q?.ok) {
+          const pulse = 0.5 + 0.5 * Math.sin(local * 8);
+          ctx.fillStyle = CYAN;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, (9 + 5 * pulse) * S, 0, Math.PI * 2);
+          ctx.fill();
+          call(q, gp.subtitle ? `${gp.title} · ${gp.subtitle}` : (gp.title ?? ''), CYAN, 34, 1);
+        }
+        break;
+      }
+      case 'contador': {
+        // contador que se dispara (curva exponencial) + caja de cifra
+        const v = ((gp.value ?? 0) * (1 - Math.exp(local * -2.2))) / (1 - Math.exp(dur * -2.2));
+        const txt = `$${Math.round(v).toLocaleString('en-US')}`;
+        const y = h * 0.2;
+        ctx.fillStyle = 'rgba(6,12,24,0.82)';
+        pill(ctx, w * 0.1, y - 90 * S, w * 0.8, 190 * S, 26 * S);
+        ctx.fill();
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 5 * S;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        font(ctx, 30 * S, 800);
+        ctx.fillStyle = '#86efac';
+        ctx.fillText(`${gp.title ?? ''} (${gp.subtitle ?? ''})`, w / 2, y - 45 * S);
+        font(ctx, 86 * S, 900);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText(txt, w / 2, y + 35 * S, w * 0.74);
+        break;
+      }
       case 'cierre': {
         const k = smooth(local / 0.6);
         ctx.fillStyle = `rgba(4, 7, 14, ${0.55 * k})`;
@@ -418,20 +550,27 @@ export function drawSillaOverlays(ctx: CanvasRenderingContext2D, frame: SillaFra
   if (frame.subtitle) {
     const { payload, local, clip } = frame.subtitle;
     const runs = subtitleRuns(payload);
-    const size = 62 * S;
-    font(ctx, size, 900);
-    const maxW = w * 0.78;
-    const lines: { word: string; yellow: boolean }[][] = [[]];
-    let lw = 0;
-    const space = ctx.measureText(' ').width;
-    for (const r of runs) {
-      const ww = ctx.measureText(r.word).width;
-      if (lw + ww > maxW && lines[lines.length - 1]!.length) {
-        lines.push([]);
-        lw = 0;
+    const maxW = w * 0.8;
+    // 1–2 líneas siempre: si el bloque no cabe en dos líneas a 62 px, la letra se reduce (nunca se corta texto)
+    let size = 62 * S;
+    let lines: { word: string; yellow: boolean }[][] = [[]];
+    let space = 0;
+    for (let tries = 0; tries < 6; tries++) {
+      font(ctx, size, 900);
+      lines = [[]];
+      let lw = 0;
+      space = ctx.measureText(' ').width;
+      for (const r of runs) {
+        const ww = ctx.measureText(r.word).width;
+        if (lw + ww > maxW && lines[lines.length - 1]!.length) {
+          lines.push([]);
+          lw = 0;
+        }
+        lines[lines.length - 1]!.push(r);
+        lw += ww + space;
       }
-      lines[lines.length - 1]!.push(r);
-      lw += ww + space;
+      if (lines.length <= 2) break;
+      size *= 0.9;
     }
     const a = smooth(local / 0.12) * smooth((clip.durationSec - local) / 0.12);
     const pop = 0.92 + 0.08 * smooth(local / 0.14);

@@ -53,7 +53,8 @@ export interface BackrestAnchor {
 }
 
 export interface FurnitureSpec {
-  id: FurnitureId;
+  /** `suelo` = sentarse en el piso (`FLOOR_SEAT_SPEC`): no es un mueble, pero usa el mismo planificador. */
+  id: FurnitureId | 'suelo';
   label: string;
   kind: 'asiento' | 'mesa';
   /** Medidas generales (m). */
@@ -186,9 +187,32 @@ function tableSpec(id: FurnitureId, label: string, w: number, d: number, h: numb
 
 export const FURNITURE_IDS = Object.keys(FURNITURE_LIBRARY) as FurnitureId[];
 
+/**
+ * Sentarse en el SUELO con el planificador compartido de sentarse (`planSit`): el «asiento» es el propio piso
+ * (sin colisionadores ni malla). Resultado medido con Daniel: pelvis a 0,11 m del suelo, cadera ≈ 117° y rodillas
+ * flexionadas con los pies plantados delante (sentado en el piso con las rodillas arriba); las manos bajan a los muslos.
+ * Colóquese con `position[1]` = altura de la superficie (p. ej. una tarima).
+ */
+export const FLOOR_SEAT_SPEC: FurnitureSpec = {
+  id: 'suelo',
+  label: 'Suelo (sentarse en el piso)',
+  kind: 'asiento',
+  size: { width: 0.8, depth: 0.8, height: 0 },
+  seat: { pos: [0, 0, 0], width: 0.6, depth: 0.5, softness: 0 },
+  hands: [
+    { id: 'R', pos: [-0.28, 0, -0.2] },
+    { id: 'L', pos: [0.28, 0, -0.2] },
+  ],
+  approach: [0, 0, 0.67],
+  exit: [0, 0, 0.55],
+  colliders: [],
+  massKg: 0,
+  palette: { main: '#000000', accent: '#000000' },
+};
+
 /** Colocación de un mueble en el mundo. */
 export interface FurniturePlacement {
-  id: FurnitureId;
+  id: FurnitureId | 'suelo';
   position: [number, number, number];
   rotY: number;
 }

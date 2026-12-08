@@ -1176,7 +1176,8 @@ export function sampleSitAction(plan: SitPlan, tl: SitTimeline, t: number): SitS
     lookAtLocal: look,
     contacts: { seat: false, back: false, feet: true, hands, ...c },
   });
-  if (t < T.t0) return S('llegada', plan.standPose, false, {}, plan.approach.rootLocal, plan.approach.yaw, seatLook);
+  // `turnSec: 0` = ya está de espaldas al asiento (p. ej. sentarse en el suelo donde está parado): no hay paso-pivote
+  if (t < T.t0) return tl.turnSec === 0 ? S('llegada', plan.standPose, false, {}, plan.rootLocal, 0, null) : S('llegada', plan.standPose, false, {}, plan.approach.rootLocal, plan.approach.yaw, seatLook);
   if (t < T.tTurn) {
     const tr = sampleTurn(plan, (t - T.t0) / (T.tTurn - T.t0));
     return S('giro', tr.pose, false, {}, tr.rootLocal, tr.yawLocal, seatLook);

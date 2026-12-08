@@ -16,6 +16,7 @@ import { createSillaCastProfiles } from './sillaCast';
 import { evaluateSillaFrame, planSillaPerformance, SILLA_ACTORS, type SillaActorId, type SillaActorState, type SillaFrameState, type SillaPerformancePlan } from './sillaDirector';
 import { drawSillaOverlays, type OverlayScene } from './sillaOverlays';
 import { buildSillaSet, type SillaSetHandle } from './sillaSet';
+import { buildSillaProps, type SillaPropsHandle } from './sillaProps';
 import { SILLA_PLACEMENT, SILLA_STAGE_Y, type V3 } from './sillaProject';
 
 export interface SillaRenderStats {
@@ -34,6 +35,7 @@ export class SillaRenderEngine {
   readonly camera = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 40);
   readonly softwareGl: boolean;
   readonly set: SillaSetHandle;
+  readonly props: SillaPropsHandle;
   readonly rigs: Record<SillaActorId, StylizedHumanRig>;
   readonly plan: SillaPerformancePlan;
   project: CinematicTimelineProject;
@@ -76,6 +78,8 @@ export class SillaRenderEngine {
       })
     ) as Record<SillaActorId, StylizedHumanRig>;
     this.plan = planSillaPerformance(this.rigs as unknown as Record<SillaActorId, SeatRig>, project);
+    this.props = buildSillaProps({ shadows, chair: this.set.chair, daniel: this.rigs.daniel });
+    this.scene.add(this.props.root);
   }
 
   setProject(p: CinematicTimelineProject) {
@@ -130,13 +134,14 @@ export class SillaRenderEngine {
     }
   }
 
-  private obstacles(): CameraObstacle[] {
+  private obstacles(f: SillaFrameState): CameraObstacle[] {
     const spec = this.plan.spec;
     const obs: CameraObstacle[] = [
-      { kind: 'inside', test: (p, m) => furniturePenetration(spec, worldToFurniture(SILLA_PLACEMENT, p), m).depth > 0 },
       // tarima
       { kind: 'inside', test: (p, m) => Math.hypot(p[0], p[2]) < 1.42 + m && p[1] < SILLA_STAGE_Y + m },
+      ...this.props.obstacles(f.props),
     ];
+    if (f.props.chairScale > 0.5) obs.push({ kind: 'inside', test: (p, m) => furniturePenetration(spec, worldToFurniture(SILLA_PLACEMENT, p), m).depth > 0 });
     const w = new THREE.Vector3();
     for (const id of SILLA_ACTORS) {
       const r = this.rigs[id];
@@ -160,7 +165,7 @@ export class SillaRenderEngine {
       const base = f.camera.follow ? this.followPoint(f) : ([0, 0, 0] as V3);
       const desired: V3 = [base[0] + f.camera.pos[0] + f.camera.shake[0], base[1] + f.camera.pos[1] + f.camera.shake[1], base[2] + f.camera.pos[2]];
       camTarget = [base[0] + f.camera.target[0], base[1] + f.camera.target[1], base[2] + f.camera.target[2]];
-      const res = resolveCameraCollision(desired as V3c, camTarget as V3c, this.obstacles(), { floorY: 0 });
+      const res = resolveCameraCollision(desired as V3c, camTarget as V3c, this.obstacles(f), { floorY: 0 });
       if (res.pulledInM > 0) {
         this.stats.cameraCollisions++;
         this.stats.cameraPulledMaxM = Math.max(this.stats.cameraPulledMaxM, res.pulledInM);
@@ -186,7 +191,8 @@ export class SillaRenderEngine {
     this.camera.updateProjectionMatrix();
     // efectos científicos del set según los gráficos activos
     const g = (type: string) => f.graphics.filter((x) => x.payload.type === type).reduce((m, x) => Math.max(m, Math.min(1, x.local / 0.3, (x.clip.durationSec - x.local) / 0.3)), 0);
-    const drama = ['giro', 'preparacion', 'descenso', 'acomodo'].includes(f.sitPhase) ? 1 : f.scene === 'D' ? 0.55 : 0.2;
+    const drama = ['giro', 'preparacion', 'descenso', 'acomodo'].includes(f.sitPhase) && f.scene === 'C' ? 1 : ['D', 'F', 'G', 'H'].includes(f.scene) ? 0.55 : 0.2;
+    this.props.update(f.props, t);
     this.set.update(t, { scan: g('escaneo'), holo: Math.max(g('medidas'), g('escaneo') * 0.6), drama });
     this.renderer.render(this.scene, this.camera);
     ctx.drawImage(this.canvas, 0, 0, w, h);
@@ -242,6 +248,7 @@ export class SillaRenderEngine {
       this.scene.remove(this.rigs[id].root);
       this.rigs[id].dispose();
     }
+    this.props.dispose();
     this.set.dispose();
     this.envTex.dispose();
     this.renderer.dispose();

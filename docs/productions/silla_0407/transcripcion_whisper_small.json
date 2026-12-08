@@ -1,0 +1,578 @@
+{
+ "language": "es",
+ "prob": 1,
+ "duration": 36.2840625,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 2.6,
+   "text": "¿Sabías que puedes sentarte en una puta silla?",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 0.0,
+     "end": 0.5,
+     "word": "¿Sabías",
+     "p": 0.8373196919759115
+    },
+    {
+     "start": 0.5,
+     "end": 0.68,
+     "word": "que",
+     "p": 0.9760146737098694
+    },
+    {
+     "start": 0.68,
+     "end": 0.94,
+     "word": "puedes",
+     "p": 0.9685096740722656
+    },
+    {
+     "start": 0.94,
+     "end": 1.5,
+     "word": "sentarte",
+     "p": 0.9770509302616119
+    },
+    {
+     "start": 1.5,
+     "end": 1.64,
+     "word": "en",
+     "p": 0.9878258109092712
+    },
+    {
+     "start": 1.64,
+     "end": 1.88,
+     "word": "una",
+     "p": 0.9857168197631836
+    },
+    {
+     "start": 1.88,
+     "end": 2.14,
+     "word": "puta",
+     "p": 0.7016856074333191
+    },
+    {
+     "start": 2.14,
+     "end": 2.6,
+     "word": "silla?",
+     "p": 0.9895879030227661
+    }
+   ]
+  },
+  {
+   "start": 3.18,
+   "end": 5.58,
+   "text": "Primero, localiza la pinche silla.",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 3.18,
+     "end": 3.62,
+     "word": "Primero,",
+     "p": 0.9736565351486206
+    },
+    {
+     "start": 3.84,
+     "end": 4.58,
+     "word": "localiza",
+     "p": 0.9864707589149475
+    },
+    {
+     "start": 4.58,
+     "end": 4.74,
+     "word": "la",
+     "p": 0.9574607014656067
+    },
+    {
+     "start": 4.74,
+     "end": 5.18,
+     "word": "pinche",
+     "p": 0.9694392681121826
+    },
+    {
+     "start": 5.18,
+     "end": 5.58,
+     "word": "silla.",
+     "p": 0.9455097615718842
+    }
+   ]
+  },
+  {
+   "start": 6.06,
+   "end": 10.94,
+   "text": "Después, flexiona las rodillas y deposita cuidadosamente el culo sobre ella.",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 6.06,
+     "end": 6.46,
+     "word": "Después,",
+     "p": 0.9876461625099182
+    },
+    {
+     "start": 6.92,
+     "end": 7.3,
+     "word": "flexiona",
+     "p": 0.8502715528011322
+    },
+    {
+     "start": 7.3,
+     "end": 7.52,
+     "word": "las",
+     "p": 0.9912033081054688
+    },
+    {
+     "start": 7.52,
+     "end": 7.96,
+     "word": "rodillas",
+     "p": 0.998284786939621
+    },
+    {
+     "start": 7.96,
+     "end": 8.26,
+     "word": "y",
+     "p": 0.8849259614944458
+    },
+    {
+     "start": 8.26,
+     "end": 8.74,
+     "word": "deposita",
+     "p": 0.9139630496501923
+    },
+    {
+     "start": 8.74,
+     "end": 9.68,
+     "word": "cuidadosamente",
+     "p": 0.9787305196126302
+    },
+    {
+     "start": 9.68,
+     "end": 10.06,
+     "word": "el",
+     "p": 0.9967972636222839
+    },
+    {
+     "start": 10.06,
+     "end": 10.38,
+     "word": "culo",
+     "p": 0.995622307062149
+    },
+    {
+     "start": 10.38,
+     "end": 10.6,
+     "word": "sobre",
+     "p": 0.9979261159896851
+    },
+    {
+     "start": 10.6,
+     "end": 10.94,
+     "word": "ella.",
+     "p": 0.9947082996368408
+    }
+   ]
+  },
+  {
+   "start": 11.42,
+   "end": 13.94,
+   "text": "¡Felicidades, cabrón! Acabas de sentarte.",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 11.42,
+     "end": 12.12,
+     "word": "¡Felicidades,",
+     "p": 0.9632076859474182
+    },
+    {
+     "start": 12.22,
+     "end": 12.62,
+     "word": "cabrón!",
+     "p": 0.9946693976720175
+    },
+    {
+     "start": 12.92,
+     "end": 13.34,
+     "word": "Acabas",
+     "p": 0.7588508129119873
+    },
+    {
+     "start": 13.34,
+     "end": 13.46,
+     "word": "de",
+     "p": 0.9987886548042297
+    },
+    {
+     "start": 13.46,
+     "end": 13.94,
+     "word": "sentarte.",
+     "p": 0.996768444776535
+    }
+   ]
+  },
+  {
+   "start": 14.38,
+   "end": 17.12,
+   "text": "Pero, ¿qué chingados pasa si no tienes una silla?",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 14.38,
+     "end": 14.6,
+     "word": "Pero,",
+     "p": 0.8781562447547913
+    },
+    {
+     "start": 14.92,
+     "end": 15.04,
+     "word": "¿qué",
+     "p": 0.8889133334159851
+    },
+    {
+     "start": 15.04,
+     "end": 15.56,
+     "word": "chingados",
+     "p": 0.9574569463729858
+    },
+    {
+     "start": 15.56,
+     "end": 15.86,
+     "word": "pasa",
+     "p": 0.8758273720741272
+    },
+    {
+     "start": 15.86,
+     "end": 16.12,
+     "word": "si",
+     "p": 0.995185911655426
+    },
+    {
+     "start": 16.12,
+     "end": 16.26,
+     "word": "no",
+     "p": 0.9980220794677734
+    },
+    {
+     "start": 16.26,
+     "end": 16.6,
+     "word": "tienes",
+     "p": 0.9919961094856262
+    },
+    {
+     "start": 16.6,
+     "end": 16.82,
+     "word": "una",
+     "p": 0.9971357583999634
+    },
+    {
+     "start": 16.82,
+     "end": 17.12,
+     "word": "silla?",
+     "p": 0.9991654753684998
+    }
+   ]
+  },
+  {
+   "start": 17.64,
+   "end": 20.26,
+   "text": "Puedes construir una puta central hidroeléctrica,",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 17.64,
+     "end": 17.98,
+     "word": "Puedes",
+     "p": 0.9834713141123453
+    },
+    {
+     "start": 17.98,
+     "end": 18.4,
+     "word": "construir",
+     "p": 0.9966758489608765
+    },
+    {
+     "start": 18.4,
+     "end": 18.64,
+     "word": "una",
+     "p": 0.9957108497619629
+    },
+    {
+     "start": 18.64,
+     "end": 18.98,
+     "word": "puta",
+     "p": 0.93757164478302
+    },
+    {
+     "start": 18.98,
+     "end": 19.42,
+     "word": "central",
+     "p": 0.9862939119338989
+    },
+    {
+     "start": 19.42,
+     "end": 20.26,
+     "word": "hidroeléctrica,",
+     "p": 0.9850192467371622
+    }
+   ]
+  },
+  {
+   "start": 20.56,
+   "end": 24.2,
+   "text": "generar electricidad y fabricar un brazo robótico que construya una.",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 20.56,
+     "end": 20.94,
+     "word": "generar",
+     "p": 0.9643415808677673
+    },
+    {
+     "start": 20.94,
+     "end": 21.64,
+     "word": "electricidad",
+     "p": 0.9853702783584595
+    },
+    {
+     "start": 21.64,
+     "end": 21.88,
+     "word": "y",
+     "p": 0.9007333517074585
+    },
+    {
+     "start": 21.88,
+     "end": 22.3,
+     "word": "fabricar",
+     "p": 0.9970903694629669
+    },
+    {
+     "start": 22.3,
+     "end": 22.42,
+     "word": "un",
+     "p": 0.9970369338989258
+    },
+    {
+     "start": 22.42,
+     "end": 22.68,
+     "word": "brazo",
+     "p": 0.9948116838932037
+    },
+    {
+     "start": 22.68,
+     "end": 23.3,
+     "word": "robótico",
+     "p": 0.9843706289927164
+    },
+    {
+     "start": 23.3,
+     "end": 23.48,
+     "word": "que",
+     "p": 0.984550416469574
+    },
+    {
+     "start": 23.48,
+     "end": 23.98,
+     "word": "construya",
+     "p": 0.8885970413684845
+    },
+    {
+     "start": 23.98,
+     "end": 24.2,
+     "word": "una.",
+     "p": 0.9953004121780396
+    }
+   ]
+  },
+  {
+   "start": 24.66,
+   "end": 27.2,
+   "text": "Este pedo podría costarte millones de dólares.",
+   "avg_logprob": -0.12217551447727062,
+   "no_speech_prob": 0.0019570146687328815,
+   "words": [
+    {
+     "start": 24.66,
+     "end": 24.96,
+     "word": "Este",
+     "p": 0.971558153629303
+    },
+    {
+     "start": 24.96,
+     "end": 25.28,
+     "word": "pedo",
+     "p": 0.9318629205226898
+    },
+    {
+     "start": 25.28,
+     "end": 25.6,
+     "word": "podría",
+     "p": 0.9897291660308838
+    },
+    {
+     "start": 25.6,
+     "end": 26.1,
+     "word": "costarte",
+     "p": 0.9871059358119965
+    },
+    {
+     "start": 26.1,
+     "end": 26.52,
+     "word": "millones",
+     "p": 0.9831558465957642
+    },
+    {
+     "start": 26.52,
+     "end": 26.88,
+     "word": "de",
+     "p": 0.9985830783843994
+    },
+    {
+     "start": 26.88,
+     "end": 27.2,
+     "word": "dólares.",
+     "p": 0.9620586633682251
+    }
+   ]
+  },
+  {
+   "start": 27.2,
+   "end": 30.42,
+   "text": "O puedes sentarte en el pinche suelo.",
+   "avg_logprob": -0.10513340343128551,
+   "no_speech_prob": 0.05262337625026703,
+   "words": [
+    {
+     "start": 27.2,
+     "end": 28.22,
+     "word": "O",
+     "p": 0.14384034276008606
+    },
+    {
+     "start": 28.22,
+     "end": 28.82,
+     "word": "puedes",
+     "p": 0.8990730047225952
+    },
+    {
+     "start": 28.82,
+     "end": 29.38,
+     "word": "sentarte",
+     "p": 0.9791997671127319
+    },
+    {
+     "start": 29.38,
+     "end": 29.5,
+     "word": "en",
+     "p": 0.9915839433670044
+    },
+    {
+     "start": 29.5,
+     "end": 29.6,
+     "word": "el",
+     "p": 0.9958025813102722
+    },
+    {
+     "start": 29.6,
+     "end": 30.02,
+     "word": "pinche",
+     "p": 0.9582523107528687
+    },
+    {
+     "start": 30.02,
+     "end": 30.42,
+     "word": "suelo.",
+     "p": 0.9851556718349457
+    }
+   ]
+  },
+  {
+   "start": 30.98,
+   "end": 35.84,
+   "text": "Pero seguramente ya empezaste a construir la presa por andar haciendo mamadas.",
+   "avg_logprob": -0.10513340343128551,
+   "no_speech_prob": 0.05262337625026703,
+   "words": [
+    {
+     "start": 30.98,
+     "end": 31.78,
+     "word": "Pero",
+     "p": 0.8749409317970276
+    },
+    {
+     "start": 31.78,
+     "end": 32.48,
+     "word": "seguramente",
+     "p": 0.9914464950561523
+    },
+    {
+     "start": 32.48,
+     "end": 32.66,
+     "word": "ya",
+     "p": 0.9896584153175354
+    },
+    {
+     "start": 32.66,
+     "end": 33.2,
+     "word": "empezaste",
+     "p": 0.9823497831821442
+    },
+    {
+     "start": 33.2,
+     "end": 33.28,
+     "word": "a",
+     "p": 0.9947720170021057
+    },
+    {
+     "start": 33.28,
+     "end": 33.66,
+     "word": "construir",
+     "p": 0.9931509494781494
+    },
+    {
+     "start": 33.66,
+     "end": 33.88,
+     "word": "la",
+     "p": 0.9901836514472961
+    },
+    {
+     "start": 33.88,
+     "end": 34.44,
+     "word": "presa",
+     "p": 0.9624114632606506
+    },
+    {
+     "start": 34.44,
+     "end": 34.7,
+     "word": "por",
+     "p": 0.7714506983757019
+    },
+    {
+     "start": 34.7,
+     "end": 34.88,
+     "word": "andar",
+     "p": 0.9769397974014282
+    },
+    {
+     "start": 34.88,
+     "end": 35.28,
+     "word": "haciendo",
+     "p": 0.9602044224739075
+    },
+    {
+     "start": 35.28,
+     "end": 35.84,
+     "word": "mamadas.",
+     "p": 0.9855697453022003
+    }
+   ]
+  }
+ ],
+ "seconds": 12.19745659828186
+}

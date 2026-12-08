@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { buildStylizedHumanRig } from '../../humanStudio/StylizedHumanBuilder';
-import { sitContactTimes, type SeatRig } from '../../humanStudio/humanSeatInteraction';
+import { applyBodyPose, collectBodyVertices, sitContactTimes, type SeatRig } from '../../humanStudio/humanSeatInteraction';
 import { deserializeTimeline, findTrack, serializeTimeline, validateTimeline, type CinematicTimelineProject, type TimelineAudioSource } from '../../editor/cinematicTimeline';
 import { layoutCallouts, calloutOverlaps } from '../shared/overlayCallouts';
 import { resolveCameraCollision } from '../shared/cameraCollision';
@@ -18,7 +18,10 @@ import {
   SILLA_MUSIC_GAIN,
   SILLA_NARRATION_SEC,
   SILLA_PHRASES,
-  SILLA_SCIENTISTS_FINAL,
+  SILLA_DANIEL_PRESA,
+  SILLA_FLOOR_CONTACT_SEC,
+  SILLA_SCIENTISTS_PRESA,
+  SILLA_VANISH_SEC,
   applyTranscriptToSillaProject,
   createSillaProject,
   sfxSourceKey,
@@ -27,15 +30,16 @@ import {
   type SfxPayload,
   type SubtitlePayload,
 } from './sillaProject';
-import { SILLA_ACTORS, evaluateSillaFrame, planSillaPerformance, sitTimelineFromClip } from './sillaDirector';
+import { SILLA_ACTORS, evaluateSillaFrame, evaluateSillaProps, planSillaPerformance } from './sillaDirector';
+import { SILLA_TRANSCRIPT_WORDS } from './sillaTranscript';
 import { measureVoiceDominance, renderSillaMusic, renderSillaSfxSources } from './sillaAudio';
 
 const NARRATION_MP3 = new URL('../../../public/productions/silla/sentarte_en_una_puta_silla.mp3', import.meta.url);
 
-test('proyecto: valida, narración intacta, música al 15 %, 12 pistas y guardar/abrir sin pérdidas', () => {
+test('proyecto: valida, narración intacta, música al 15 %, 14 pistas y guardar/abrir sin pérdidas', () => {
   const p = createSillaProject();
   assert.deepEqual(validateTimeline(p), []);
-  assert.equal(p.tracks.length, 12);
+  assert.equal(p.tracks.length, 14);
   const narr = p.clips.filter((c) => findTrack(p, c.trackId)?.kind === 'narracion');
   assert.equal(narr.length, 1);
   assert.equal(narr[0]!.startSec, 0);
@@ -64,10 +68,15 @@ test('efectos: todos sintetizables por el motor propio y ninguno pisa un golpe d
     for (const v of src[key]!.left) peak = Math.max(peak, Math.abs(v));
     assert.ok(Number.isFinite(peak) && peak > 0.01 && peak <= 1.0001, `${key}: pico ${peak}`);
   }
-  // el contacto con el asiento cae en la pausa medida antes del golpe 10
+  // los golpes fuertes (≥ −10 dB) caen en pausas medidas de la narración, nunca sobre una frase
+  const inPause = (t: number) => SILLA_PHRASES.every((ph) => t < ph.startSec - 0.02 || t > ph.endSec);
+  for (const c of sfx) {
+    if (findTrack(p, c.trackId)?.id !== 'sfx' || (c.gainDb ?? 0) < -10) continue;
+    assert.ok(inPause(c.startSec), `${c.label} (${c.startSec.toFixed(2)} s) pisa la voz`);
+  }
   const contact = sfx.find((c) => (c.payload as unknown as SfxPayload).id === 'contacto_asiento');
-  assert.ok(contact, 'hay golpe de contacto');
-  assert.ok(contact!.startSec > SILLA_PHRASES[9]!.endSec && contact!.startSec < SILLA_PHRASES[10]!.startSec);
+  assert.ok(contact && Math.abs(contact.startSec - SILLA_CONTACT_SEC) < 1e-6, 'contacto culo-asiento sincronizado');
+  assert.ok(sfx.some((c) => (c.payload as unknown as SfxPayload).id === 'caja_registradora'), '«ka-ching» de los millones');
 });
 
 test('mezcla: la narración domina ≥ 10 dB en cada frase (narración real decodificada con ffmpeg)', { skip: !existsSync(NARRATION_MP3) || spawnSync('ffmpeg', ['-version']).status !== 0 }, () => {
@@ -99,49 +108,96 @@ const getPlan = () => {
   return planned;
 };
 
-test('dirección: determinista, sentarse sin penetración, peso en el asiento en la pausa, científicos en su marca', () => {
+test('dirección: sigue la narración — silla, felicidades, se levanta, la silla desaparece, obra, suelo, presa', () => {
   const { project, plan } = getPlan();
   const m = plan.sit.metrics;
   assert.equal(m.rigidPenetrationM, 0, 'sin penetración rígida');
   assert.ok(plan.sit.contact.feetOnFloor, 'pies en el suelo');
   assert.ok(plan.sit.contact.backContact, 'espalda en el respaldo');
   assert.ok(m.footSlideM < 0.004, `pies sin deslizar (${m.footSlideM})`);
-  const sitClip = project.clips.find((c) => (c.payload as { kind?: string }).kind === 'sentarse')!;
-  const ct = sitContactTimes(plan.sit, sitTimelineFromClip(sitClip));
-  assert.ok(Math.abs(ct.weightOnSeatSec - SILLA_CONTACT_SEC) < 0.05, `peso en el asiento a ${ct.weightOnSeatSec.toFixed(2)} s`);
-  assert.ok(ct.weightOnSeatSec > SILLA_PHRASES[9]!.endSec && ct.weightOnSeatSec < SILLA_PHRASES[10]!.startSec);
-  assert.ok(ct.firstTouchSec <= ct.weightOnSeatSec);
+  assert.equal(plan.actions.length, 2, 'dos acciones: silla y suelo');
+  const [chair, floor] = plan.actions;
+  // «deposita cuidadosamente el culo»: primer roce con «culo» (10,06–10,38) y peso en la pausa 11,04–11,40
+  const ct = sitContactTimes(chair!.plan, chair!.tl);
+  assert.ok(Math.abs(ct.weightOnSeatSec - SILLA_CONTACT_SEC) < 0.03, `peso en el asiento a ${ct.weightOnSeatSec.toFixed(2)} s`);
+  assert.ok(ct.weightOnSeatSec > SILLA_PHRASES[3]!.endSec && ct.weightOnSeatSec < SILLA_PHRASES[4]!.startSec);
+  const culo = SILLA_TRANSCRIPT_WORDS.find((w) => w[0] === 'culo')!;
+  assert.ok(ct.firstTouchSec > culo[1] - 0.3 && ct.firstTouchSec < culo[2] + 0.3, `primer roce ${ct.firstTouchSec.toFixed(2)} s con «culo»`);
+  // suelo: plan compartido, sin atravesar el piso, sentón en la pausa 30,52–30,94
+  assert.equal(floor!.plan.furnitureId, 'suelo');
+  assert.ok(floor!.plan.contact.feetOnFloor);
+  const cf = sitContactTimes(floor!.plan, floor!.tl);
+  assert.ok(Math.abs(cf.weightOnSeatSec - SILLA_FLOOR_CONTACT_SEC) < 0.03, `sentón a ${cf.weightOnSeatSec.toFixed(2)} s`);
+  assert.ok(cf.weightOnSeatSec > SILLA_PHRASES[11]!.endSec && cf.weightOnSeatSec < SILLA_PHRASES[12]!.startSec);
+  const rig = plan.rigs.daniel;
+  applyBodyPose(rig, floor!.plan.seatedPose);
+  const v = collectBodyVertices(rig);
+  let minY = Infinity;
+  for (let i = 1; i < v.length; i += 3) minY = Math.min(minY, v[i]!);
+  applyBodyPose(rig, plan.sit.standPose);
+  assert.ok(minY > -0.02, `sentado en el suelo sin atravesarlo (y mín. ${minY.toFixed(3)} m)`);
+  // continuidad: se sienta en el suelo donde estaba parado (sin saltos de la raíz)
+  const before = evaluateSillaFrame(project, plan, floor!.startSec - 0.01).actors.daniel;
+  const after = evaluateSillaFrame(project, plan, floor!.startSec + 0.01).actors.daniel;
+  assert.ok(Math.hypot(before.rootPos[0] - after.rootPos[0], before.rootPos[2] - after.rootPos[2]) < 1e-6 && Math.abs(before.rootYaw - after.rootYaw) < 1e-6, 'sin salto al sentarse en el suelo');
   // la carga sentada se reparte entre asiento y pies (modelo de dos apoyos) y suma 1
   assert.ok(Math.abs(plan.seatedLoad.seatFrac + plan.seatedLoad.feetFrac - 1) < 1e-6);
   assert.ok(plan.seatedLoad.seatFrac > 0.6 && plan.seatedLoad.seatFrac < 0.95);
-  for (const t of [1.2, 9.5, 16, 24.6, 27.9, 30.8, 33]) {
-    const a = evaluateSillaFrame(project, plan, t);
-    const b = evaluateSillaFrame(project, plan, t);
-    assert.deepEqual(a.actors.daniel, b.actors.daniel, `determinista en ${t}`);
-    assert.ok(a.camera, `hay cámara en ${t}`);
+  // fases por tramo de la historia
+  const phase = (t: number) => evaluateSillaFrame(project, plan, t).sitPhase;
+  assert.equal(phase(4), 'llegada', 'busca la silla de pie');
+  assert.equal(phase(9), 'descenso', '«deposita cuidadosamente»: bajando');
+  assert.equal(phase(12.5), 'sentado', '«¡Felicidades!»: sentado');
+  assert.equal(phase(16.5), 'erguido', 'ya se levantó antes de «…si no tienes una silla?»');
+  assert.equal(phase(30.8), 'acomodo', 'recién sentado en el suelo');
+  for (const t of [1.2, 4.0, 9.5, 12.5, 16, 19, 22.8, 25.5, 29.5, 33, 35.5]) {
+    const x = evaluateSillaFrame(project, plan, t);
+    const y = evaluateSillaFrame(project, plan, t);
+    assert.deepEqual(x.actors.daniel, y.actors.daniel, `determinista en ${t}`);
+    assert.deepEqual(x.props, y.props, `utilería determinista en ${t}`);
+    assert.ok(x.camera, `hay cámara en ${t}`);
+    for (const a of SILLA_ACTORS) for (const r of Object.values(x.actors[a].pose.joints)) assert.ok(r!.every(Number.isFinite), `${a} ${t}`);
   }
   const late = evaluateSillaFrame(project, plan, 33);
-  assert.deepEqual(late.actors.cientifica.rootPos, SILLA_SCIENTISTS_FINAL.cientifica.pos);
-  assert.equal(late.sitPhase === 'cruzado' || late.sitPhase === 'sentado' || late.sitPhase === 'cruzar', true, late.sitPhase);
+  assert.deepEqual(late.actors.cientifica.rootPos, SILLA_SCIENTISTS_PRESA.cientifica.pos);
+  assert.deepEqual(late.actors.daniel.rootPos, SILLA_DANIEL_PRESA.pos);
+  assert.ok(late.props.hardHat && late.props.hammer, 'casco y martillo en la presa');
+  // utilería: la silla se esfuma en la pausa, la presa emerge, el robot termina la silla nueva antes de «millones»
+  assert.equal(evaluateSillaProps(project, SILLA_VANISH_SEC - 0.05).chairScale, 1);
+  assert.equal(evaluateSillaProps(project, SILLA_VANISH_SEC + 0.3).chairScale, 0);
+  assert.ok(SILLA_VANISH_SEC > SILLA_PHRASES[6]!.endSec && SILLA_VANISH_SEC < SILLA_PHRASES[7]!.startSec);
+  assert.equal(evaluateSillaProps(project, 17.8).dam.rise, 0);
+  assert.equal(evaluateSillaProps(project, 20).dam.rise, 1);
+  assert.ok(evaluateSillaProps(project, 24.4).newChair.parts.every((g) => g === 1), 'silla nueva terminada');
+  assert.ok(evaluateSillaProps(project, 22.9).newChair.parts.some((g) => g > 0 && g < 1) || evaluateSillaProps(project, 22.9).arm.weld === 0);
   // gestos planeados (sin NaN) para cada actor con gestos
   for (const [k, kp] of plan.gestureCache) for (const r of Object.values(kp.arms)) assert.ok(r!.every(Number.isFinite), k);
+  assert.ok([...plan.gestureCache.keys()].some((k) => k.includes('|buscar|')) && [...plan.gestureCache.keys()].some((k) => k.includes('|martillar|')));
 });
 
-test('subtítulos: transcripción alineada a las frases medidas, sin solapes, máx. 2 líneas, palabras clave en amarillo', () => {
-  const text = SILLA_PHRASES.map((_, i) => (i === 3 ? 'la *ciencia* de sentarse en una silla común y corriente' : `frase número ${i + 1} sobre la silla`)).join('\n');
-  const p = applyTranscriptToSillaProject(createSillaProject(), text);
+test('subtítulos: transcripción real por palabra — todo el texto, en orden, sin solapes, 1–2 líneas, clave en amarillo', () => {
+  const p = createSillaProject();
   assert.deepEqual(validateTimeline(p), []);
-  const subs = p.clips.filter((c) => findTrack(p, c.trackId)?.kind === 'subtitulos' && (c.payload as unknown as SubtitlePayload).text);
-  assert.ok(subs.length >= SILLA_PHRASES.length);
-  for (const c of subs) {
+  const subs = p.clips.filter((c) => findTrack(p, c.trackId)?.kind === 'subtitulos').sort((x, y) => x.startSec - y.startSec);
+  assert.ok(subs.length >= 15, `${subs.length} bloques`);
+  const all = subs.map((c) => (c.payload as unknown as SubtitlePayload).text).join(' ');
+  assert.equal(all, SILLA_TRANSCRIPT_WORDS.map((w) => w[0]).join(' '), 'el texto completo, sin censura y en orden');
+  for (let i = 0; i < subs.length; i++) {
+    const c = subs[i]!;
     const sp = c.payload as unknown as SubtitlePayload;
-    assert.ok(sp.text.length <= 60, `≤ 60 caracteres: «${sp.text}»`);
-    const ph = SILLA_PHRASES[sp.phraseIndex]!;
-    assert.ok(c.startSec >= ph.startSec - 0.25 && c.startSec + c.durationSec <= ph.endSec + 0.6, `alineado a la frase ${sp.phraseIndex}`);
+    assert.ok(sp.text.length <= 38, `≤ 38 caracteres (2 líneas): «${sp.text}»`);
+    assert.ok(Math.abs(c.startSec - sp.words![0]!.startSec) < 1e-6, 'entra con su primera palabra');
+    assert.ok(c.startSec + c.durationSec >= sp.words![sp.words!.length - 1]!.endSec - 1e-6, 'no sale antes de la última palabra');
+    if (subs[i + 1]) assert.ok(c.startSec + c.durationSec <= subs[i + 1]!.startSec + 1e-6, 'sin solapes');
   }
   const yellow = subs.flatMap((c) => subtitleRuns(c.payload as unknown as SubtitlePayload)).filter((r) => r.yellow).map((r) => r.word.toLowerCase());
-  assert.ok(yellow.some((w) => w.includes('silla')), 'palabra clave por defecto en amarillo');
-  assert.ok(yellow.some((w) => w.includes('ciencia')), '*palabra* forzada en amarillo');
+  for (const k of ['silla', 'culo', 'felicidades', 'hidroeléctrica', 'suelo', 'presa']) assert.ok(yellow.some((w) => w.includes(k)), `«${k}» en amarillo`);
+  // la transcripción de texto que aporte el usuario sigue funcionando (alineada a las frases medidas)
+  const text = SILLA_PHRASES.map((_, i) => (i === 3 ? 'la *ciencia* de sentarse en una silla común y corriente' : `frase número ${i + 1} sobre la silla`)).join('\n');
+  const q = applyTranscriptToSillaProject(createSillaProject(), text);
+  assert.deepEqual(validateTimeline(q), []);
+  const ys = q.clips.filter((c) => findTrack(q, c.trackId)?.kind === 'subtitulos').flatMap((c) => subtitleRuns(c.payload as unknown as SubtitlePayload)).filter((r) => r.yellow);
+  assert.ok(ys.some((r) => r.word.toLowerCase().includes('ciencia')), '*palabra* forzada en amarillo');
 });
 
 test('rótulos: sin solapes entre sí ni con la banda de subtítulos; encabezados apilados', () => {

@@ -18,7 +18,9 @@ export type TimelineTrackKind =
   | 'subtitulos'
   | 'graficos'
   | 'medios'
-  | 'transicion';
+  | 'transicion'
+  /** Utilería animada (aparece/desaparece/actúa) y bloqueo de actores (marcas de posición por plano). */
+  | 'utileria';
 
 /** Pistas cuyo contenido es audio (entran en la mezcla). */
 export const AUDIO_TRACK_KINDS: readonly TimelineTrackKind[] = ['narracion', 'musica', 'sfx', 'medios'];

@@ -12,8 +12,10 @@ import type { HumanExpressionId, HumanHandPoseId, HumanJointId } from './humanTy
 import type { HumanFaceChannels } from './humanFaceSolver';
 import { applyBodyPose, solveArm, type BodyPose, type JointRot, type SeatRig, type V3 } from './humanSeatInteraction';
 
-export type HumanGestureId = 'observar' | 'senalar' | 'sorpresa' | 'celebrar' | 'confusion' | 'orgullo' | 'aplaudir';
-export const HUMAN_GESTURE_IDS: readonly HumanGestureId[] = ['observar', 'senalar', 'sorpresa', 'celebrar', 'confusion', 'orgullo', 'aplaudir'];
+export type HumanGestureId = 'observar' | 'senalar' | 'sorpresa' | 'celebrar' | 'confusion' | 'orgullo' | 'aplaudir' | 'buscar' | 'palmada_frente' | 'martillar' | 'pulgar_arriba';
+export const HUMAN_GESTURE_IDS: readonly HumanGestureId[] = ['observar', 'senalar', 'sorpresa', 'celebrar', 'confusion', 'orgullo', 'aplaudir', 'buscar', 'palmada_frente', 'martillar', 'pulgar_arriba'];
+/** Golpes por segundo del gesto «martillar» por defecto; el golpe cae en local = (k + MARTILLAR_STRIKE_PHASE) / rate. */
+export const MARTILLAR_STRIKE_PHASE = 0.78;
 
 export const HUMAN_GESTURE_LABELS: Record<HumanGestureId, string> = {
   observar: 'Observar (mano en la barbilla)',
@@ -23,6 +25,10 @@ export const HUMAN_GESTURE_LABELS: Record<HumanGestureId, string> = {
   confusion: 'Confusión (rascarse la cabeza)',
   orgullo: 'Orgullo (manos en la cadera)',
   aplaudir: 'Aplaudir',
+  buscar: 'Buscar (mano de visera, mira a los lados)',
+  palmada_frente: 'Palmada en la frente (¡no puede ser!)',
+  martillar: 'Martillar (mano derecha con herramienta)',
+  pulgar_arriba: 'Pulgar arriba',
 };
 
 export interface GestureKeyPose {
@@ -104,6 +110,23 @@ export function planGestureKeyPoses(rig: SeatRig, base: BodyPose, opts: GestureP
         ...ik('R', pelvis.clone().add(v(-hipW - 0.09, 0.1, -0.01)), v(-hipW - 0.36, chest.y - 0.12, pelvis.z - 0.08), 0.4),
       };
 
+  // buscar: mano derecha de visera sobre las cejas (palma abajo); la izquierda descansa en la cadera
+  const brow = head.clone().add(v(-0.01, hh * 0.2, hh * 0.62));
+  const visorR = ik('R', brow, v(-0.34, chest.y + 0.08, chest.z + 0.12), 0.35);
+  const restL = opts.seated ? {} : ik('L', pelvis.clone().add(v(hipW + 0.08, 0.1, 0.0)), v(hipW + 0.34, chest.y - 0.12, pelvis.z - 0.08), 0.4);
+
+  // palmada en la frente: la palma derecha cubre la frente; cabeza vencida hacia la mano
+  const forehead = head.clone().add(v(-0.01, hh * 0.24, hh * 0.5));
+  const palmR = ik('R', forehead, v(-0.3, chest.y - 0.02, chest.z + 0.2), 0.35);
+
+  // martillar: arriba (detrás de la oreja) ↔ golpe al frente a la altura de la cintura; la izquierda sujeta la pieza
+  const hamUp = ik('R', shR.clone().add(v(-0.1, 0.12, 0.06)), shR.clone().add(v(-0.26, -0.06, -0.12)), 0.3);
+  const hamDown = ik('R', v(-0.08, pelvis.y + 0.14, chest.z + 0.42), shR.clone().add(v(-0.18, -0.3, 0.16)), 0.3);
+  const holdL = ik('L', v(0.1, pelvis.y + 0.1, chest.z + 0.4), shL.clone().add(v(0.2, -0.3, 0.14)), 0.3);
+
+  // pulgar arriba: antebrazo derecho vertical frente al pecho
+  const thumbR = ik('R', shR.clone().add(v(0.02, -0.08, 0.34)), shR.clone().add(v(-0.12, -0.3, 0.12)), 0.3);
+
   // celebrar: brazos en V por encima de la cabeza (ángulos explícitos: fuera del rango de la IK de alcance)
   const up = (s: 'L' | 'R') => ({ [`shoulder${s}`]: [0.3, 0, 2.5 * sideOut(s)], [`elbow${s}`]: [-0.45, 0, 0], [`wrist${s}`]: [0, 0, 0] }) as Partial<Record<HumanJointId, JointRot>>;
 
@@ -116,6 +139,10 @@ export function planGestureKeyPoses(rig: SeatRig, base: BodyPose, opts: GestureP
     aplaudir: { arms: clapOut, armsAlt: clapIn, additive: { chest: [0.03, 0, 0] }, handL: 'abierta', handR: 'abierta' },
     orgullo: { arms: prideArms, additive: { spine: [-0.09, 0, 0], chest: [-0.07, 0, 0], head: [-0.14, 0, 0] }, handL: opts.seated ? undefined : 'puno', handR: opts.seated ? undefined : 'puno' },
     celebrar: { arms: { ...up('L'), ...up('R') }, additive: { spine: [-0.05, 0, 0], head: [-0.16, 0, 0] }, handL: 'puno', handR: 'puno' },
+    buscar: { arms: { ...visorR, ...restL }, additive: { chest: [-0.02, 0, 0], head: [-0.06, 0, 0] }, handR: 'abierta', handL: opts.seated ? undefined : 'puno' },
+    palmada_frente: { arms: palmR, additive: { spine: [0.06, 0, 0], chest: [0.05, 0, 0], neck: [0.14, 0, 0], head: [0.22, 0, 0] }, handR: 'abierta' },
+    martillar: { arms: { ...hamUp, ...holdL }, armsAlt: { ...hamDown, ...holdL }, additive: { spine: [0.12, 0, 0], chest: [0.08, 0, 0], head: [0.2, 0, 0] }, handR: 'sujetar_herramienta', handL: 'agarre_pequeno' },
+    pulgar_arriba: { arms: thumbR, additive: { head: [-0.05, 0, 0.06] }, handR: 'pulgar_arriba' },
   };
 }
 
@@ -138,13 +165,28 @@ export interface GestureApplication {
   handR?: HumanHandPoseId;
 }
 
+/** Ciclo del martillo (0 = arriba, 1 = golpe): sube despacio, baja de golpe en la fase MARTILLAR_STRIKE_PHASE. */
+function hammerCycle(ph: number): number {
+  const s0 = MARTILLAR_STRIKE_PHASE - 0.14;
+  if (ph < s0) return 0.85 * (1 - smooth(ph / s0)); // levanta (desde el rebote)
+  if (ph < MARTILLAR_STRIKE_PHASE) return smooth((ph - s0) / 0.14) ** 2; // baja con aceleración
+  return 1 - 0.15 * smooth((ph - MARTILLAR_STRIKE_PHASE) / (1 - MARTILLAR_STRIKE_PHASE)); // rebote
+}
+
 /** Mezcla un gesto sobre una pose base con peso `w` y movimiento secundario según el tiempo local. */
 export function applyGesture(base: BodyPose, id: HumanGestureId, key: GestureKeyPose, w: number, local: number, opts: { rateHz?: number } = {}): GestureApplication {
   if (w <= 1e-4) return { pose: base };
   const joints = { ...base.joints };
   // ciclo: aplauso (por defecto 3,2 golpes/s; palmas juntas en local = (k + ½)/rate), rascado ~4 Hz
   const rate = opts.rateHz ?? 3.2;
-  const cyc = id === 'aplaudir' ? Math.abs(Math.sin(local * Math.PI * rate)) : id === 'confusion' ? 0.5 + 0.5 * Math.sin(local * Math.PI * 8) : 0;
+  const cyc =
+    id === 'aplaudir'
+      ? Math.abs(Math.sin(local * Math.PI * rate))
+      : id === 'confusion'
+        ? 0.5 + 0.5 * Math.sin(local * Math.PI * 8)
+        : id === 'martillar'
+          ? hammerCycle((local * (opts.rateHz ?? 1.8)) % 1)
+          : 0;
   for (const j of ARM_JOINTS) {
     const a = key.arms[j];
     if (!a) continue;
@@ -163,13 +205,26 @@ export function applyGesture(base: BodyPose, id: HumanGestureId, key: GestureKey
     const b = (joints[j] ?? [0, 0, 0]) as JointRot;
     joints[j] = [b[0] + d[0] * w, b[1] + d[1] * w, b[2] + d[2] * w];
   }
+  if (id === 'buscar') {
+    // barrido de la mirada: izquierda → derecha → izquierda (0,45 Hz), repartido entre pecho, cuello y cabeza
+    const yaw = Math.sin(local * Math.PI * 0.9) * 0.55 * w;
+    for (const [j, f] of [['chest', 0.25], ['neck', 0.35], ['head', 0.4]] as const) {
+      const b = (joints[j] ?? [0, 0, 0]) as JointRot;
+      joints[j] = [b[0], b[1] + yaw * f, b[2]];
+    }
+  }
+  if (id === 'martillar') {
+    // el tronco acompaña el golpe
+    const b = (joints.spine ?? [0, 0, 0]) as JointRot;
+    joints.spine = [b[0] + 0.06 * cyc * w, b[1], b[2]];
+  }
   return { pose: { pelvisPos: base.pelvisPos, joints }, handL: w > 0.45 ? key.handL : undefined, handR: w > 0.45 ? key.handR : undefined };
 }
 
 // ───────────────────────────── estados faciales ─────────────────────────────
 
-export type HumanMoodId = 'neutral' | 'curiosidad' | 'concentracion' | 'confusion' | 'sorpresa' | 'satisfaccion' | 'orgullo_exagerado';
-export const HUMAN_MOOD_IDS: readonly HumanMoodId[] = ['neutral', 'curiosidad', 'concentracion', 'confusion', 'sorpresa', 'satisfaccion', 'orgullo_exagerado'];
+export type HumanMoodId = 'neutral' | 'curiosidad' | 'concentracion' | 'confusion' | 'sorpresa' | 'satisfaccion' | 'orgullo_exagerado' | 'fastidio';
+export const HUMAN_MOOD_IDS: readonly HumanMoodId[] = ['neutral', 'curiosidad', 'concentracion', 'confusion', 'sorpresa', 'satisfaccion', 'orgullo_exagerado', 'fastidio'];
 
 /** Cada estado = mezcla de expresiones del rig facial + canales directos (cejas, párpados, mentón) sin abrir la boca. */
 export const HUMAN_MOODS: Record<HumanMoodId, { blend: Partial<Record<HumanExpressionId, number>>; face: Partial<HumanFaceChannels> }> = {
@@ -180,6 +235,7 @@ export const HUMAN_MOODS: Record<HumanMoodId, { blend: Partial<Record<HumanExpre
   sorpresa: { blend: { sorpresa: 0.75, asombro: 0.25 }, face: { lidUpper: 0.3, browLift: 0.45 } },
   satisfaccion: { blend: { sonrisa_leve: 0.75, alivio: 0.3 }, face: { lidLower: 0.15 } },
   orgullo_exagerado: { blend: { sonrisa: 0.9, determinacion: 0.3 }, face: { chinRaise: 0.35, browLift: 0.2, lidLower: 0.2 } },
+  fastidio: { blend: { frustracion: 0.6, cansancio: 0.35 }, face: { browFurrow: 0.45, lidLower: 0.3, lidUpper: 0.2, press: 0.35 } },
 };
 
 /** Mezcla ponderada de estados (los pesos se normalizan si suman > 1). Boca cerrada: sin visemas. */

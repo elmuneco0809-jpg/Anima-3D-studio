@@ -34,6 +34,7 @@ const KIND_COLOR: Record<TimelineTrackKind, string> = {
   graficos: '#22d3ee',
   medios: '#fb923c',
   transicion: '#f87171',
+  utileria: '#a3e635',
 };
 
 export interface CinematicTimelineEditorProps {
