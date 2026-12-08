@@ -17,7 +17,8 @@ Actualizado: 2026-12-08 · Misión: ARCHIVO INSÓLITO 04/07 «sentarte en una si
   UI de Cuerpo por categorías HECHA (#36, `HumanBodyCategoryEditor.tsx`, 470/470). Siguiente: #37 galería de
   validación (frente/perfil/¾/espalda) + `docs/HUMAN_BODY_DIVERSITY_4_1.md`.
   main = rama. HECHO por el usuario (dic-08): repos viejos borrados y este renombrado a `Vizualisador-3D`
-  (remote actualizado).
+  (remote: lectura con el nombre nuevo; push por la URL vieja, que GitHub redirige — la sesión solo autoriza push al
+  nombre viejo).
 - HBD 4.1: etapas 1–2 (bases v3, composición, tipos por sexo/edad) y etapa 3 (cuerpo liso: piel continua con
   skinning en brazos/piernas/dedos, `humanLimbSkin.ts`; ropa que se tensa sobre el pecho, `contourBridge`) HECHAS.
   #36 UI por categorías HECHA; siguiente #37 galería de validación + `docs/HUMAN_BODY_DIVERSITY_4_1.md` + deploy; quitar worktree
